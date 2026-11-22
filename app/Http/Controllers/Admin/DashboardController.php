@@ -79,12 +79,12 @@ class DashboardController extends Controller
                 ];
             });
 
-        $reportesRecientes = Reporte::with('usuario', 'oferta')
+        $reportesRecientes = Reporte::with('usuario')
             ->orderBy('fecha_creacion', 'desc')
             ->take(2)
             ->get()->map(function ($reporte) {
                 $usuario = $reporte->usuario;
-                $oferta = $reporte->oferta;
+                $oferta = null;
                 $actor = $usuario ? ($usuario->nombre ?? 'Anónimo') : 'Anónimo';
                 $accion = 'reportó';
                 $tiempo = $reporte->fecha_creacion ? (string) \Carbon\Carbon::parse($reporte->fecha_creacion)->locale('es')->diffForHumans() : 'Hace poco';

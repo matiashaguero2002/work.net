@@ -194,7 +194,12 @@ Route::prefix('empleador')->name('employer.')->middleware(['auth', 'role:emplead
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/usuarios', [UserController::class, 'index'])->name('users.index');
-    Route::get('/usuarios/{id}', [UserController::class, 'show'])->name('users.show');
+    Route::get('/usuarios/{id}', [UserController::class, 'show'])->whereNumber('id')->name('users.show');
+    Route::post('/usuarios/{id}/suspender', [UserController::class, 'suspender'])->whereNumber('id')->name('users.suspender');
+    Route::post('/usuarios/{id}/reactivar', [UserController::class, 'reactivar'])->whereNumber('id')->name('users.reactivar');
+    Route::post('/usuarios/{id}/aprobar', [UserController::class, 'aprobar'])->whereNumber('id')->name('users.aprobar');
+    Route::post('/usuarios/{id}/rechazar', [UserController::class, 'rechazar'])->whereNumber('id')->name('users.rechazar');
+    Route::delete('/usuarios/{id}', [UserController::class, 'destroy'])->whereNumber('id')->name('users.destroy');
     Route::get('/ofertas', [AdminOfferController::class, 'index'])->name('offers.index');
     Route::get('/ofertas/{id}', [AdminOfferController::class, 'show'])->name('offers.show');
     Route::post('/ofertas/{id}/pausar', [AdminOfferController::class, 'pausar'])->name('offers.pausar');
@@ -202,4 +207,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('/ofertas/{id}/cerrar', [AdminOfferController::class, 'cerrar'])->name('offers.cerrar');
     Route::delete('/ofertas/{id}', [AdminOfferController::class, 'destroy'])->name('offers.destroy');
     Route::get('/reportes', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::post('/reportes/{id}/revisar', [AdminReportController::class, 'revisar'])->whereNumber('id')->name('reports.revisar');
+    Route::post('/reportes/{id}/resolver', [AdminReportController::class, 'resolver'])->whereNumber('id')->name('reports.resolver');
+    Route::post('/reportes/{id}/descartar', [AdminReportController::class, 'descartar'])->whereNumber('id')->name('reports.descartar');
 });

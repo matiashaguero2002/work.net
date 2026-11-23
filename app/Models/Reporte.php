@@ -17,6 +17,7 @@ class Reporte extends Model
 
     protected $fillable = [
         'id_usuario',
+        'id_oferta',
         'tipo',
         'motivo',
         'estado',
@@ -28,6 +29,11 @@ class Reporte extends Model
     public function usuario()
     {
         return $this->belongsTo(Usuario::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function oferta()
+    {
+        return $this->belongsTo(Oferta::class, 'id_oferta', 'id_oferta');
     }
 
     public function adminResolucion()

@@ -3,78 +3,273 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Oferta;
+use App\Models\Reporte;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 /**
  * Moderación de reportes (admin).
  *
- * SOLO FRONTEND: los datos son mock hardcodeados,
- * copiados del prototipo resources/views/prototypes/Administrador - Reportes.html.
- * No hay consultas a base de datos.
+ * Conectado a la base de datos PostgreSQL Work_net: el listado, las
+ * estadísticas y las acciones (marcar en revisión, resolver, desestimar)
+ * se leen y escriben en la tabla `reporte`.
  */
 class ReportController extends Controller
 {
-    public function index()
+    /**
+     * Estados posibles de un reporte (valores almacenados en la columna
+     * `reporte.estado`) con su presentación en la vista.
+     */
+    private const ESTADOS = [
+        'pendiente' => ['key' => 'pending', 'label' => 'Pendiente', 'icon' => 'hourglass-split', 'badge' => 'warning'],
+        'en_revision' => ['key' => 'review', 'label' => 'En revisión', 'icon' => 'search', 'badge' => 'info'],
+        'resuelto' => ['key' => 'resolved', 'label' => 'Resuelto', 'icon' => 'check-circle-fill', 'badge' => 'success'],
+        'descartado' => ['key' => 'archived', 'label' => 'Archivado', 'icon' => 'archive-fill', 'badge' => 'purple'],
+    ];
+
+    /**
+     * Tipos de reporte que puede enviar un usuario (RF-17).
+     */
+    private const TIPOS = [
+        'fraud' => 'Estafa o fraude',
+        'inappropriate' => 'Contenido inapropiado',
+        'misleading' => 'Información engañosa',
+        'spam' => 'Spam o duplicado',
+        'other' => 'Otro',
+    ];
+
+    /**
+     * Severidad derivada del tipo de reporte: clasificación interna que
+     * usa el panel para priorizar la revisión (mismo criterio que el
+     * prototipo Administrador - Reportes.html).
+     */
+    private const SEVERIDADES = [
+        'fraud' => ['key' => 'high', 'label' => 'Alta', 'icon' => 'exclamation-triangle-fill'],
+        'misleading' => ['key' => 'high', 'label' => 'Alta', 'icon' => 'exclamation-triangle-fill'],
+        'inappropriate' => ['key' => 'medium', 'label' => 'Media', 'icon' => 'exclamation-circle-fill'],
+        'spam' => ['key' => 'low', 'label' => 'Baja', 'icon' => 'info-circle-fill'],
+        'other' => ['key' => 'low', 'label' => 'Baja', 'icon' => 'info-circle-fill'],
+    ];
+
+    /**
+     * Listado de reportes con filtros server-side y estadísticas reales.
+     */
+    public function index(Request $request): View
     {
-        // Stats del listado
+        $q = trim((string) $request->query('q', ''));
+        $estado = (string) $request->query('estado', '');
+        $tipo = (string) $request->query('tipo', '');
+
+        if ($estado !== '' && !array_key_exists($estado, self::ESTADOS)) {
+            $estado = '';
+        }
+        if ($tipo !== '' && !array_key_exists($tipo, self::TIPOS)) {
+            $tipo = '';
+        }
+
+        $query = Reporte::query()
+            ->with(['usuario', 'oferta.empleador', 'adminResolucion'])
+            ->leftJoin('oferta', 'reporte.id_oferta', '=', 'oferta.id_oferta')
+            ->leftJoin('empleador', 'oferta.id_empleador', '=', 'empleador.id_empleador')
+            ->leftJoin('usuario as u_reporta', 'reporte.id_usuario', '=', 'u_reporta.id_usuario')
+            ->select('reporte.*');
+
+        if ($q !== '') {
+            $query->where(function ($inner) use ($q) {
+                $inner->where('reporte.motivo', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('u_reporta.nombre', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('u_reporta.email', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('oferta.titulo', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('empleador.nombre_empresa', 'ILIKE', '%' . $q . '%')
+                    ->orWhereRaw("CAST(reporte.id_reporte AS text) ILIKE ?", ['%' . $q . '%']);
+            });
+        }
+
+        if ($estado !== '') {
+            $query->where('reporte.estado', $estado);
+        }
+
+        if ($tipo !== '') {
+            $query->where('reporte.tipo', $tipo);
+        }
+
+        $reportsRaw = $query
+            ->orderByDesc('reporte.fecha_creacion')
+            ->orderByDesc('reporte.id_reporte')
+            ->paginate(10)
+            ->withQueryString();
+
+        $reports = $reportsRaw->getCollection()
+            ->map(fn (Reporte $reporte) => $this->mapReport($reporte))
+            ->all();
+
+        $reports = new LengthAwarePaginator(
+            $reports,
+            $reportsRaw->total(),
+            $reportsRaw->perPage(),
+            $reportsRaw->currentPage(),
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
+        // Estadísticas reales (siempre sobre el total, sin filtros aplicados)
+        $conteos = Reporte::query()
+            ->select('estado', DB::raw('COUNT(*) as total'))
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
+
         $stats = [
-            ['icon' => 'flag-fill', 'modifier' => 'danger', 'value' => '2', 'label' => 'Pendientes'],
-            ['icon' => 'clock-history', 'modifier' => 'warning', 'value' => '5', 'label' => 'En revisión'],
-            ['icon' => 'check-circle-fill', 'modifier' => 'success', 'value' => '142', 'label' => 'Resueltos'],
-            ['icon' => 'archive-fill', 'modifier' => 'purple', 'value' => '23', 'label' => 'Archivados'],
+            ['icon' => 'flag-fill', 'modifier' => 'danger', 'value' => (string) ($conteos['pendiente'] ?? 0), 'label' => 'Pendientes'],
+            ['icon' => 'clock-history', 'modifier' => 'warning', 'value' => (string) ($conteos['en_revision'] ?? 0), 'label' => 'En revisión'],
+            ['icon' => 'check-circle-fill', 'modifier' => 'success', 'value' => (string) ($conteos['resuelto'] ?? 0), 'label' => 'Resueltos'],
+            ['icon' => 'archive-fill', 'modifier' => 'purple', 'value' => (string) ($conteos['descartado'] ?? 0), 'label' => 'Archivados'],
         ];
 
-        // Reportes del listado (mock)
-        $reports = [
-            [
-                'avatar' => 'MG', 'title' => 'Posible estafa en oferta', 'reporter' => 'María González',
-                'when' => 'Hace 3 horas', 'severity' => 'high', 'severityLabel' => 'Alta', 'severityIcon' => 'exclamation-triangle-fill',
-                'reason' => 'Estafa', 'reasonKey' => 'fraud', 'status' => 'pending', 'statusLabel' => 'Pendiente', 'statusIcon' => 'hourglass-split',
-                'description' => 'El empleador pide un pago por "capacitación" antes de la entrevista. Me contactaron por WhatsApp y me pidieron transferir Gs. 200.000 para "reservar el puesto". La oferta parece legítima pero el proceso es sospechoso.',
-                'offer' => 'Analista de Sistemas', 'company' => 'DataCorp S.A.', 'code' => '#RPT-000145',
-                'actions' => ['review', 'resolve', 'dismiss'],
-            ],
-            [
-                'avatar' => 'CR', 'title' => 'Contenido inapropiado', 'reporter' => 'Carlos Ramírez',
-                'when' => 'Hace 6 horas', 'severity' => 'high', 'severityLabel' => 'Alta', 'severityIcon' => 'exclamation-triangle-fill',
-                'reason' => 'Contenido inapropiado', 'reasonKey' => 'inappropriate', 'status' => 'pending', 'statusLabel' => 'Pendiente', 'statusIcon' => 'hourglass-split',
-                'description' => 'La descripción de la oferta utiliza lenguaje ofensivo y discriminatorio hacia ciertos grupos. Adjunto captura de pantalla como evidencia.',
-                'offer' => 'Soporte Técnico IT', 'company' => 'Tech Help Paraguay', 'code' => '#RPT-000146',
-                'actions' => ['review', 'resolve', 'dismiss'],
-            ],
-            [
-                'avatar' => 'LB', 'title' => 'Información engañosa', 'reporter' => 'Lucía Benítez',
-                'when' => 'Hace 1 día', 'severity' => 'medium', 'severityLabel' => 'Media', 'severityIcon' => 'exclamation-circle-fill',
-                'reason' => 'Información engañosa', 'reasonKey' => 'misleading', 'status' => 'review', 'statusLabel' => 'En revisión', 'statusIcon' => 'search',
-                'description' => 'El salario publicado no coincide con el que se menciona en la entrevista. Publican Gs. 7-9M pero en la entrevista ofrecen Gs. 5M.',
-                'offer' => 'Desarrollador Full Stack Laravel', 'company' => 'Concesionaria San Miguel', 'code' => '#RPT-000144',
-                'actions' => ['resolve', 'dismiss'],
-            ],
-            [
-                'avatar' => 'PA', 'title' => 'Spam o duplicado', 'reporter' => 'Pedro Acosta',
-                'when' => 'Hace 2 días', 'severity' => 'low', 'severityLabel' => 'Baja', 'severityIcon' => 'info-circle-fill',
-                'reason' => 'Spam', 'reasonKey' => 'spam', 'status' => 'review', 'statusLabel' => 'En revisión', 'statusIcon' => 'search',
-                'description' => 'Esta oferta es idéntica a otra publicada por la misma empresa hace una semana. Parece ser un duplicado.',
-                'offer' => 'Diseñador UX/UI', 'company' => 'Creative Studio', 'code' => '#RPT-000143',
-                'actions' => ['resolve', 'dismiss'],
-            ],
-            [
-                'avatar' => 'AM', 'title' => 'Posible estafa en oferta', 'reporter' => 'Ana Martínez',
-                'when' => 'Hace 5 días', 'severity' => 'high', 'severityLabel' => 'Alta', 'severityIcon' => 'exclamation-triangle-fill',
-                'reason' => 'Estafa', 'reasonKey' => 'fraud', 'status' => 'resolved', 'statusLabel' => 'Resuelto', 'statusIcon' => 'check-circle-fill',
-                'description' => 'La empresa pidió datos bancarios antes de la entrevista. Se verificó y la oferta fue eliminada por incumplir las normas.',
-                'offer' => 'Asistente Administrativo', 'company' => 'Global Services', 'code' => '#RPT-000142',
-                'resolvedBy' => 'Admin General', 'actions' => [],
-            ],
-            [
-                'avatar' => 'DL', 'title' => 'Información engañosa', 'reporter' => 'Diego López',
-                'when' => 'Hace 1 semana', 'severity' => 'medium', 'severityLabel' => 'Media', 'severityIcon' => 'exclamation-circle-fill',
-                'reason' => 'Información engañosa', 'reasonKey' => 'misleading', 'status' => 'resolved', 'statusLabel' => 'Resuelto', 'statusIcon' => 'check-circle-fill',
-                'description' => 'El horario publicado no coincide con el real. Se contactó al empleador y se corrigió la oferta.',
-                'offer' => 'Vendedor Senior', 'company' => 'Comercial del Sur', 'code' => '#RPT-000141',
-                'resolvedBy' => 'Admin General', 'actions' => [],
-            ],
-        ];
+        $pendientes = (int) ($conteos['pendiente'] ?? 0);
 
-        return view('admin.reports.index', compact('stats', 'reports'));
+        return view('admin.reports.index', [
+            'reports' => $reports,
+            'stats' => $stats,
+            'pendientes' => $pendientes,
+            'q' => $q,
+            'estadoActual' => $estado,
+            'tipoActual' => $tipo,
+            'estadosDisponibles' => self::ESTADOS,
+            'tiposDisponibles' => self::TIPOS,
+            'conteos' => $conteos,
+        ]);
+    }
+
+    /**
+     * Marca un reporte como "en revisión".
+     */
+    public function revisar(int $id): JsonResponse
+    {
+        return $this->cambiarEstado($id, 'en_revision', 'Reporte marcado como en revisión.');
+    }
+
+    /**
+     * Marca un reporte como resuelto.
+     */
+    public function resolver(int $id): JsonResponse
+    {
+        return $this->cambiarEstado($id, 'resuelto', 'Reporte resuelto correctamente.');
+    }
+
+    /**
+     * Desestima / archiva un reporte sin acción adicional.
+     */
+    public function descartar(int $id): JsonResponse
+    {
+        return $this->cambiarEstado($id, 'descartado', 'Reporte desestimado y archivado.');
+    }
+
+    /**
+     * Cambia el estado de un reporte y registra quién lo hizo y cuándo.
+     */
+    private function cambiarEstado(int $id, string $nuevoEstado, string $mensaje): JsonResponse
+    {
+        $reporte = Reporte::find($id);
+
+        if (!$reporte) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'El reporte no existe o fue eliminado.',
+            ], 404);
+        }
+
+        if ($reporte->estado === $nuevoEstado) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'El reporte ya tiene ese estado.',
+            ], 422);
+        }
+
+        $reporte->estado = $nuevoEstado;
+
+        // \"En revisión\" es un estado intermedio: todavía no hay resolución.
+        if (in_array($nuevoEstado, ['resuelto', 'descartado'], true)) {
+            $reporte->id_admin_resolucion = Auth::id();
+            $reporte->fecha_resolucion = now();
+        }
+
+        $reporte->save();
+
+        $info = self::ESTADOS[$nuevoEstado];
+
+        return response()->json([
+            'ok' => true,
+            'message' => $mensaje,
+            'nuevoEstado' => $nuevoEstado,
+            'estado' => $info['key'],
+            'label' => $info['label'],
+            'icon' => $info['icon'],
+        ]);
+    }
+
+    /**
+     * Convierte un reporte en el arreglo que espera la vista.
+     */
+    private function mapReport(Reporte $reporte): array
+    {
+        $usuario = $reporte->usuario;
+        $oferta = $reporte->oferta;
+        $empleador = $oferta?->empleador;
+
+        $tipoKey = $reporte->tipo ?? 'other';
+        $tipoLabel = self::TIPOS[$tipoKey] ?? 'Otro';
+        $severidad = self::SEVERIDADES[$tipoKey] ?? self::SEVERIDADES['other'];
+
+        $estadoKey = $reporte->estado ?? 'pendiente';
+        $estado = self::ESTADOS[$estadoKey] ?? self::ESTADOS['pendiente'];
+
+        $nombre = $usuario?->nombre;
+        $iniciales = $nombre
+            ? strtoupper(preg_replace('/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/u', '', mb_substr($nombre, 0, 2)))
+            : 'AN';
+
+        // Acciones disponibles según el estado actual del reporte
+        $actions = [];
+        if ($estadoKey === 'pendiente') {
+            $actions = ['review', 'resolve', 'dismiss'];
+        } elseif ($estadoKey === 'en_revision') {
+            $actions = ['resolve', 'dismiss'];
+        }
+
+        $resueltoPor = $reporte->adminResolucion?->nombre;
+
+        return [
+            'id' => $reporte->id_reporte,
+            'code' => '#RPT-' . str_pad((string) $reporte->id_reporte, 6, '0', STR_PAD_LEFT),
+            'avatar' => $iniciales,
+            'title' => $tipoLabel,
+            'reporter' => $nombre ?? 'Usuario anónimo',
+            'when' => $reporte->fecha_creacion
+                ? (string) \Carbon\Carbon::parse($reporte->fecha_creacion)->locale('es')->diffForHumans()
+                : 'Hace poco',
+            'severity' => $severidad['key'],
+            'severityLabel' => $severidad['label'],
+            'severityIcon' => $severidad['icon'],
+            'reason' => $tipoLabel,
+            'reasonKey' => $tipoKey,
+            'status' => $estado['key'],
+            'statusLabel' => $estado['label'],
+            'statusIcon' => $estado['icon'],
+            'statusBadge' => $estado['badge'],
+            'dbEstado' => $estadoKey,
+            'description' => $reporte->motivo ?? 'Sin descripción.',
+            'offerId' => $oferta?->id_oferta,
+            'offer' => $oferta?->titulo ?? 'Oferta no vinculada',
+            'company' => $empleador?->nombre_empresa ?? 'Sin empresa',
+            'actions' => $actions,
+            'resolvedBy' => $resueltoPor,
+            'resolvedAt' => $reporte->fecha_resolucion
+                ? (string) \Carbon\Carbon::parse($reporte->fecha_resolucion)->locale('es')->diffForHumans()
+                : null,
+        ];
     }
 }

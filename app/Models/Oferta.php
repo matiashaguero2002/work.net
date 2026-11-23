@@ -87,4 +87,12 @@ class Oferta extends Model
     {
         return $this->belongsToMany(Candidato::class, 'oferta_guardada', 'id_oferta', 'id_candidato');
     }
+
+    /**
+     * Reportes emitidos sobre esta oferta (RF-17).
+     */
+    public function reportes()
+    {
+        return $this->hasMany(Reporte::class, 'id_oferta', 'id_oferta');
+    }
 }

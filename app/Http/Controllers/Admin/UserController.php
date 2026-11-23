@@ -4,45 +4,85 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Usuario;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 /**
  * Gestión de usuarios (admin).
- * Conectado a la BD PostgreSQL Work_net.
+ * Conectado a la base de datos PostgreSQL Work_net.
  */
 class UserController extends Controller
 {
-    public function index(Request $request): \Illuminate\View\View
+    /** Roles y estados admitidos por los filtros del listado. */
+    private const ROLES = ['candidato', 'empleador', 'admin'];
+    private const ESTADOS = ['activo', 'pendiente', 'suspendido'];
+    private const RANGOS_FECHA = ['today' => 0, 'week' => 7, 'month' => 31];
+
+    /**
+     * Listado de usuarios con filtros server-side (búsqueda, rol, estado y
+     * fecha de registro) y estadísticas reales de la base de datos.
+     */
+    public function index(Request $request): View
     {
-        // Filtros
-        $rolFiltro = $request->query('rol');
-        $estadoFiltro = $request->query('estado');
+        $q = trim((string) $request->query('q', ''));
+        $rol = (string) $request->query('rol', '');
+        $estado = (string) $request->query('estado', '');
+        $fecha = (string) $request->query('fecha', '');
 
-        // Consulta base
-        $query = Usuario::query();
-
-        // Aplicar filtros
-        if ($rolFiltro) {
-            $query->where('rol', $rolFiltro);
+        if (!in_array($rol, self::ROLES, true)) {
+            $rol = '';
         }
-        if ($estadoFiltro) {
-            $query->where('estado', $estadoFiltro);
+        if (!in_array($estado, self::ESTADOS, true)) {
+            $estado = '';
+        }
+        if (!array_key_exists($fecha, self::RANGOS_FECHA)) {
+            $fecha = '';
         }
 
-        // Usuarios con paginación (10 por página) - datos reales
-        $usersQuery = Usuario::query()
-            ->orderBy('fecha_registro', 'desc')
+        // Consulta base con la empresa (para poder buscar por nombre de empresa)
+        $query = Usuario::query()
+            ->leftJoin('empleador', 'empleador.id_usuario', '=', 'usuario.id_usuario')
+            ->select('usuario.*');
+
+        if ($q !== '') {
+            $query->where(function ($inner) use ($q) {
+                $inner->where('usuario.nombre', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('usuario.email', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('empleador.nombre_empresa', 'ILIKE', '%' . $q . '%');
+            });
+        }
+
+        if ($rol !== '') {
+            $query->where('usuario.rol', $rol);
+        }
+
+        if ($estado !== '') {
+            $query->where('usuario.estado', $estado);
+        }
+
+        if ($fecha !== '') {
+            $dias = self::RANGOS_FECHA[$fecha];
+            $desde = $dias === 0 ? now()->startOfDay() : now()->subDays($dias);
+            $query->where('usuario.fecha_registro', '>=', $desde);
+        }
+
+        $usersRaw = $query
+            ->orderByDesc('usuario.fecha_registro')
+            ->orderByDesc('usuario.id_usuario')
             ->paginate(10)
             ->withQueryString();
 
         // Mapear objetos Eloquent a arreglos para compatibilidad con la vista
-        $users = $usersQuery->getCollection()->map(function ($user) {
-            $initials = substr($user->nombre ?? 'US', 0, 2);
+        $users = $usersRaw->getCollection()->map(function ($user) {
+            $initials = mb_substr($user->nombre ?? 'US', 0, 2);
             $roleLabels = ['candidato' => 'Candidato', 'empleador' => 'Empleador', 'admin' => 'Administrador'];
             $statusLabels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];
             $statusIcons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
-            
+
             $actions = [];
             if ($user->estado === 'activo') {
                 $actions[] = 'suspend';
@@ -60,30 +100,39 @@ class UserController extends Controller
                 'name' => $user->nombre ?? 'Sin nombre',
                 'email' => $user->email,
                 'role' => $user->rol,
-                'roleLabel' => $roleLabels[$user->rol] ?? ucfirst($user->rol),
+                'roleLabel' => $roleLabels[$user->rol] ?? ucfirst((string) $user->rol),
                 'status' => $user->estado ?? 'activo',
                 'statusIcon' => $statusIcons[$user->estado] ?? 'hourglass-split',
-                'statusLabel' => $statusLabels[$user->estado] ?? ucfirst($user->estado),
-                'registered' => $user->fecha_registro ? (string) \Carbon\Carbon::parse($user->fecha_registro)->locale('es')->diffForHumans() : 'Hace poco',
-                'registeredDate' => $user->fecha_registro ? (string) \Carbon\Carbon::parse($user->fecha_registro)->format('Y-m-d') : '',
+                'statusLabel' => $statusLabels[$user->estado] ?? ucfirst((string) $user->estado),
+                'registered' => $user->fecha_registro
+                    ? (string) \Carbon\Carbon::parse($user->fecha_registro)->locale('es')->diffForHumans()
+                    : 'Hace poco',
+                'registeredDate' => $user->fecha_registro
+                    ? (string) \Carbon\Carbon::parse($user->fecha_registro)->format('Y-m-d')
+                    : '',
                 'actions' => $actions,
             ];
         })->all();
 
         // Reconstruir el paginador con los arreglos mapeados
-        $users = new \Illuminate\Pagination\LengthAwarePaginator(
+        $users = new LengthAwarePaginator(
             $users,
-            $usersQuery->total(),
-            $usersQuery->perPage(),
-            $usersQuery->currentPage(),
+            $usersRaw->total(),
+            $usersRaw->perPage(),
+            $usersRaw->currentPage(),
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        // Stats reales de la BD
-        $totalUsuarios = Usuario::count();
-        $usuariosActivos = Usuario::where('estado', 'activo')->count();
-        $usuariosPendientes = Usuario::where('estado', 'pendiente')->count();
-        $usuariosSuspendidos = Usuario::where('estado', 'suspendido')->count();
+        // Conteos reales por estado (se usan en las tarjetas y en las pestañas)
+        $conteos = Usuario::query()
+            ->select('estado', DB::raw('COUNT(*) as total'))
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
+
+        $totalUsuarios = (int) $conteos->sum();
+        $usuariosActivos = (int) ($conteos['activo'] ?? 0);
+        $usuariosPendientes = (int) ($conteos['pendiente'] ?? 0);
+        $usuariosSuspendidos = (int) ($conteos['suspendido'] ?? 0);
 
         $stats = [
             ['icon' => 'people-fill', 'modifier' => '', 'value' => (string) $totalUsuarios, 'label' => 'Total'],
@@ -93,9 +142,14 @@ class UserController extends Controller
         ];
 
         // Distribución por rol (datos reales)
-        $candidatos = Usuario::where('rol', 'candidato')->count();
-        $empleadores = Usuario::where('rol', 'empleador')->count();
-        $administradores = Usuario::where('rol', 'admin')->count();
+        $porRol = Usuario::query()
+            ->select('rol', DB::raw('COUNT(*) as total'))
+            ->groupBy('rol')
+            ->pluck('total', 'rol');
+
+        $candidatos = (int) ($porRol['candidato'] ?? 0);
+        $empleadores = (int) ($porRol['empleador'] ?? 0);
+        $administradores = (int) ($porRol['admin'] ?? 0);
 
         $roleDistribution = [
             ['key' => 'candidate', 'icon' => 'person-fill', 'label' => 'Candidatos', 'value' => (string) $candidatos, 'share' => number_format(($candidatos / max($totalUsuarios, 1)) * 100, 1) . ' % del total'],
@@ -103,138 +157,182 @@ class UserController extends Controller
             ['key' => 'admin', 'icon' => 'shield-lock-fill', 'label' => 'Administradores', 'value' => (string) $administradores, 'share' => number_format(($administradores / max($totalUsuarios, 1)) * 100, 1) . ' % del total'],
         ];
 
-        // Roles disponibles para el filtro
-        $rolesDisponibles = Usuario::distinct()->pluck('rol', 'rol')->values()->toArray();
-
-        // Estados disponibles para el filtro
-        $estadosDisponibles = ['activo', 'pendiente', 'suspendido'];
-
-        return view('admin.users.index', compact('users', 'stats', 'roleDistribution', 'rolesDisponibles', 'estadosDisponibles'));
+        return view('admin.users.index', [
+            'users' => $users,
+            'stats' => $stats,
+            'roleDistribution' => $roleDistribution,
+            'rolesDisponibles' => self::ROLES,
+            'estadosDisponibles' => self::ESTADOS,
+            'conteos' => $conteos,
+            'q' => $q,
+            'rolActual' => $rol,
+            'estadoActual' => $estado,
+            'fechaActual' => $fecha,
+        ]);
     }
 
-    public function show($id): \Illuminate\View\View
+    public function show($id): View
     {
         // Traer usuario real de la BD
-        $user = Usuario::findOrFail($id);
+        $usuario = Usuario::with(['candidato', 'empleador'])->findOrFail($id);
+
+        // Arreglo de presentación que espera la vista (misma forma que el listado)
+        $roleLabels = ['candidato' => 'Candidato', 'empleador' => 'Empleador', 'admin' => 'Administrador'];
+        $statusLabels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];
+        $statusIcons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
+
+        $estado = $usuario->estado ?? 'activo';
+        $user = [
+            'id' => $usuario->id_usuario,
+            'initials' => strtoupper(mb_substr($usuario->nombre ?? 'US', 0, 2)),
+            'name' => $usuario->nombre ?? 'Sin nombre',
+            'email' => $usuario->email,
+            'role' => $usuario->rol,
+            'roleLabel' => $roleLabels[$usuario->rol] ?? ucfirst((string) $usuario->rol),
+            'status' => $estado,
+            'statusIcon' => $statusIcons[$estado] ?? 'hourglass-split',
+            'statusLabel' => $statusLabels[$estado] ?? ucfirst((string) $estado),
+        ];
 
         // Datos personales
         $personalRows = [
-            ['label' => 'Nombre completo', 'value' => $user->nombre ?? 'Sin nombre'],
-            ['label' => 'Email', 'value' => $user->email],
-            ['label' => 'Teléfono', 'value' => $user->telefono ?? 'No registrado'],
-            ['label' => 'Ciudad', 'value' => $user->ciudad ?? 'No registrada'],
-            ['label' => 'Fecha de nacimiento', 'value' => $user->fecha_nacimiento ?? 'No registrada'],
-            ['label' => 'Fecha de registro', 'value' => $user->fecha_registro ? (string) \Carbon\Carbon::parse($user->fecha_registro)->locale('es')->diffForHumans() : 'No registrada'],
-            ['label' => 'Último acceso', 'value' => $user->ultimo_acceso ? (string) \Carbon\Carbon::parse($user->ultimo_acceso)->locale('es')->diffForHumans() : 'Nunca'],
+            ['label' => 'Nombre completo', 'value' => $usuario->nombre ?? 'Sin nombre'],
+            ['label' => 'Email', 'value' => $usuario->email],
+            ['label' => 'Teléfono', 'value' => $usuario->empleador?->telefono ?? $usuario->candidato?->telefono ?? 'No registrado'],
+            ['label' => 'Ciudad', 'value' => 'No registrada'],
+            ['label' => 'Fecha de nacimiento', 'value' => $usuario->candidato?->fecha_nacimiento ?? 'No registrada'],
+            ['label' => 'Fecha de registro', 'value' => $usuario->fecha_registro ? (string) \Carbon\Carbon::parse($usuario->fecha_registro)->locale('es')->diffForHumans() : 'No registrada'],
+            ['label' => 'Último acceso', 'value' => $usuario->ultimo_acceso ? (string) \Carbon\Carbon::parse($usuario->ultimo_acceso)->locale('es')->diffForHumans() : 'Nunca'],
         ];
 
         // Información de cuenta
         $accountRows = [
-            ['label' => 'ID de usuario', 'value' => '#' . str_pad($user->id_usuario, 6, '0', STR_PAD_LEFT)],
-            ['label' => 'Rol', 'value' => ucfirst($user->rol)],
-            ['label' => 'Estado', 'value' => ucfirst($user->estado ?? 'activo'), 'icon' => in_array($user->estado, ['activo', null]) ? 'check-circle-fill' : 'hourglass-split', 'iconStyle' => in_array($user->estado, ['activo', null]) ? 'color: var(--wn-success)' : 'color: var(--wn-danger)'],
+            ['label' => 'ID de usuario', 'value' => '#' . str_pad((string) $usuario->id_usuario, 6, '0', STR_PAD_LEFT)],
+            ['label' => 'Rol', 'value' => ucfirst((string) $usuario->rol)],
+            ['label' => 'Estado', 'value' => ucfirst((string) $estado), 'icon' => in_array($estado, ['activo', null]) ? 'check-circle-fill' : 'hourglass-split', 'iconStyle' => in_array($estado, ['activo', null]) ? 'color: var(--wn-success)' : 'color: var(--wn-danger)'],
             ['label' => 'Email verificado', 'value' => 'Sí'],
-            ['label' => 'Perfil completo', 'value' => '60%'],
-            ['label' => 'CV cargado', 'value' => 'No'],
+            ['label' => 'Perfil completo', 'value' => $usuario->candidato || $usuario->empleador ? '100 %' : '0 %'],
+            ['label' => 'CV cargado', 'value' => $usuario->candidato?->cv ? 'Sí' : 'No'],
             ['label' => 'Verificación de identidad', 'value' => 'No'],
         ];
 
+        $idCandidato = $usuario->candidato?->id_candidato;
+
         // Estadísticas del usuario (postulaciones, guardadas, entrevistas)
-        $userStats = DB::table('postulacion')
-            ->where('id_candidato', $user->candidato ? $user->candidato->id_candidato : null)
-            ->where('id_estado_post', '!=', 5) // excluir retiradas
-            ->count();
-
-        $guardadas = DB::table('oferta_guardada')
-            ->where('id_candidato', $user->candidato ? $user->candidato->id_candidato : null)
-            ->count();
-
-        $entrevistas = DB::table('entrevista')
-            ->where('id_postulacion', function ($q) use ($user) {
-                $q->select('id_postulacion')
-                    ->from('postulacion')
-                    ->whereRaw('postulacion.id_candidato = ' . ($user->candidato ? $user->candidato->id_candidato : 0));
-            })
-            ->count();
-
-        $statsData = [
-            ['value' => (string) $userStats, 'label' => 'Postulaciones'],
-            ['value' => (string) $guardadas, 'label' => 'Guardadas'],
-            ['value' => (string) $entrevistas, 'label' => 'Entrevistas'],
+        $userStats = [
+            ['value' => (string) ($idCandidato
+                ? DB::table('postulacion')->where('id_candidato', $idCandidato)->where('id_estado_post', '!=', 5)->count()
+                : 0), 'label' => 'Postulaciones'],
+            ['value' => (string) ($idCandidato
+                ? DB::table('oferta_guardada')->where('id_candidato', $idCandidato)->count()
+                : 0), 'label' => 'Guardadas'],
+            ['value' => (string) ($idCandidato
+                ? DB::table('entrevista')
+                    ->whereIn('id_postulacion', function ($q) use ($idCandidato) {
+                        $q->select('id_postulacion')->from('postulacion')->where('id_candidato', $idCandidato);
+                    })
+                    ->count()
+                : 0), 'label' => 'Entrevistas'],
         ];
 
         // Actividad reciente del usuario (postulaciones)
-        $actividad = DB::table('postulacion')
-            ->where('id_candidato', $user->candidato ? $user->candidato->id_candidato : null)
-            ->where('id_estado_post', '!=', 5)
-            ->orderBy('fecha_postulacion', 'desc')
-            ->take(5)
-            ->get()->map(function ($p) {
-                $oferta = DB::table('oferta')->where('id_oferta', $p->id_oferta)->first();
-                $empresa = $oferta ? ($oferta->empleador ? $oferta->empleador->nombre_empresa : 'Empresa') : 'Empresa';
-                $tiempo = $p->fecha_postulacion ? (string) \Carbon\Carbon::parse($p->fecha_postulacion)->locale('es')->diffForHumans() : 'Hace poco';
+        $activity = $idCandidato
+            ? DB::table('postulacion as p')
+                ->join('oferta as o', 'p.id_oferta', '=', 'o.id_oferta')
+                ->join('empleador as e', 'o.id_empleador', '=', 'e.id_empleador')
+                ->where('p.id_candidato', $idCandidato)
+                ->where('p.id_estado_post', '!=', 5)
+                ->orderByDesc('p.fecha_postulacion')
+                ->take(5)
+                ->get()
+                ->map(function ($p) {
+                    $empresa = $p->nombre_empresa ?? 'Empresa';
+                    $titulo = $p->titulo ?? 'Oferta';
 
-                return [
-                    'icon' => 'file-earmark-text-fill',
-                    'modifier' => '',
-                    'actor' => $empresa,
-                    'action' => 'se postuló a',
-                    'time' => $tiempo,
-                    'ofertaTitulo' => $oferta ? $oferta->titulo : 'Oferta',
-                ];
-            })
-            ->toArray();
+                    return [
+                        'icon' => 'file-earmark-text-fill',
+                        'modifier' => '',
+                        'special' => 'applied',
+                        'action' => $titulo . '|' . 'en ' . $empresa,
+                        'actor' => $empresa,
+                        'time' => $p->fecha_postulacion
+                            ? (string) \Carbon\Carbon::parse($p->fecha_postulacion)->locale('es')->diffForHumans()
+                            : 'Hace poco',
+                    ];
+                })
+                ->values()
+                ->all()
+            : [];
 
         // Últimas postulaciones vistas en el sistema
-        $ultimasPostulaciones = DB::table('postulacion as p')
-            ->join('oferta as o', 'p.id_oferta', '=', 'o.id_oferta')
-            ->join('empleador as e', 'o.id_empleador', '=', 'e.id_empleador')
-            ->where('p.id_candidato', $user->candidato ? $user->candidato->id_candidato : null)
-            ->where('p.id_estado_post', '!=', 5)
-            ->orderBy('p.fecha_postulacion', 'desc')
-            ->take(3)
-            ->get()->map(function ($p) {
-                $oferta = DB::table('oferta')->where('id_oferta', $p->id_oferta)->first();
-                $empresa = $oferta ? ($oferta->empleador ? $oferta->empleador->nombre_empresa : 'Empresa') : 'Empresa';
-                return [
-                    'logo' => $empresa ? substr($empresa, 0, 2) : 'US',
-                    'title' => $oferta ? $oferta->titulo : 'Oferta',
-                    'meta' => $empresa . ' · ' . ($p->fecha_postulacion ? (string) \Carbon\Carbon::parse($p->fecha_postulacion)->locale('es')->diffForHumans() : 'Hace poco'),
-                    'statusClass' => 'active',
-                    'status' => $p->id_estado_post === 1 ? 'En revisión' : ($p->id_estado_post === 2 ? 'Aceptada' : ($p->id_estado_post === 3 ? 'Retirada' : 'Rechazada')),
-                ];
-            })
-            ->toArray();
+        $applications = $idCandidato
+            ? DB::table('postulacion as p')
+                ->join('oferta as o', 'p.id_oferta', '=', 'o.id_oferta')
+                ->join('empleador as e', 'o.id_empleador', '=', 'e.id_empleador')
+                ->where('p.id_candidato', $idCandidato)
+                ->where('p.id_estado_post', '!=', 5)
+                ->orderByDesc('p.fecha_postulacion')
+                ->take(3)
+                ->get()
+                ->map(function ($p) {
+                    $empresa = $p->nombre_empresa ?? 'Empresa';
 
-        return view('admin.users.show', compact('user', 'personalRows', 'accountRows', 'statsData', 'actividad', 'ultimasPostulaciones', 'id'));
+                    return [
+                        'id' => $p->id_oferta,
+                        'logo' => strtoupper(mb_substr($empresa, 0, 2)),
+                        'title' => $p->titulo ?? 'Oferta',
+                        'meta' => $empresa . ' · ' . ($p->fecha_postulacion
+                            ? (string) \Carbon\Carbon::parse($p->fecha_postulacion)->locale('es')->diffForHumans()
+                            : 'Hace poco'),
+                        'statusClass' => 'active',
+                        'status' => match ($p->id_estado_post) {
+                            1 => 'En revisión',
+                            2 => 'Aceptada',
+                            3 => 'Retirada',
+                            default => 'Rechazada',
+                        },
+                    ];
+                })
+                ->values()
+                ->all()
+            : [];
+
+        return view('admin.users.show', [
+            'user' => $user,
+            'usuario' => $usuario,
+            'personalRows' => $personalRows,
+            'accountRows' => $accountRows,
+            'userStats' => $userStats,
+            'activity' => $activity,
+            'applications' => $applications,
+            'id' => $id,
+        ]);
     }
 
-    public function suspender($id): \Illuminate\Http\JsonResponse
+    /**
+     * Suspender un usuario (le quita el acceso hasta reactivarlo).
+     */
+    public function suspender($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
 
-        // No se puede suspender al propio admin ni si ya está suspendido
-        if ($usuario->id_usuario === auth()->id() || $usuario->estado === 'suspendido') {
+        if ($usuario->id_usuario === Auth::id() || $usuario->estado === 'suspendido') {
             return response()->json(['ok' => false, 'message' => 'No se puede realizar esta acción.'], 422);
         }
 
         $usuario->estado = 'suspendido';
         $usuario->save();
 
-        return response()->json([
-            'ok' => true,
-            'message' => 'Usuario suspendido correctamente.',
-            'nuevoEstado' => 'suspendido',
-            'icon' => 'hourglass-split',
-            'label' => 'Suspendido',
-        ]);
+        return $this->ok('Usuario suspendido correctamente.', 'suspendido');
     }
 
-    public function reactivar($id): \Illuminate\Http\JsonResponse
+    /**
+     * Reactivar un usuario suspendido.
+     */
+    public function reactivar($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
 
-        // No se puede reactivar si no está suspendido
         if ($usuario->estado !== 'suspendido') {
             return response()->json(['ok' => false, 'message' => 'El usuario ya está activo.'], 422);
         }
@@ -242,12 +340,164 @@ class UserController extends Controller
         $usuario->estado = 'activo';
         $usuario->save();
 
+        return $this->ok('Usuario reactivado correctamente.', 'activo');
+    }
+
+    /**
+     * Aprobar un usuario pendiente de verificación.
+     */
+    public function aprobar($id): JsonResponse
+    {
+        $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->estado !== 'pendiente') {
+            return response()->json(['ok' => false, 'message' => 'Solo se pueden aprobar usuarios pendientes.'], 422);
+        }
+
+        $usuario->estado = 'activo';
+        $usuario->save();
+
+        return $this->ok('Usuario aprobado correctamente.', 'activo');
+    }
+
+    /**
+     * Rechazar un usuario pendiente: queda suspendido (sin acceso).
+     */
+    public function rechazar($id): JsonResponse
+    {
+        $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->estado !== 'pendiente') {
+            return response()->json(['ok' => false, 'message' => 'Solo se pueden rechazar usuarios pendientes.'], 422);
+        }
+
+        $usuario->estado = 'suspendido';
+        $usuario->save();
+
+        return $this->ok('Usuario rechazado. No podrá acceder a la plataforma.', 'suspendido');
+    }
+
+    /**
+     * Eliminar un usuario junto con todos sus datos dependientes.
+     *
+     * Se ejecuta en una transacción y en orden inverso a las claves
+     * foráneas para no violar la integridad referencial de PostgreSQL.
+     */
+    public function destroy($id): JsonResponse
+    {
+        $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->id_usuario === Auth::id()) {
+            return response()->json(['ok' => false, 'message' => 'No podés eliminar tu propia cuenta.'], 422);
+        }
+
+        if ($usuario->rol === 'admin') {
+            $otrosAdmins = Usuario::where('rol', 'admin')->where('id_usuario', '!=', $usuario->id_usuario)->count();
+            if ($otrosAdmins === 0) {
+                return response()->json(['ok' => false, 'message' => 'No se puede eliminar el único administrador de la plataforma.'], 422);
+            }
+        }
+
+        DB::transaction(function () use ($usuario) {
+            $idUsuario = $usuario->id_usuario;
+
+            // 1) Registros que apuntan directamente al usuario
+            DB::table('reporte')
+                ->where('id_usuario', $idUsuario)
+                ->orWhere('id_admin_resolucion', $idUsuario)
+                ->update(['id_usuario' => null, 'id_admin_resolucion' => null]);
+            DB::table('notificacion')->where('id_usuario', $idUsuario)->delete();
+            DB::table('auditoria')->where('id_usuario', $idUsuario)->delete();
+            DB::table('historial_estado')->where('id_usuario_cambio', $idUsuario)->delete();
+
+            // 2) Datos del candidato
+            $candidato = DB::table('candidato')->where('id_usuario', $idUsuario)->first();
+            if ($candidato) {
+                $idCandidato = $candidato->id_candidato;
+
+                $idsPostulaciones = DB::table('postulacion')->where('id_candidato', $idCandidato)->pluck('id_postulacion');
+
+                if ($idsPostulaciones->isNotEmpty()) {
+                    DB::table('entrevista')->whereIn('id_postulacion', $idsPostulaciones)->delete();
+                    DB::table('historial_estado')->whereIn('id_postulacion', $idsPostulaciones)->delete();
+                }
+                DB::table('postulacion')->where('id_candidato', $idCandidato)->delete();
+                DB::table('oferta_guardada')->where('id_candidato', $idCandidato)->delete();
+                DB::table('experiencia')->where('id_candidato', $idCandidato)->delete();
+                DB::table('titulo')->where('id_candidato', $idCandidato)->delete();
+                DB::table('candidato_aptitud')->where('id_candidato', $idCandidato)->delete();
+                DB::table('candidato_idioma')->where('id_candidato', $idCandidato)->delete();
+                DB::table('curso')->where('id_candidato', $idCandidato)->delete();
+                DB::table('candidato')->where('id_candidato', $idCandidato)->delete();
+            }
+
+            // 3) Datos del empleador (ofertas, sedes y todo lo que cuelga)
+            $empleador = DB::table('empleador')->where('id_usuario', $idUsuario)->first();
+            if ($empleador) {
+                $idEmpleador = $empleador->id_empleador;
+                $idsOfertas = DB::table('oferta')->where('id_empleador', $idEmpleador)->pluck('id_oferta');
+
+                if ($idsOfertas->isNotEmpty()) {
+                    $idsPostulaciones = DB::table('postulacion')->whereIn('id_oferta', $idsOfertas)->pluck('id_postulacion');
+
+                    if ($idsPostulaciones->isNotEmpty()) {
+                        DB::table('entrevista')->whereIn('id_postulacion', $idsPostulaciones)->delete();
+                        DB::table('historial_estado')->whereIn('id_postulacion', $idsPostulaciones)->delete();
+                    }
+                    DB::table('postulacion')->whereIn('id_oferta', $idsOfertas)->delete();
+                    DB::table('oferta_guardada')->whereIn('id_oferta', $idsOfertas)->delete();
+                    DB::table('requisito_oferta')->whereIn('id_oferta', $idsOfertas)->delete();
+                    DB::table('beneficio_oferta')->whereIn('id_oferta', $idsOfertas)->delete();
+
+                    // Los reportes de estas ofertas quedan sin vinculación
+                    DB::table('reporte')->whereIn('id_oferta', $idsOfertas)->update(['id_oferta' => null]);
+
+                    DB::table('oferta')->whereIn('id_oferta', $idsOfertas)->delete();
+                }
+
+                $idsSedes = DB::table('sede')->where('id_empleador', $idEmpleador)->pluck('id_ubicacion')->filter();
+                DB::table('sede')->where('id_empleador', $idEmpleador)->delete();
+
+                // Ubicaciones que ya no usa ninguna sede ni oferta
+                if ($idsSedes->isNotEmpty()) {
+                    DB::table('ubicacion')
+                        ->whereIn('id_ubicacion', $idsSedes)
+                        ->whereNotIn('id_ubicacion', function ($q) {
+                            $q->select('id_ubicacion')->from('oferta')->whereNotNull('id_ubicacion');
+                        })
+                        ->whereNotIn('id_ubicacion', function ($q) {
+                            $q->select('id_ubicacion')->from('sede')->whereNotNull('id_ubicacion');
+                        })
+                        ->delete();
+                }
+
+                DB::table('empleador')->where('id_empleador', $idEmpleador)->delete();
+            }
+
+            // 4) El usuario al final
+            $usuario->delete();
+        });
+
         return response()->json([
             'ok' => true,
-            'message' => 'Usuario reactivado correctamente.',
-            'nuevoEstado' => 'activo',
-            'icon' => 'check-circle-fill',
-            'label' => 'Activo',
+            'message' => 'Usuario eliminado junto con sus datos.',
+        ]);
+    }
+
+    /**
+     * Respuesta estándar de cambio de estado.
+     */
+    private function ok(string $mensaje, string $estado): JsonResponse
+    {
+        $labels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];
+        $icons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
+
+        return response()->json([
+            'ok' => true,
+            'message' => $mensaje,
+            'nuevoEstado' => $estado,
+            'icon' => $icons[$estado],
+            'label' => $labels[$estado],
         ]);
     }
 }

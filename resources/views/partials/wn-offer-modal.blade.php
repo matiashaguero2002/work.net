@@ -2,6 +2,12 @@
     <div class="wn-modal" onclick="event.stopPropagation()">
         <div class="wn-modal-image-wrapper">
             <img src="" alt="" class="wn-modal-image" id="modalImage">
+            {{-- RF-17: reportar la oferta. Arriba a la izquierda del banner,
+                 al mismo nivel que "Guardar" (derecha) y Cerrar. --}}
+            <button class="wn-modal-report" id="modalReport" type="button"
+                    onclick="openModalReport(event)" aria-label="Reportar esta oferta">
+                <i class="bi bi-flag-fill"></i> <span>Reportar</span>
+            </button>
             <button class="wn-modal-save" id="modalSave" type="button" onclick="toggleSaveOffer(event)" aria-label="Guardar oferta">
                 <i class="bi bi-bookmark" id="modalSaveIcon"></i> <span id="modalSaveText">Guardar</span>
             </button>

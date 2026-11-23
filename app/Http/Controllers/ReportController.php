@@ -14,48 +14,59 @@ class ReportController extends Controller
     /**
      * RN-17 / RN-18: Guardar un reporte de oferta.
      *
-     * - Recibe: id_oferta, tipo (fraud/inappropriate/misleading/spam/other),
-     *   motivo texto, y id_usuario opcional del que reporta.
-     * - Si id_usuario no viene (anonimato), se deja NULL.
-     * - El reporte queda en estado 'pendiente' y luego el admin lo resuelve.
-     * - No permite reportes duplicados idénticos (misma oferta + mismo usuario).
+     * - Recibe: id_oferta (a qué oferta se reporta), tipo
+     *   (fraud/inappropriate/misleading/spam/other) y motivo texto.
+     * - id_usuario se toma de la sesión; si el usuario no inició sesión
+     *   queda NULL (reporte anónimo).
+     * - El reporte nace en estado 'pendiente' y luego el admin lo resuelve.
+     * - No permite que el mismo usuario reporte dos veces la misma oferta.
      */
     public function store(Request $request): \Illuminate\Http\JsonResponse
     {
         $request->validate([
             'oferta_id' => 'required|integer|exists:oferta,id_oferta',
             'tipo' => 'required|string|in:fraud,inappropriate,misleading,spam,other',
-            'motivo' => 'required|string|min:10',
+            'motivo' => 'required|string|min:10|max:2000',
         ], [
             'oferta_id.required' => 'La oferta es obligatoria.',
             'oferta_id.exists' => 'La oferta no existe.',
             'tipo.required' => 'El tipo de reporte es obligatorio.',
+            'tipo.in' => 'El tipo de reporte no es válido.',
             'motivo.required' => 'El motivo es obligatorio.',
             'motivo.min' => 'El motivo debe tener al menos :min caracteres.',
+            'motivo.max' => 'El motivo no puede superar :max caracteres.',
         ]);
 
-        // Evitar reportes duplicados del mismo usuario
-        if (Auth::check()) {
-            $yaReporto = Reporte::where('id_usuario', Auth::id())
+        $idOferta = (int) $request->oferta_id;
+        $idUsuario = Auth::check() ? Auth::id() : null;
+
+        // Evitar reportes duplicados: mismo usuario reportando la misma oferta.
+        if ($idUsuario !== null) {
+            $yaReporto = Reporte::where('id_usuario', $idUsuario)
+                ->where('id_oferta', $idOferta)
                 ->exists();
+
             if ($yaReporto) {
-                return response()->json(['ok' => false, 'message' => 'Ya realizaste un reporte.'], 422);
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Ya reportaste esta oferta. Nuestro equipo la está revisando.',
+                ], 422);
             }
         }
 
-        $data = [
-            'id_usuario' => Auth::check() ? Auth::id() : null,
+        $reporte = Reporte::create([
+            'id_usuario' => $idUsuario,
+            'id_oferta' => $idOferta,
             'tipo' => $request->tipo,
-            'motivo' => $request->motivo,
+            'motivo' => trim($request->motivo),
             'estado' => 'pendiente',
-        ];
-
-        $reporte = Reporte::create($data);
+            'fecha_creacion' => now(),
+        ]);
 
         return response()->json([
             'ok' => true,
             'message' => 'Tu reporte fue enviado correctamente. Muchas gracias por ayudarnos a mejorar la plataforma.',
             'reporte_id' => $reporte->id_reporte,
-        ]);
+        ], 201);
     }
 }

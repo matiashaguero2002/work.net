@@ -1192,6 +1192,48 @@ body:has(#map) {
             color: #ffffff;
         }
 
+        /* Botón "Reportar" (RF-17) — mismo diseño que .wn-modal-save pero
+           anclado arriba a la izquierda del banner del modal de oferta. */
+        .wn-modal-report {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 14px;
+            background-color: rgba(13, 17, 23, 0.85);
+            border: 1px solid var(--wn-border);
+            border-radius: 8px;
+            color: var(--wn-text-muted);
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+
+        .wn-modal-report i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .wn-modal-report:hover {
+            background-color: var(--wn-danger);
+            border-color: var(--wn-danger);
+            color: #ffffff;
+        }
+
+        .wn-modal-report.reported {
+            background-color: var(--wn-danger);
+            border-color: var(--wn-danger);
+            color: #ffffff;
+        }
+
         .wn-modal-logo-badge {
             position: absolute;
             bottom: -28px;

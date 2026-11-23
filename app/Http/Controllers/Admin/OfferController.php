@@ -8,7 +8,9 @@ use App\Models\Usuario;
 use App\Models\Postulacion;
 use App\Models\Reporte;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 /**
  * Supervisión de ofertas (admin).
@@ -16,39 +18,56 @@ use Illuminate\Support\Facades\DB;
  */
 class OfferController extends Controller
 {
-    public function index(Request $request): \Illuminate\View\View
+    public function index(Request $request): View
     {
-        // Filtros
-        $estadoFiltro = $request->query('estado');
-        $categoriaFiltro = $request->query('categoria');
-        $reportadoFiltro = $request->query('reportado');
+        // Filtros server-side (el listado siempre refleja la BD)
+        $q = trim((string) $request->query('q', ''));
+        $estadoFiltro = (string) $request->query('estado', '');
+        $categoriaFiltro = (int) $request->query('categoria', 0);
+        $fechaFiltro = (string) $request->query('fecha', '');
 
-        // Consulta base: ofertas con ubicación (para aparecer en mapa)
-        $query = Oferta::query()->whereHas('ubicacion', fn ($q) => $q->whereNotNull('latitud')->whereNotNull('longitud'));
-
-        // Aplicar filtros
-        if ($estadoFiltro) {
-            $query->where('id_estado_oferta', $estadoFiltro);
+        $mapaEstados = [1 => 'active', 2 => 'paused', 3 => 'closed'];
+        if ($estadoFiltro !== '' && $estadoFiltro !== 'reported' && !in_array($estadoFiltro, $mapaEstados, true)) {
+            $estadoFiltro = '';
         }
-        if ($categoriaFiltro) {
-            $query->where('id_area', $categoriaFiltro);
+        if (!in_array($fechaFiltro, ['today', 'week', 'month'], true)) {
+            $fechaFiltro = '';
         }
-        // El filtro "reportado" no se aplica porque la tabla 'reporte' del esquema
-        // original no tiene columna 'id_oferta' para vincular reportes con ofertas.
-        // (Se omite intencionalmente para evitar error SQL.)
 
-        // Estadísticas reales de la BD
-        $totalOfertas = $query->count();
-        $ofertasActivas = Oferta::where('id_estado_oferta', 1)->count();
-        $reportesPendientes = Reporte::where('estado', 'pendiente')->count();
-        $ofertasPausadas = Oferta::where('id_estado_oferta', 2)->count();
-        $ofertasCerradas = Oferta::where('id_estado_oferta', 3)->count();
+        // Consulta base: todas las ofertas de la plataforma
+        $query = Oferta::query();
+
+        if ($q !== '') {
+            $query->where(function ($inner) use ($q) {
+                $inner->where('oferta.titulo', 'ILIKE', '%' . $q . '%')
+                    ->orWhere('oferta.descripcion', 'ILIKE', '%' . $q . '%')
+                    ->orWhereHas('empleador', fn ($e) => $e->where('nombre_empresa', 'ILIKE', '%' . $q . '%'));
+            });
+        }
+
+        // "Reportadas": ofertas con al menos un reporte en la tabla `reporte`
+        if ($estadoFiltro === 'reported') {
+            $query->whereHas('reportes');
+        } elseif ($estadoFiltro !== '') {
+            $query->where('oferta.id_estado_oferta', (int) array_search($estadoFiltro, $mapaEstados, true));
+        }
+
+        if ($categoriaFiltro > 0) {
+            $query->where('oferta.id_area', $categoriaFiltro);
+        }
+
+        if ($fechaFiltro !== '') {
+            $dias = ['today' => 0, 'week' => 7, 'month' => 31][$fechaFiltro];
+            $desde = $dias === 0 ? now()->startOfDay() : now()->subDays($dias);
+            $query->where('oferta.fecha_publicacion', '>=', $desde);
+        }
 
         // Cargar ofertas con relaciones (objeto paginador original)
         $offersRaw = $query
-            ->with(['empleador.usuario', 'areaLaboral', 'modalidad', 'tipoContrato'])
-            ->orderBy('fecha_publicacion', 'desc')
-            ->paginate(15)
+            ->with(['empleador.usuario', 'areaLaboral', 'modalidad', 'tipoContrato', 'ubicacion', 'reportes'])
+            ->orderByDesc('oferta.fecha_publicacion')
+            ->orderByDesc('oferta.id_oferta')
+            ->paginate(12)
             ->withQueryString();
 
         // Mapear ofertas Eloquent a arreglos para la vista (compatibilidad con sintaxis $offer['...'])
@@ -59,7 +78,7 @@ class OfferController extends Controller
             $contrato = $oferta->tipoContrato;
             $ubicacion = $oferta->ubicacion;
 
-            $initials = $empleador ? substr($empleador->nombre_empresa ?? 'US', 0, 2) : 'US';
+            $initials = $empleador ? mb_substr($empleador->nombre_empresa ?? 'US', 0, 2) : 'US';
 
             // Mapear estados de oferta
             $statusMap = [1 => 'active', 2 => 'paused', 3 => 'closed'];
@@ -101,11 +120,20 @@ class OfferController extends Controller
                 $actions[] = 'delete';
             }
 
-            // Reportes pendientes de esta oferta (usando conteo directo, sin relación)
-// Nota: la tabla 'reporte' no tiene columna 'id_oferta' en el esquema original,
-// por lo tanto no se pueden filtrar reportes por oferta.
-            $reportesCount = 0;
+            // Reportes reales de esta oferta (tabla `reporte.id_oferta`)
+            $reportesCount = $oferta->reportes->count();
+            $reportesPendientes = $oferta->reportes
+                ->whereIn('estado', ['pendiente', 'en_revision'])
+                ->count();
+
             $reported = null;
+            if ($reportesCount > 0) {
+                $reported = [
+                    'count' => $reportesCount,
+                    'pendientes' => $reportesPendientes,
+                    'text' => $reportesCount . ' ' . \Illuminate\Support\Str::plural('reporte', $reportesCount),
+                ];
+            }
 
             return [
                 'id' => $oferta->id_oferta,
@@ -128,13 +156,21 @@ class OfferController extends Controller
         })->all();
 
         // Reconstruir paginador con arreglos mapeados
-        $offers = new \Illuminate\Pagination\LengthAwarePaginator(
+        $offers = new LengthAwarePaginator(
             $offersMapped,
             $offersRaw->total(),
             $offersRaw->perPage(),
             $offersRaw->currentPage(),
             ['path' => request()->url(), 'query' => request()->query()]
         );
+
+        // Estadísticas globales reales de la BD
+        $totalOfertas = Oferta::count();
+        $ofertasActivas = Oferta::where('id_estado_oferta', 1)->count();
+        $ofertasPausadas = Oferta::where('id_estado_oferta', 2)->count();
+        $ofertasCerradas = Oferta::where('id_estado_oferta', 3)->count();
+        $reportesPendientes = Reporte::whereIn('estado', ['pendiente', 'en_revision'])->count();
+        $ofertasReportadas = Reporte::whereNotNull('id_oferta')->distinct()->count('id_oferta');
 
         $stats = [
             ['icon' => 'briefcase-fill', 'modifier' => '', 'value' => (string) $totalOfertas, 'label' => 'Ofertas totales'],
@@ -159,11 +195,29 @@ class OfferController extends Controller
             }
         }
 
-        // Roles disponibles para filtro
-        $estadosDisponibles = [1 => 'Activa', 2 => 'Pausada', 3 => 'Cerrada'];
+        // Valores disponibles para los filtros
+        $estadosDisponibles = $mapaEstados;
         $categoriasDisponibles = $areas;
+        $conteos = [
+            'total' => $totalOfertas,
+            'reported' => $ofertasReportadas,
+            'paused' => $ofertasPausadas,
+            'active' => $ofertasActivas,
+            'closed' => $ofertasCerradas,
+        ];
 
-        return view('admin.offers.index', compact('offers', 'stats', 'categoriaDistribution', 'estadosDisponibles', 'categoriasDisponibles'));
+        return view('admin.offers.index', [
+            'offers' => $offers,
+            'stats' => $stats,
+            'categoriaDistribution' => $categoriaDistribution,
+            'estadosDisponibles' => $estadosDisponibles,
+            'categoriasDisponibles' => $categoriasDisponibles,
+            'conteos' => $conteos,
+            'q' => $q,
+            'estadoActual' => $estadoFiltro,
+            'categoriaActual' => $categoriaFiltro,
+            'fechaActual' => $fechaFiltro,
+        ]);
     }
 
     public function show($id): \Illuminate\View\View
@@ -184,8 +238,40 @@ class OfferController extends Controller
             ? (int) now()->diffInDays(\Carbon\Carbon::parse($oferta->fecha_publicacion))
             : 0;
 
-        // Reportes reales (tabla 'reporte' no vincula con oferta en esquema original)
-        $reports = [];
+        // Reportes reales de esta oferta (tabla `reporte.id_oferta`)
+        $reportes = $oferta->reportes()
+            ->with(['usuario', 'adminResolucion'])
+            ->orderByDesc('fecha_creacion')
+            ->get();
+
+        $reports = $reportes->map(function ($reporte) {
+            $tipoKey = $reporte->tipo ?? 'other';
+            $tipos = [
+                'fraud' => 'Estafa o fraude',
+                'inappropriate' => 'Contenido inapropiado',
+                'misleading' => 'Información engañosa',
+                'spam' => 'Spam o duplicado',
+                'other' => 'Otro',
+            ];
+            $estados = [
+                'pendiente' => 'Pendiente',
+                'en_revision' => 'En revisión',
+                'resuelto' => 'Resuelto',
+                'descartado' => 'Archivado',
+            ];
+
+            return [
+                'id' => $reporte->id_reporte,
+                'reason' => ($tipos[$tipoKey] ?? 'Otro') . ' · ' . ($estados[$reporte->estado ?? 'pendiente'] ?? 'Pendiente'),
+                'by' => $reporte->usuario?->nombre ?? 'Usuario anónimo',
+                'when' => $reporte->fecha_creacion
+                    ? (string) \Carbon\Carbon::parse($reporte->fecha_creacion)->locale('es')->diffForHumans()
+                    : 'Hace poco',
+                'text' => $reporte->motivo ?? 'Sin descripción.',
+            ];
+        })->values()->all();
+
+        $reportesActivos = $reportes->whereIn('estado', ['pendiente', 'en_revision'])->count();
 
         // Objeto $offer que espera la vista show.blade.php
         $estadoKey = $oferta->id_estado_oferta ?? 1;
@@ -199,13 +285,13 @@ class OfferController extends Controller
 
         $offer = [
             'id' => $oferta->id_oferta,
-            'initials' => strtoupper($empleador ? substr($empleador->nombre_empresa ?? 'US', 0, 2) : 'US'),
+            'initials' => strtoupper($empleador ? mb_substr($empleador->nombre_empresa ?? 'US', 0, 2) : 'US'),
             'title' => $oferta->titulo ?? 'Sin título',
             'company' => $empleador?->nombre_empresa ?? 'Empresa',
             'published' => $oferta->fecha_publicacion
                 ? (string) \Carbon\Carbon::parse($oferta->fecha_publicacion)->locale('es')->diffForHumans()
                 : 'Hace poco',
-            'reported' => false,
+            'reported' => $reportes->isNotEmpty(),
             'heroBadges' => $badgesHero,
             'metrics' => [
                 ['value' => (string) $postulantes, 'label' => 'Postulantes'],
@@ -253,7 +339,20 @@ class OfferController extends Controller
             ['label' => 'Estado', 'value' => $empleador?->usuario?->estado ?? 'activo', 'style' => in_array($empleador?->usuario?->estado ?? 'activo', ['activo', null]) ? 'color: var(--wn-success)' : 'color: var(--wn-danger)'],
         ];
 
-        return view('admin.offers.show', compact('offer', 'description', 'reports', 'offerInfo', 'employerInfo', 'id'));
+        // Enlace a la vista pública de la oferta (el mapa acepta ?offer=)
+        $urlPublica = route('map.index') . '?offer=' . $oferta->id_oferta;
+
+        return view('admin.offers.show', [
+            'offer' => $offer,
+            'description' => $description,
+            'reports' => $reports,
+            'reportesActivos' => $reportesActivos,
+            'offerInfo' => $offerInfo,
+            'employerInfo' => $employerInfo,
+            'id' => $id,
+            'idEmpleador' => $empleador?->usuario?->id_usuario,
+            'urlPublica' => $urlPublica,
+        ]);
     }
 
     public function pausar($id): \Illuminate\Http\JsonResponse

@@ -19,4 +19,5 @@
     @include('partials.wn-filters')
     @include('partials.wn-results-badge')
     @include('partials.wn-offer-modal')
+    @include('partials.wn-report-modal')
 @endsection

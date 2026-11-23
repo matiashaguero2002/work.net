@@ -12,19 +12,25 @@
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>Reportes <span class="wn-admin-badge">Moderación</span></h1>
-                <p>Revisá los reportes enviados por los usuarios. Tenés <strong>2 pendientes</strong> de resolución.</p>
+                <p>Revisá los reportes enviados por los usuarios.
+                    @if ($pendientes > 0)
+                        Tenés <strong>{{ $pendientes }} {{ Str::plural('pendiente', $pendientes) }}</strong> de resolución.
+                    @else
+                        No hay reportes pendientes de resolución.
+                    @endif
+                </p>
             </div>
             <div class="wn-header-actions">
                 <a href="{{ route('admin.dashboard') }}" class="btn-wn-secondary">
                     <i class="bi bi-arrow-left"></i> Volver al panel
                 </a>
-                <button type="button" class="btn-wn-primary">
-                    <i class="bi bi-download"></i> Exportar CSV
-                </button>
+                <a href="{{ route('admin.offers.index') }}" class="btn-wn-secondary">
+                    <i class="bi bi-briefcase"></i> Ver ofertas
+                </a>
             </div>
         </header>
 
-        {{-- STATS --}}
+        {{-- STATS (conteos reales de la tabla `reporte`) --}}
         <section class="wn-stats" aria-label="Resumen de reportes">
             @foreach ($stats as $stat)
                 <div class="wn-stat-card">
@@ -37,64 +43,65 @@
             @endforeach
         </section>
 
-        {{-- FILTROS --}}
-        <section class="wn-filters" aria-label="Filtros de reportes">
+        {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
+        <form method="GET" action="{{ route('admin.reports.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de reportes">
             <div class="wn-filter-group wn-filter-search">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
                 <i class="bi bi-search"></i>
-                <input type="text" id="filterSearch" class="wn-filter-input" placeholder="Motivo, usuario u oferta...">
-            </div>
-            <div class="wn-filter-group">
-                <label class="wn-filter-label" for="filterSeverity">Severidad</label>
-                <select id="filterSeverity" class="wn-filter-select">
-                    <option value="">Todas</option>
-                    <option value="high">Alta</option>
-                    <option value="medium">Media</option>
-                    <option value="low">Baja</option>
-                </select>
+                <input type="text" id="filterSearch" name="q" class="wn-filter-input"
+                       value="{{ $q }}" placeholder="Motivo, usuario u oferta...">
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterStatus">Estado</label>
-                <select id="filterStatus" class="wn-filter-select">
+                <select id="filterStatus" name="estado" class="wn-filter-select">
                     <option value="">Todos</option>
-                    <option value="pending">Pendientes</option>
-                    <option value="review">En revisión</option>
-                    <option value="resolved">Resueltos</option>
+                    @foreach ($estadosDisponibles as $valor => $info)
+                        <option value="{{ $valor }}" {{ $estadoActual === $valor ? 'selected' : '' }}>
+                            {{ $info['label'] }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterReason">Motivo</label>
-                <select id="filterReason" class="wn-filter-select">
+                <select id="filterReason" name="tipo" class="wn-filter-select">
                     <option value="">Todos</option>
-                    <option value="spam">Spam</option>
-                    <option value="fraud">Estafa</option>
-                    <option value="inappropriate">Contenido inapropiado</option>
-                    <option value="misleading">Información engañosa</option>
-                    <option value="other">Otro</option>
+                    @foreach ($tiposDisponibles as $valor => $etiqueta)
+                        <option value="{{ $valor }}" {{ $tipoActual === $valor ? 'selected' : '' }}>
+                            {{ $etiqueta }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
             <button type="button" class="wn-filter-clear" id="filterClear">
                 <i class="bi bi-x-lg"></i> Limpiar
             </button>
-        </section>
+        </form>
 
         {{-- INFO + TABS --}}
         <div class="wn-results-info">
             <div class="wn-results-count">
-                <strong id="resultsCount">{{ count($reports) }}</strong> reportes encontrados
+                <strong id="resultsCount">{{ $reports->total() }}</strong> reportes encontrados
             </div>
             <div class="wn-tabs" role="tablist" aria-label="Filtros rápidos">
-                <button type="button" class="wn-tab active" data-tab="">Todos</button>
-                <button type="button" class="wn-tab danger" data-tab="pending">Pendientes (2)</button>
-                <button type="button" class="wn-tab" data-tab="review">En revisión (5)</button>
-                <button type="button" class="wn-tab" data-tab="resolved">Resueltos (142)</button>
+                <button type="button" class="wn-tab {{ $estadoActual === '' ? 'active' : '' }}"
+                        data-param="estado" data-value="">Todos ({{ $reports->total() }})</button>
+                <button type="button" class="wn-tab danger {{ $estadoActual === 'pendiente' ? 'active' : '' }}"
+                        data-param="estado" data-value="pendiente">Pendientes ({{ $conteos['pendiente'] ?? 0 }})</button>
+                <button type="button" class="wn-tab {{ $estadoActual === 'en_revision' ? 'active' : '' }}"
+                        data-param="estado" data-value="en_revision">En revisión ({{ $conteos['en_revision'] ?? 0 }})</button>
+                <button type="button" class="wn-tab {{ $estadoActual === 'resuelto' ? 'active' : '' }}"
+                        data-param="estado" data-value="resuelto">Resueltos ({{ $conteos['resuelto'] ?? 0 }})</button>
+                <button type="button" class="wn-tab {{ $estadoActual === 'descartado' ? 'active' : '' }}"
+                        data-param="estado" data-value="descartado">Archivados ({{ $conteos['descartado'] ?? 0 }})</button>
             </div>
         </div>
 
         {{-- LISTA DE REPORTES --}}
         <section class="wn-reports-list" id="reportsList" aria-label="Listado de reportes">
-            @foreach ($reports as $report)
-                <article class="wn-report-card severity-{{ $report['severity'] }} {{ $report['status'] === 'resolved' ? 'resolved' : '' }}"
+            @forelse ($reports as $report)
+                <article class="wn-report-card severity-{{ $report['severity'] }} {{ in_array($report['status'], ['resolved', 'archived']) ? $report['status'] : '' }}"
+                         data-id="{{ $report['id'] }}"
                          data-status="{{ $report['status'] }}" data-severity="{{ $report['severity'] }}"
                          data-reason="{{ $report['reasonKey'] }}" data-name="{{ $report['reporter'] }}"
                          data-offer="{{ $report['offer'] }}">
@@ -109,7 +116,7 @@
                         <div class="wn-report-badges">
                             <span class="wn-report-badge {{ $report['severity'] }}"><i class="bi bi-{{ $report['severityIcon'] }}"></i> {{ $report['severityLabel'] }}</span>
                             <span class="wn-report-badge reason"><i class="bi bi-flag-fill"></i> {{ $report['reason'] }}</span>
-                            <span class="wn-report-badge {{ $report['status'] }}">
+                            <span class="wn-report-badge {{ $report['status'] }}" data-role="status-badge">
                                 <i class="bi bi-{{ $report['statusIcon'] }}"></i> {{ $report['statusLabel'] }}
                             </span>
                         </div>
@@ -121,58 +128,86 @@
                         <span class="wn-report-meta-item"><i class="bi bi-briefcase-fill"></i> Oferta: <strong>{{ $report['offer'] }}</strong></span>
                         <span class="wn-report-meta-item"><i class="bi bi-building"></i> Empresa: <strong>{{ $report['company'] }}</strong></span>
                         <span class="wn-report-meta-item"><i class="bi bi-hash"></i> <strong>{{ $report['code'] }}</strong></span>
-                        @if (isset($report['resolvedBy']))
-                            <span class="wn-report-meta-item"><i class="bi bi-check-circle-fill" style="color: var(--wn-success);"></i> Resuelto por <strong>{{ $report['resolvedBy'] }}</strong></span>
+                        @if ($report['resolvedBy'])
+                            <span class="wn-report-meta-item">
+                                <i class="bi bi-check-circle-fill" style="color: var(--wn-success);"></i>
+                                Resuelto por <strong>{{ $report['resolvedBy'] }}</strong>
+                                @if ($report['resolvedAt']) · {{ $report['resolvedAt'] }} @endif
+                            </span>
                         @endif
                     </div>
                     <div class="wn-report-actions">
-                        @if ($report['status'] === 'resolved')
-                            <a href="#" class="wn-report-action secondary">
-                                <i class="bi bi-eye"></i> Ver detalle de resolución
-                            </a>
-                        @else
-                            <a href="{{ route('admin.offers.show', 2) }}" class="wn-report-action primary">
+                        @if ($report['offerId'])
+                            <a href="{{ route('admin.offers.show', $report['offerId']) }}" class="wn-report-action primary">
                                 <i class="bi bi-eye"></i> Ver oferta
                             </a>
-                            @if (in_array('review', $report['actions']))
-                                <button type="button" class="wn-report-action secondary" data-action="review">
-                                    <i class="bi bi-search"></i> Marcar en revisión
-                                </button>
-                            @endif
-                            <button type="button" class="wn-report-action success" data-action="resolve">
+                        @else
+                            <span class="wn-report-action secondary" aria-disabled="true">
+                                <i class="bi bi-eye-slash"></i> Oferta no vinculada
+                            </span>
+                        @endif
+                        @if (in_array('review', $report['actions']))
+                            <button type="button" class="wn-report-action secondary" data-action="review" data-id="{{ $report['id'] }}">
+                                <i class="bi bi-search"></i> Marcar en revisión
+                            </button>
+                        @endif
+                        @if (in_array('resolve', $report['actions']))
+                            <button type="button" class="wn-report-action success" data-action="resolve" data-id="{{ $report['id'] }}">
                                 <i class="bi bi-check-lg"></i> Resolver
                             </button>
-                            <button type="button" class="wn-report-action danger" data-action="dismiss">
+                        @endif
+                        @if (in_array('dismiss', $report['actions']))
+                            <button type="button" class="wn-report-action danger" data-action="dismiss" data-id="{{ $report['id'] }}">
                                 <i class="bi bi-x-lg"></i> Desestimar
                             </button>
                         @endif
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <div class="wn-empty" id="emptyState">
+                    <div class="wn-empty-icon"><i class="bi bi-flag"></i></div>
+                    <h3>No encontramos reportes</h3>
+                    <p>Probá ajustar los filtros o el estado seleccionado.</p>
+                </div>
+            @endforelse
         </section>
 
-        {{-- EMPTY STATE --}}
-        <div class="wn-empty" id="emptyState" style="display: none;">
-            <div class="wn-empty-icon"><i class="bi bi-flag"></i></div>
-            <h3>No encontramos reportes</h3>
-            <p>Probá ajustar los filtros o el estado seleccionado.</p>
-        </div>
-
         {{-- PAGINACIÓN --}}
-        <div class="wn-pagination">
-            <div class="wn-pagination-info">
-                Mostrando <strong>1-{{ count($reports) }}</strong> de <strong>172</strong> reportes
+        @if ($reports->total() > 0)
+            <div class="wn-pagination">
+                <div class="wn-pagination-info">
+                    Mostrando <strong>{{ $reports->firstItem() }}-{{ $reports->lastItem() }}</strong>
+                    de <strong>{{ number_format($reports->total(), 0, ',', '.') }}</strong> reportes
+                </div>
+                <div class="wn-pagination-controls">
+                    @if ($reports->onFirstPage())
+                        <span class="wn-page-btn" aria-disabled="true"><i class="bi bi-chevron-left"></i></span>
+                    @else
+                        <a class="wn-page-btn" href="{{ $reports->previousPageUrl() }}" aria-label="Página anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    @endif
+
+                    @php
+                        $desde = max(1, $reports->currentPage() - 2);
+                        $hasta = min($reports->lastPage(), $reports->currentPage() + 2);
+                        $rango = $reports->getUrlRange($desde, $hasta);
+                    @endphp
+                    @foreach ($rango as $pagina => $url)
+                        <a class="wn-page-btn {{ $pagina == $reports->currentPage() ? 'active' : '' }}"
+                           href="{{ $url }}">{{ $pagina }}</a>
+                    @endforeach
+
+                    @if ($reports->hasMorePages())
+                        <a class="wn-page-btn" href="{{ $reports->nextPageUrl() }}" aria-label="Página siguiente">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    @else
+                        <span class="wn-page-btn" aria-disabled="true"><i class="bi bi-chevron-right"></i></span>
+                    @endif
+                </div>
             </div>
-            <div class="wn-pagination-controls">
-                <button type="button" class="wn-page-btn" disabled><i class="bi bi-chevron-left"></i></button>
-                <button type="button" class="wn-page-btn active">1</button>
-                <button type="button" class="wn-page-btn">2</button>
-                <button type="button" class="wn-page-btn">3</button>
-                <button type="button" class="wn-page-btn">...</button>
-                <button type="button" class="wn-page-btn">22</button>
-                <button type="button" class="wn-page-btn"><i class="bi bi-chevron-right"></i></button>
-            </div>
-        </div>
+        @endif
 
     </main>
 
@@ -196,4 +231,17 @@
             </div>
         </div>
     </div>
+
+    {{-- CONFIG PARA admin.js: filtros server-side + acciones de reportes --}}
+    <script>
+    window.WN_SERVER_FILTERS = true;
+    window.WN_ADMIN_REPORTS = {
+        urls: {
+            review: "{{ route('admin.reports.revisar', [':id']) }}",
+            resolve: "{{ route('admin.reports.resolver', [':id']) }}",
+            dismiss: "{{ route('admin.reports.descartar', [':id']) }}"
+        },
+        csrf: "{{ csrf_token() }}"
+    };
+    </script>
 @endsection

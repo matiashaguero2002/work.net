@@ -33,10 +33,7 @@
                 </div>
             </div>
             <div class="wn-header-actions">
-                <button type="button" class="btn-wn-secondary">
-                    <i class="bi bi-pencil"></i> Editar
-                </button>
-                <button type="button" class="btn-wn-danger" data-action="suspend">
+                <button type="button" class="btn-wn-danger" data-action="suspend" data-id="{{ $user['id'] }}">
                     <i class="bi bi-slash-circle"></i> Suspender
                 </button>
             </div>
@@ -131,8 +128,8 @@
                     <span>Últimas postulaciones</span>
                 </div>
                 <div class="wn-offers-list">
-                    @foreach ($applications as $app)
-                        <a href="#" class="wn-offer-mini">
+                    @forelse ($applications as $app)
+                        <a href="{{ route('admin.offers.show', $app['id']) }}" class="wn-offer-mini">
                             <div class="wn-offer-mini-logo">{{ $app['logo'] }}</div>
                             <div class="wn-offer-mini-info">
                                 <p class="wn-offer-mini-title">{{ $app['title'] }}</p>
@@ -140,7 +137,9 @@
                             </div>
                             <span class="wn-offer-mini-status {{ $app['statusClass'] }}">{{ $app['status'] }}</span>
                         </a>
-                    @endforeach
+                    @empty
+                        <p class="wn-report-description">Este usuario todavía no se postuló a ofertas.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -153,7 +152,7 @@
             </div>
             <p>Las siguientes acciones son permanentes y no se pueden deshacer. Procedé con precaución.</p>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button type="button" class="btn-wn-danger" data-action="delete">
+                <button type="button" class="btn-wn-danger" data-action="delete" data-id="{{ $user['id'] }}">
                     <i class="bi bi-trash"></i> Eliminar usuario
                 </button>
             </div>
@@ -181,4 +180,18 @@
             </div>
         </div>
     </div>
+
+    {{-- CONFIG PARA admin.js (acciones de usuario) --}}
+    <script>
+    window.WN_ADMIN_USERS = {
+        urls: {
+            suspend: "{{ route('admin.users.suspender', [':id']) }}",
+            reactivate: "{{ route('admin.users.reactivar', [':id']) }}",
+            approve: "{{ route('admin.users.aprobar', [':id']) }}",
+            reject: "{{ route('admin.users.rechazar', [':id']) }}",
+            delete: "{{ route('admin.users.destroy', [':id']) }}"
+        },
+        csrf: "{{ csrf_token() }}"
+    };
+    </script>
 @endsection

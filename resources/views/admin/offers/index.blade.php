@@ -12,15 +12,21 @@
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>Ofertas <span class="wn-admin-badge">Supervisión</span></h1>
-                <p>Supervisá las ofertas publicadas. Tenés <strong>2 ofertas reportadas</strong> pendientes de revisión.</p>
+                <p>Supervisá las ofertas publicadas.
+                    @if (($conteos['reported'] ?? 0) > 0)
+                        Tenés <strong>{{ $conteos['reported'] }} {{ Str::plural('oferta reportada', $conteos['reported']) }}</strong> pendientes de revisión.
+                    @else
+                        No hay ofertas reportadas.
+                    @endif
+                </p>
             </div>
             <div class="wn-header-actions">
                 <a href="{{ route('admin.reports.index') }}" class="btn-wn-secondary">
                     <i class="bi bi-flag"></i> Ver reportes
                 </a>
-                <button type="button" class="btn-wn-primary">
-                    <i class="bi bi-download"></i> Exportar CSV
-                </button>
+                <a href="{{ route('admin.users.index') }}" class="btn-wn-secondary">
+                    <i class="bi bi-people"></i> Ver usuarios
+                </a>
             </div>
         </header>
 
@@ -37,57 +43,63 @@
             @endforeach
         </section>
 
-        {{-- FILTROS --}}
-        <section class="wn-filters" aria-label="Filtros de ofertas">
+        {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
+        <form method="GET" action="{{ route('admin.offers.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de ofertas">
             <div class="wn-filter-group wn-filter-search">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
                 <i class="bi bi-search"></i>
-                <input type="text" id="filterSearch" class="wn-filter-input" placeholder="Título, empresa o descripción...">
+                <input type="text" id="filterSearch" name="q" class="wn-filter-input"
+                       value="{{ $q }}" placeholder="Título, empresa o descripción...">
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterStatus">Estado</label>
-                <select id="filterStatus" class="wn-filter-select">
-                    <option value="">Todos</option>
-                    <option value="active">Activas</option>
-                    <option value="reported">Reportadas</option>
-                    <option value="paused">Pausadas</option>
-                    <option value="closed">Cerradas</option>
+                <select id="filterStatus" name="estado" class="wn-filter-select">
+                    <option value="">Todas</option>
+                    <option value="active" {{ $estadoActual === 'active' ? 'selected' : '' }}>Activas</option>
+                    <option value="reported" {{ $estadoActual === 'reported' ? 'selected' : '' }}>Reportadas</option>
+                    <option value="paused" {{ $estadoActual === 'paused' ? 'selected' : '' }}>Pausadas</option>
+                    <option value="closed" {{ $estadoActual === 'closed' ? 'selected' : '' }}>Cerradas</option>
                 </select>
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterCategory">Categoría</label>
-                <select id="filterCategory" class="wn-filter-select">
+                <select id="filterCategory" name="categoria" class="wn-filter-select">
                     <option value="">Todas</option>
-                    <option value="desarrollo">Desarrollo</option>
-                    <option value="analisis">Análisis</option>
-                    <option value="diseno">Diseño</option>
-                    <option value="soporte">Soporte</option>
-                    <option value="datos">Datos</option>
+                    @foreach ($categoriasDisponibles as $idArea => $nombreArea)
+                        <option value="{{ $idArea }}" {{ (int) $categoriaActual === (int) $idArea ? 'selected' : '' }}>
+                            {{ $nombreArea }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterDate">Publicación</label>
-                <select id="filterDate" class="wn-filter-select">
+                <select id="filterDate" name="fecha" class="wn-filter-select">
                     <option value="">Cualquier fecha</option>
-                    <option value="today">Hoy</option>
-                    <option value="week">Esta semana</option>
-                    <option value="month">Este mes</option>
+                    <option value="today" {{ $fechaActual === 'today' ? 'selected' : '' }}>Hoy</option>
+                    <option value="week" {{ $fechaActual === 'week' ? 'selected' : '' }}>Esta semana</option>
+                    <option value="month" {{ $fechaActual === 'month' ? 'selected' : '' }}>Este mes</option>
                 </select>
             </div>
             <button type="button" class="wn-filter-clear" id="filterClear">
                 <i class="bi bi-x-lg"></i> Limpiar
             </button>
-        </section>
+        </form>
 
         {{-- INFO + TABS --}}
         <div class="wn-results-info">
             <div class="wn-results-count">
-                <strong id="resultsCount">{{ count($offers) }}</strong> ofertas encontradas
+                <strong id="resultsCount">{{ $offers->total() }}</strong> ofertas encontradas
             </div>
             <div class="wn-tabs" role="tablist" aria-label="Filtros rápidos">
-                <button type="button" class="wn-tab active" data-tab="">Todas</button>
-                <button type="button" class="wn-tab danger" data-tab="reported">Reportadas (2)</button>
-                <button type="button" class="wn-tab" data-tab="paused">Pausadas (5)</button>
+                <button type="button" class="wn-tab {{ $estadoActual === '' ? 'active' : '' }}"
+                        data-param="estado" data-value="">Todas ({{ $conteos['total'] }})</button>
+                <button type="button" class="wn-tab danger {{ $estadoActual === 'reported' ? 'active' : '' }}"
+                        data-param="estado" data-value="reported">Reportadas ({{ $conteos['reported'] }})</button>
+                <button type="button" class="wn-tab {{ $estadoActual === 'paused' ? 'active' : '' }}"
+                        data-param="estado" data-value="paused">Pausadas ({{ $conteos['paused'] }})</button>
+                <button type="button" class="wn-tab {{ $estadoActual === 'closed' ? 'active' : '' }}"
+                        data-param="estado" data-value="closed">Cerradas ({{ $conteos['closed'] }})</button>
             </div>
         </div>
 
@@ -136,27 +148,50 @@
         </section>
 
         {{-- EMPTY STATE --}}
-        <div class="wn-empty" id="emptyState" style="display: none;">
-            <div class="wn-empty-icon"><i class="bi bi-briefcase"></i></div>
-            <h3>No encontramos ofertas</h3>
-            <p>Probá ajustar los filtros de búsqueda o el estado seleccionado.</p>
-        </div>
+        @if ($offers->count() === 0)
+            <div class="wn-empty" id="emptyState">
+                <div class="wn-empty-icon"><i class="bi bi-briefcase"></i></div>
+                <h3>No encontramos ofertas</h3>
+                <p>Probá ajustar los filtros de búsqueda o el estado seleccionado.</p>
+            </div>
+        @endif
 
         {{-- PAGINACIÓN --}}
-        <div class="wn-pagination">
-            <div class="wn-pagination-info">
-                Mostrando <strong>1-{{ count($offers) }}</strong> de <strong>228</strong> ofertas
+        @if ($offers->total() > 0)
+            <div class="wn-pagination">
+                <div class="wn-pagination-info">
+                    Mostrando <strong>{{ $offers->firstItem() }}-{{ $offers->lastItem() }}</strong>
+                    de <strong>{{ number_format($offers->total(), 0, ',', '.') }}</strong> ofertas
+                </div>
+                <div class="wn-pagination-controls">
+                    @if ($offers->onFirstPage())
+                        <span class="wn-page-btn" aria-disabled="true"><i class="bi bi-chevron-left"></i></span>
+                    @else
+                        <a class="wn-page-btn" href="{{ $offers->previousPageUrl() }}" aria-label="Página anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    @endif
+
+                    @php
+                        $desde = max(1, $offers->currentPage() - 2);
+                        $hasta = min($offers->lastPage(), $offers->currentPage() + 2);
+                        $rango = $offers->getUrlRange($desde, $hasta);
+                    @endphp
+                    @foreach ($rango as $pagina => $url)
+                        <a class="wn-page-btn {{ $pagina == $offers->currentPage() ? 'active' : '' }}"
+                           href="{{ $url }}">{{ $pagina }}</a>
+                    @endforeach
+
+                    @if ($offers->hasMorePages())
+                        <a class="wn-page-btn" href="{{ $offers->nextPageUrl() }}" aria-label="Página siguiente">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    @else
+                        <span class="wn-page-btn" aria-disabled="true"><i class="bi bi-chevron-right"></i></span>
+                    @endif
+                </div>
             </div>
-            <div class="wn-pagination-controls">
-                <button type="button" class="wn-page-btn" disabled><i class="bi bi-chevron-left"></i></button>
-                <button type="button" class="wn-page-btn active">1</button>
-                <button type="button" class="wn-page-btn">2</button>
-                <button type="button" class="wn-page-btn">3</button>
-                <button type="button" class="wn-page-btn">...</button>
-                <button type="button" class="wn-page-btn">29</button>
-                <button type="button" class="wn-page-btn"><i class="bi bi-chevron-right"></i></button>
-            </div>
-        </div>
+        @endif
 
     </main>
 
@@ -181,8 +216,9 @@
         </div>
     </div>
 
-    {{-- CONFIG PARA admin.js (acciones de ofertas) --}}
+    {{-- CONFIG PARA admin.js (filtros server-side + acciones de ofertas) --}}
     <script>
+    window.WN_SERVER_FILTERS = true;
     window.WN_ADMIN_OFFERS = {
         urls: {
             pause: "{{ route('admin.offers.pausar', [':id']) }}",

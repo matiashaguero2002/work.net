@@ -297,6 +297,8 @@ body:has(.wn-page-admin) {
 .wn-report-card:hover { border-color: var(--wn-accent); }
 .wn-report-card.resolved { opacity: 0.7; }
 .wn-report-card.resolved::before { background-color: var(--wn-success); }
+.wn-report-card.archived { opacity: 0.65; }
+.wn-report-card.archived::before { background-color: var(--wn-text-muted); }
 
 .wn-report-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .wn-report-header-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
@@ -313,6 +315,7 @@ body:has(.wn-page-admin) {
 .wn-report-badge.reason { background-color: rgba(31, 111, 235, 0.15); color: var(--wn-accent-hover); }
 .wn-report-badge.pending { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 .wn-report-badge.review { background-color: rgba(31, 111, 235, 0.15); color: var(--wn-accent-hover); }
+.wn-report-badge.archived { background-color: rgba(139, 148, 158, 0.15); color: var(--wn-text-muted); }
 
 /* wn-report-body / wn-report-meta difieren entre detalle y listado:
    el listado usa cajita con padding; se scopea. */
@@ -350,7 +353,7 @@ body:has(.wn-page-admin) {
 .wn-pagination-info { font-size: 0.8rem; color: var(--wn-text-muted); }
 .wn-pagination-info strong { color: var(--wn-text); }
 .wn-pagination-controls { display: flex; gap: 6px; }
-.wn-page-btn { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; }
+.wn-page-btn { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .wn-page-btn:hover:not(:disabled) { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 .wn-page-btn.active { background-color: var(--wn-accent); border-color: var(--wn-accent); color: white; }
 .wn-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }

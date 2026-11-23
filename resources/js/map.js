@@ -79,11 +79,6 @@ if (mapEl && typeof L !== 'undefined') {
                             <div>
                                 <h3 class="wn-popup-title">${offer.title}</h3>
                                 <p class="wn-popup-company">${offer.company}</p>
-                                <button class="wn-popup-btn wn-popup-btn-danger wn-popup-btn-small" 
-                                        onclick="openReportModal(${offer.id}, '${offer.title}', '${offer.company}')" 
-                                        title="Reportar oferta">
-                                    <i class="bi bi-exclamation-circle-fill"></i> !
-                                </button>
                             </div>
                         </div>
 
@@ -406,14 +401,31 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         window.closeModal = closeModal;
 
         // ============================================
-        // MODAL DE REPORTAR OFERTA
+        // MODAL DE REPORTAR OFERTA (RF-17)
         // ============================================
+        // Botón "Reportar" (arriba a la izquierda del modal de detalle):
+        // abre el formulario usando la oferta que está visible en el modal.
+        function openModalReport(event) {
+            if (event) event.stopPropagation();
+            if (currentModalOfferId === null) return;
+
+            const offer = offers.find((o) => o.id === currentModalOfferId);
+            openReportModal(
+                currentModalOfferId,
+                offer ? offer.title : 'Reportar oferta',
+                offer ? offer.company : 'Empresa'
+            );
+        }
+
         function openReportModal(offerId, title, company) {
             const reportTitleEl = document.getElementById('reportModalTitle');
             const reportCompanyEl = document.getElementById('reportCompany');
             if (reportTitleEl) reportTitleEl.textContent = title || 'Reportar oferta';
             if (reportCompanyEl) reportCompanyEl.textContent = company || 'Empresa';
             currentModalOfferId = offerId;
+
+            const reportOfertaId = document.getElementById('reportOfertaId');
+            if (reportOfertaId) reportOfertaId.value = String(offerId);
 
             const reportTypeSelect = document.getElementById('reportType');
             if (reportTypeSelect && reportTypeSelect.options.length <= 1) {
@@ -437,7 +449,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             if (event) event.stopPropagation();
             const reportModal = document.getElementById('reportModal');
             if (reportModal) reportModal.classList.remove('active');
-            document.body.style.overflow = '';
+            // Si el detalle de la oferta sigue abierto detrás, se conserva el
+            // bloqueo de scroll del body.
+            const offerModal = document.getElementById('offerModal');
+            const offerStillOpen = offerModal && offerModal.classList.contains('active');
+            document.body.style.overflow = offerStillOpen ? 'hidden' : '';
         }
 
         function submitReport(event) {
@@ -474,6 +490,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                     showGeoAlert('Gracias. Tu reporte fue enviado correctamente.');
                     const motivoEl = document.getElementById('reportMotivo');
                     if (motivoEl) motivoEl.value = '';
+                    const reportBtn = document.getElementById('modalReport');
+                    if (reportBtn) reportBtn.classList.add('reported');
                     closeReportModal();
                 } else {
                     showGeoAlert((body && body.message) || 'No se pudo enviar el reporte. Probá de nuevo.');
@@ -482,6 +500,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             .catch(() => showGeoAlert('No se pudo enviar el reporte. Verificá tu conexión e intentá de nuevo.'));
         }
 
+        window.openModalReport = openModalReport;
         window.openReportModal = openReportModal;
         window.closeReportModal = closeReportModal;
         window.submitReport = submitReport;

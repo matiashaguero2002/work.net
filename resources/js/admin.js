@@ -1,7 +1,14 @@
 /**
  * WORK.NET — Módulo Admin
- * Navbar, filtros, tabs rápidos, modales de acción y filtros de listados.
- * Solo frontend: los datos son mock y nada se envía al backend.
+ * Navbar, filtros, tabs rápidos, modales de acción y listados.
+ *
+ * Dos modos de filtrado:
+ *  - server-side (window.WN_SERVER_FILTERS): el formulario GET viaja al
+ *    controlador, así el listado y los conteos reflejan la BD.
+ *  - client-side: filtra en cliente las filas ya renderizadas (respaldo).
+ *
+ * Las acciones (reportes, usuarios y ofertas) se envían al backend con
+ * CSRF y recargan la página para volver a leer la base de datos.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -56,8 +63,62 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let activeTab = '';
+    const serverFilters = !!window.WN_SERVER_FILTERS;
+    const filterForm = document.getElementById('adminFilters');
 
-    if (list && searchInput) {
+    /* ===== FILTROS SERVER-SIDE =====
+       Los listados conectados a la BD declaran window.WN_SERVER_FILTERS y
+       envían el formulario GET al servidor, de modo que el resultado, los
+       conteos de las pestañas y la paginación siempre reflejan el estado
+       real de la base de datos (y no sólo la página cargada). */
+    if (serverFilters && filterForm) {
+        let submitTimer = null;
+
+        const submitNow = () => {
+            clearTimeout(submitTimer);
+            filterForm.submit();
+        };
+
+        // Búsqueda: se envía con debounce para no recargar por cada tecla.
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                clearTimeout(submitTimer);
+                submitTimer = setTimeout(() => filterForm.submit(), 450);
+            });
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitNow();
+                }
+            });
+        }
+
+        // Selects: se envía apenas cambia la selección.
+        filterForm.querySelectorAll('select').forEach((sel) => {
+            sel.addEventListener('change', submitNow);
+        });
+
+        // "Limpiar": vacía todos los campos y vuelve al listado completo.
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                clearTimeout(submitTimer);
+                filterForm.querySelectorAll('input[type="text"]').forEach((i) => { i.value = ''; });
+                filterForm.querySelectorAll('select').forEach((s) => { s.value = ''; });
+                filterForm.submit();
+            });
+        }
+
+        // Pestañas rápidas: escriben su parámetro en el formulario y envían.
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const param = tab.dataset.param;
+                if (!param) return;
+                const field = filterForm.elements[param];
+                if (field) field.value = tab.dataset.value || '';
+                submitNow();
+            });
+        });
+    } else if (list && searchInput) {
         const items = Array.from(list.querySelectorAll('tr, .wn-report-card, .wn-offer-card')).filter((el) => el.tagName === 'TR' || el.classList.contains('wn-report-card') || el.classList.contains('wn-offer-card'));
         const selectList = [...Object.values(selects.reports), ...Object.values(selects.offers), ...Object.values(selects.users)].filter(Boolean);
 
@@ -231,117 +292,148 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         actionModal.addEventListener('click', (e) => { if (e.target === actionModal) closeActionModal(); });
 
+        /**
+         * Envía una acción al servidor (POST/DELETE con CSRF) y recarga la
+         * página para que la vista vuelva a reflejar el estado de la BD.
+         * Devuelve false cuando la vista no tiene esa URL configurada.
+         */
+        function runServerAction(cfg, item, action) {
+            const id = item && item.dataset ? item.dataset.id : null;
+            const template = cfg && cfg.urls ? cfg.urls[action] : null;
+            if (!template || !id) return false;
+
+            const url = template.replace(':id', id);
+            const method = action === 'delete' ? 'DELETE' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'X-CSRF-TOKEN': (cfg && cfg.csrf) || '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                credentials: 'same-origin'
+            })
+            .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+            .then(({ ok, body }) => {
+                if (ok && body && body.ok) {
+                    window.location.reload();
+                } else {
+                    alert((body && body.message) || 'No se pudo completar la acción.');
+                }
+            })
+            .catch(() => {
+                alert('No se pudo completar la acción. Verificá tu conexión.');
+            });
+
+            return true;
+        }
+
         actionModalYes.addEventListener('click', () => {
-            if (pendingItem && pendingAction) {
-                // OFERTAS: enviar acción al servidor (persistir en BD) y recargar
-                const offerCardForFetch = pendingItem.closest ? pendingItem.closest('.wn-offer-card') : null;
-                const cfg = window.WN_ADMIN_OFFERS || {};
-                if (offerCardForFetch && cfg.urls && cfg.urls[pendingAction]) {
-                    const id = pendingItem.dataset.id;
-                    const url = (cfg.urls[pendingAction] || '').replace(':id', id || '');
-                    if (url) {
-                        const method = pendingAction === 'delete' ? 'DELETE' : 'POST';
-                        fetch(url, {
-                            method: method,
-                            headers: {
-                                'X-CSRF-TOKEN': cfg.csrf || '',
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'Accept': 'application/json'
-                            },
-                            credentials: 'same-origin'
-                        })
-                        .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
-                        .then(({ ok, body }) => {
-                            if (ok && body && body.ok) {
-                                window.location.reload();
-                            } else {
-                                alert((body && body.message) || 'No se pudo completar la acción.');
-                                closeActionModal();
-                            }
-                        })
-                        .catch(() => {
-                            alert('No se pudo completar la acción. Verificá tu conexión.');
-                            closeActionModal();
-                        });
-                        return;
-                    }
-                }
+            const item = pendingItem;
+            const action = pendingAction;
+            closeActionModal();
 
-                // Reportes: actualizar badge sin recargar
-                const reportCard = pendingItem.closest('.wn-report-card');
-                if (reportCard) {
-                    const badges = reportCard.querySelector('.wn-report-badges');
-                    const statusBadge = badges ? Array.from(badges.children).find((b) => b.textContent.includes('Pendiente') || b.textContent.includes('En revisión')) : null;
-                    if (pendingAction === 'review') {
-                        reportCard.dataset.status = 'review';
-                        if (statusBadge) {
-                            statusBadge.className = 'wn-report-badge review';
-                            statusBadge.innerHTML = '<i class="bi bi-search"></i> En revisión';
-                        }
-                    } else if (pendingAction === 'resolve') {
-                        reportCard.dataset.status = 'resolved';
-                        reportCard.classList.add('resolved');
-                        if (statusBadge) {
-                            statusBadge.className = 'wn-report-badge resolved';
-                            statusBadge.innerHTML = '<i class="bi bi-check-circle-fill"></i> Resuelto';
-                        }
-                    } else if (pendingAction === 'dismiss') {
-                        reportCard.dataset.status = 'resolved';
-                        reportCard.classList.add('resolved');
-                        if (statusBadge) {
-                            statusBadge.className = 'wn-report-badge';
-                            statusBadge.style.backgroundColor = 'rgba(139, 148, 158, 0.15)';
-                            statusBadge.style.color = 'var(--wn-text-muted)';
-                            statusBadge.innerHTML = '<i class="bi bi-archive-fill"></i> Archivado';
-                        }
-                    }
-                }
+            if (!item || !action) return;
 
-                // Usuarios (tabla): actualizar badge de estado
-                const row = pendingItem.closest('tr');
-                if (row) {
-                    const badge = row.querySelector('.wn-status-badge');
-                    const statusMap = {
-                        approve: ['activo', 'bi-check-circle-fill', 'Activo'],
-                        reactivate: ['activo', 'bi-check-circle-fill', 'Activo'],
-                        suspend: ['suspendido', 'bi-x-circle-fill', 'Suspendido'],
-                        reject: ['suspendido', 'bi-x-circle-fill', 'Rechazado'],
-                    };
-                    if (statusMap[pendingAction]) {
-                        const [cls, icon, label] = statusMap[pendingAction];
-                        row.dataset.status = cls;
-                        if (badge) {
-                            badge.className = `wn-status-badge ${cls}`;
-                            badge.innerHTML = `<i class="bi ${icon}"></i> ${label}`;
-                        }
-                    } else if (pendingAction === 'delete') {
-                        row.remove();
-                    }
-                }
+            const inReport = item.closest ? item.closest('.wn-report-card') : null;
+            const inOffer = item.closest ? item.closest('.wn-offer-card') : null;
+            const inRow = item.tagName === 'TR';
 
-                // Ofertas (grid): actualizar estado de la card
-                const offerCard = pendingItem.closest('.wn-offer-card');
-                if (offerCard) {
-                    const statusMap = {
-                        pause: ['paused', 'Pausada'],
-                        reactivate: ['active', 'Activa'],
-                    };
-                    if (statusMap[pendingAction]) {
-                        const [cls, label] = statusMap[pendingAction];
-                        offerCard.dataset.status = cls;
-                        offerCard.classList.remove('status-active', 'status-paused', 'status-closed', 'status-reported');
-                        offerCard.classList.add(`status-${cls}`);
-                        const badge = offerCard.querySelector('.wn-offer-status');
-                        if (badge) {
-                            badge.className = `wn-offer-status ${cls}`;
-                            badge.textContent = label;
-                        }
-                    } else if (pendingAction === 'delete') {
-                        offerCard.remove();
+            /* Cada pantalla admin declara su propia configuración (reportes,
+               usuarios u ofertas). Si varias pudieran responder a la acción,
+               se desambigua por el elemento del DOM sobre el que se hizo clic. */
+            const configs = [window.WN_ADMIN_REPORTS, window.WN_ADMIN_USERS, window.WN_ADMIN_OFFERS]
+                .filter((c) => c && c.urls && c.urls[action]);
+
+            let cfg = null;
+            if (configs.length === 1) {
+                cfg = configs[0];
+            } else if (configs.length > 1) {
+                const preferido = inReport ? window.WN_ADMIN_REPORTS
+                    : inRow ? window.WN_ADMIN_USERS
+                        : inOffer ? window.WN_ADMIN_OFFERS
+                            : null;
+                cfg = configs.includes(preferido) ? preferido : configs[0];
+            }
+
+            // Acción → servidor (persiste en la BD y recarga la página)
+            if (cfg && runServerAction(cfg, item, action)) return;
+
+            /* ---- Respaldo: la vista no declaró URLs, sólo se actualiza la
+               apariencia en pantalla (no se persiste en la BD). ---- */
+
+            // Reportes
+            if (inReport) {
+                const badges = inReport.querySelector('.wn-report-badges');
+                const statusBadge = badges ? badges.querySelector('[data-role="status-badge"]') : null;
+                if (action === 'review') {
+                    inReport.dataset.status = 'review';
+                    if (statusBadge) {
+                        statusBadge.className = 'wn-report-badge review';
+                        statusBadge.innerHTML = '<i class="bi bi-search"></i> En revisión';
+                    }
+                } else if (action === 'resolve') {
+                    inReport.dataset.status = 'resolved';
+                    inReport.classList.add('resolved');
+                    if (statusBadge) {
+                        statusBadge.className = 'wn-report-badge resolved';
+                        statusBadge.innerHTML = '<i class="bi bi-check-circle-fill"></i> Resuelto';
+                    }
+                } else if (action === 'dismiss') {
+                    inReport.dataset.status = 'archived';
+                    inReport.classList.add('archived');
+                    if (statusBadge) {
+                        statusBadge.className = 'wn-report-badge archived';
+                        statusBadge.innerHTML = '<i class="bi bi-archive-fill"></i> Archivado';
                     }
                 }
             }
-            closeActionModal();
+
+            // Usuarios (tabla)
+            const row = item.closest ? item.closest('tr') : null;
+            if (row) {
+                const badge = row.querySelector('.wn-status-badge');
+                const statusMap = {
+                    approve: ['activo', 'bi-check-circle-fill', 'Activo'],
+                    reactivate: ['activo', 'bi-check-circle-fill', 'Activo'],
+                    suspend: ['suspendido', 'bi-x-circle-fill', 'Suspendido'],
+                    reject: ['suspendido', 'bi-x-circle-fill', 'Rechazado'],
+                };
+                if (statusMap[action]) {
+                    const [cls, icon, label] = statusMap[action];
+                    row.dataset.status = cls;
+                    if (badge) {
+                        badge.className = `wn-status-badge ${cls}`;
+                        badge.innerHTML = `<i class="bi ${icon}"></i> ${label}`;
+                    }
+                } else if (action === 'delete') {
+                    row.remove();
+                }
+            }
+
+            // Ofertas (grid)
+            if (inOffer) {
+                const statusMap = {
+                    pause: ['paused', 'Pausada'],
+                    reactivate: ['active', 'Activa'],
+                    cerrar: ['closed', 'Cerrada'],
+                };
+                if (statusMap[action]) {
+                    const [cls, label] = statusMap[action];
+                    inOffer.dataset.status = cls;
+                    inOffer.classList.remove('status-active', 'status-paused', 'status-closed', 'status-reported');
+                    inOffer.classList.add(`status-${cls}`);
+                    const badge = inOffer.querySelector('.wn-offer-status');
+                    if (badge) {
+                        badge.className = `wn-offer-status ${cls}`;
+                        badge.textContent = label;
+                    }
+                } else if (action === 'delete') {
+                    inOffer.remove();
+                }
+            }
+
             if (searchInput && list) {
                 // Recontar tras los cambios
                 searchInput.dispatchEvent(new Event('input'));

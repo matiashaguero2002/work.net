@@ -69,13 +69,17 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-activity-icon.success { background-color: rgba(35, 134, 54, 0.12); color: var(--wn-success); }
 .wn-page-admin .wn-activity-icon.warning { background-color: rgba(210, 153, 34, 0.12); color: var(--wn-warning); }
 .wn-page-admin .wn-activity-icon.danger { background-color: rgba(218, 54, 51, 0.12); color: var(--wn-danger); }
-.wn-page-admin .wn-activity-text { flex: 1; min-width: 0; font-size: 0.82rem; line-height: 1.5; }
+.wn-page-admin .wn-activity-text { flex: 1; min-width: 0; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
 .wn-page-admin .wn-activity-text strong { color: var(--wn-text); font-weight: 600; }
 .wn-page-admin .wn-activity-time { font-size: 0.72rem; color: var(--wn-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
 
 /* Grid de widgets: el prototipo del Panel usa 1.3fr 1fr
    (dashboard.css lo comparte con el candidato en 1fr 1fr) */
 .wn-page-admin .wn-widgets-grid { grid-template-columns: 1.3fr 1fr; }
+/* Los items de grid con min-width:auto toman el ancho mínimo de su
+   contenido (tablas, textos largos) y desbordan la página en móvil. */
+.wn-page-admin .wn-info-grid > *,
+.wn-page-admin .wn-widgets-grid > * { min-width: 0; }
 
 /* ============================================================
    BADGES (scoped: wn-role-badge se usa con otros valores en
@@ -382,8 +386,25 @@ body:has(.wn-page-admin) {
     .wn-page-admin-reports .wn-filters { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (max-width: 992px) {
+    /* Dock inferior garantizado en el panel admin: misma navegación que
+       el resto de módulos, sin depender del orden de cascada de otros CSS. */
+    body:has(.wn-page-admin) .wn-navbar {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        z-index: 100;
+    }
     .wn-page-admin .wn-info-grid { grid-template-columns: 1fr; }
     .wn-role-grid { grid-template-columns: 1fr; }
+    /* La regla base .wn-page-admin .wn-widgets-grid (1.3fr 1fr) gana sobre
+       la del módulo dashboard; en móvil debe ser una sola columna. */
+    .wn-page-admin .wn-widgets-grid { grid-template-columns: 1fr; }
+    /* Sin esto el widget (grid item con min-width:auto) toma el ancho
+       mínimo de su tabla (760px) y desborda toda la página. */
+    .wn-page-admin .wn-widget { min-width: 0; }
 }
 @media (max-width: 768px) {
     .wn-page-admin .wn-filters { grid-template-columns: 1fr; }
@@ -391,7 +412,9 @@ body:has(.wn-page-admin) {
     .wn-page-admin .wn-filters .wn-filter-clear { grid-column: auto; justify-self: stretch; }
     .wn-page-admin .wn-header { flex-direction: column; align-items: stretch; }
     .wn-page-admin .wn-header-actions { width: 100%; }
-    .wn-table-wrap { overflow-x: auto; }
+    /* specificity: empatar .wn-page-admin .wn-table-wrap de la línea 101
+       para que el overflow-x: auto gane sobre su overflow: hidden. */
+    .wn-page-admin .wn-table-wrap { overflow-x: auto; }
     .wn-page-admin .wn-table { min-width: 760px; }
     .wn-page-admin-list .wn-offers-grid { grid-template-columns: 1fr; }
     .wn-page-admin-detail .wn-user-hero { flex-direction: column; align-items: flex-start; }

@@ -343,6 +343,7 @@ body:has(.wn-page-admin) {
 .wn-report-badge.pending { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 .wn-report-badge.review { background-color: rgba(31, 111, 235, 0.15); color: var(--wn-accent-hover); }
 .wn-report-badge.archived { background-color: rgba(139, 148, 158, 0.15); color: var(--wn-text-muted); }
+.wn-report-badge.sanction { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
 /* wn-report-body / wn-report-meta difieren entre detalle y listado:
    el listado usa cajita con padding; se scopea. */
@@ -364,6 +365,8 @@ body:has(.wn-page-admin) {
 .wn-report-action.success:hover { background-color: #2ea043; color: #ffffff !important; }
 .wn-report-action.danger { background-color: transparent; color: var(--wn-danger) !important; border: 1px solid rgba(218, 54, 51, 0.3); }
 .wn-report-action.danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger) !important; border-color: var(--wn-danger); }
+.wn-report-action.warning { background-color: transparent; color: var(--wn-warning) !important; border: 1px solid rgba(210, 153, 34, 0.4); }
+.wn-report-action.warning:hover { background-color: rgba(210, 153, 34, 0.15); border-color: var(--wn-warning); }
 
 /* ============================================================
    EMPTY STATE (scoped: .wn-empty ya existe en otros módulos)
@@ -397,6 +400,24 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-modal h2 { font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -0.3px; color: var(--wn-text); }
 .wn-page-admin .wn-modal p { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0; line-height: 1.55; }
 .wn-page-admin .wn-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* MODAL DE SANCIÓN AL RESOLVER REPORTES */
+.wn-page-admin .wn-sanction-modal { max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.wn-page-admin .wn-sanction-modal .wn-modal-icon { margin: 0 auto; }
+.wn-sanction-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.wn-page-admin .wn-sanction-modal form { display: flex; flex-direction: column; gap: 14px; }
+.wn-sanction-options { display: flex; flex-direction: column; gap: 10px; }
+.wn-sanction-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--wn-border); border-radius: 12px; background-color: var(--wn-bg-elevated); cursor: pointer; transition: all 0.2s ease; }
+.wn-sanction-option:hover { border-color: var(--wn-accent); }
+.wn-sanction-option:has(input:checked) { border-color: var(--wn-accent); background-color: rgba(31, 111, 235, 0.08); }
+.wn-sanction-option input { margin-top: 3px; accent-color: var(--wn-accent); flex-shrink: 0; }
+.wn-sanction-option-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wn-sanction-option-content i { color: var(--wn-accent); font-size: 1rem; }
+.wn-sanction-option-content strong { font-size: 0.88rem; color: var(--wn-text); }
+.wn-sanction-option-content small { font-size: 0.75rem; color: var(--wn-text-muted); line-height: 1.4; }
+.wn-sanction-days { display: flex; flex-direction: column; gap: 8px; }
+.wn-page-admin .wn-sanction-days .wn-filter-select { width: 100%; }
+.wn-page-admin .wn-sanction-modal .wn-modal-actions { justify-content: center; }
 
 /* ============================================================
    RESPONSIVE (solo lo propio del admin; .wn-main base está en

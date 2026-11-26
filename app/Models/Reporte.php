@@ -24,6 +24,12 @@ class Reporte extends Model
         'fecha_creacion',
         'fecha_resolucion',
         'id_admin_resolucion',
+        'sancion_tipo',
+        'sancion_hasta',
+    ];
+
+    protected $casts = [
+        'sancion_hasta' => 'datetime',
     ];
 
     public function usuario()

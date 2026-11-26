@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use App\Models\Oferta;
 use App\Models\Reporte;
 use Illuminate\Http\JsonResponse;
@@ -72,12 +73,21 @@ class ReportController extends Controller
             $tipo = '';
         }
 
+        // Las sanciones temporales vencidas reactivan la cuenta y su tarjeta
+        // deja de mostrarse (el reporte permanece en BD como historial).
+        $this->expirarSanciones();
+
         $query = Reporte::query()
             ->with(['usuario', 'oferta.empleador', 'adminResolucion'])
             ->leftJoin('oferta', 'reporte.id_oferta', '=', 'oferta.id_oferta')
             ->leftJoin('empleador', 'oferta.id_empleador', '=', 'empleador.id_empleador')
             ->leftJoin('usuario as u_reporta', 'reporte.id_usuario', '=', 'u_reporta.id_usuario')
-            ->select('reporte.*');
+            ->select('reporte.*')
+            ->where(function ($inner) {
+                $inner->whereNull('reporte.sancion_tipo')
+                    ->orWhere('reporte.sancion_tipo', 'permanente')
+                    ->orWhere('reporte.sancion_hasta', '>', now());
+            });
 
         if ($q !== '') {
             $query->where(function ($inner) use ($q) {
@@ -119,6 +129,11 @@ class ReportController extends Controller
         // Estadísticas reales (siempre sobre el total, sin filtros aplicados)
         $conteos = Reporte::query()
             ->select('estado', DB::raw('COUNT(*) as total'))
+            ->where(function ($inner) {
+                $inner->whereNull('sancion_tipo')
+                    ->orWhere('sancion_tipo', 'permanente')
+                    ->orWhere('sancion_hasta', '>', now());
+            })
             ->groupBy('estado')
             ->pluck('total', 'estado');
 
@@ -153,11 +168,56 @@ class ReportController extends Controller
     }
 
     /**
-     * Marca un reporte como resuelto.
+     * Resuelve el reporte y, si corresponde, sanciona a la cuenta del
+     * denunciado (empleador titular de la oferta reportada).
      */
-    public function resolver(int $id): JsonResponse
+    public function resolver(Request $request, int $id): JsonResponse
     {
-        return $this->cambiarEstado($id, 'resuelto', 'Reporte resuelto correctamente.');
+        $datos = $request->validate([
+            'sancion_tipo' => 'required|in:temporal,permanente,none',
+            'dias' => 'required_if:sancion_tipo,temporal|nullable|integer|min:1|max:365',
+        ]);
+
+        $tipo = $datos['sancion_tipo'];
+        $dias = (int) ($datos['dias'] ?? 0);
+
+        $reporte = Reporte::with('oferta.empleador.usuario')->find($id);
+        if (!$reporte) {
+            return response()->json(['ok' => false, 'message' => 'El reporte no existe o fue eliminado.'], 404);
+        }
+
+        $usuario = $reporte->oferta?->empleador?->usuario;
+        if ($tipo !== 'none' && !$usuario) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Este reporte no tiene una oferta vinculada, por lo que no se puede sancionar a ninguna cuenta. Elegí "Sin sanción".',
+            ], 422);
+        }
+
+        $mensaje = match ($tipo) {
+            'temporal' => "Reporte resuelto. Cuenta suspendida por {$dias} " . ($dias === 1 ? 'día' : 'días') . '.',
+            'permanente' => 'Reporte resuelto. Cuenta baneada permanentemente.',
+            default => 'Reporte resuelto sin sanción.',
+        };
+
+        return $this->cambiarEstado(
+            $id,
+            'resuelto',
+            $mensaje,
+            function (Reporte $reporte) use ($tipo, $dias, $usuario) {
+                if ($tipo === 'none' || !$usuario) {
+                    $reporte->sancion_tipo = null;
+                    $reporte->sancion_hasta = null;
+                    return;
+                }
+
+                $usuario->estado = 'suspendido';
+                $usuario->save();
+
+                $reporte->sancion_tipo = $tipo;
+                $reporte->sancion_hasta = $tipo === 'temporal' ? now()->addDays($dias) : null;
+            }
+        );
     }
 
     /**
@@ -169,9 +229,63 @@ class ReportController extends Controller
     }
 
     /**
+     * Revierte una sanción activa: reactiva la cuenta y limpia la sanción
+     * del reporte para que su tarjeta siga visible como resuelta.
+     */
+    public function revertir(int $id): JsonResponse
+    {
+        $reporte = Reporte::with('oferta.empleador.usuario')->find($id);
+
+        if (!$reporte) {
+            return response()->json(['ok' => false, 'message' => 'El reporte no existe o fue eliminado.'], 404);
+        }
+
+        if (!$reporte->sancion_tipo) {
+            return response()->json(['ok' => false, 'message' => 'Este reporte no tiene una sanción activa.'], 422);
+        }
+
+        $usuario = $reporte->oferta?->empleador?->usuario;
+        if ($usuario) {
+            $usuario->estado = 'activo';
+            $usuario->save();
+        }
+
+        $reporte->sancion_tipo = null;
+        $reporte->sancion_hasta = null;
+        $reporte->save();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Sanción revertida. La cuenta volvió a estar activa.',
+        ]);
+    }
+
+    /**
+     * Reactiva las cuentas con suspensiones temporales vencidas. No limpia
+     * la sanción del reporte: eso permite ocultar su tarjeta del listado
+     * sin borrar el historial en la BD.
+     */
+    private function expirarSanciones(): void
+    {
+        $vencidas = Reporte::with('oferta.empleador.usuario')
+            ->where('sancion_tipo', 'temporal')
+            ->whereNotNull('sancion_hasta')
+            ->where('sancion_hasta', '<=', now())
+            ->get();
+
+        foreach ($vencidas as $reporte) {
+            $usuario = $reporte->oferta?->empleador?->usuario;
+            if ($usuario && $usuario->estado === 'suspendido') {
+                $usuario->estado = 'activo';
+                $usuario->save();
+            }
+        }
+    }
+
+    /**
      * Cambia el estado de un reporte y registra quién lo hizo y cuándo.
      */
-    private function cambiarEstado(int $id, string $nuevoEstado, string $mensaje): JsonResponse
+    private function cambiarEstado(int $id, string $nuevoEstado, string $mensaje, ?callable $antesGuardar = null): JsonResponse
     {
         $reporte = Reporte::find($id);
 
@@ -195,6 +309,10 @@ class ReportController extends Controller
         if (in_array($nuevoEstado, ['resuelto', 'descartado'], true)) {
             $reporte->id_admin_resolucion = Auth::id();
             $reporte->fecha_resolucion = now();
+        }
+
+        if ($antesGuardar) {
+            $antesGuardar($reporte);
         }
 
         $reporte->save();
@@ -232,12 +350,21 @@ class ReportController extends Controller
             ? strtoupper(preg_replace('/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/u', '', mb_substr($nombre, 0, 2)))
             : 'AN';
 
+        // Sanción aplicada al resolver (null si no hubo o fue revertida)
+        $sancionTipo = $reporte->sancion_tipo;
+        $sancionHasta = $reporte->sancion_hasta;
+        $sancionActiva = $sancionTipo === 'permanente'
+            || ($sancionTipo === 'temporal' && $sancionHasta && $sancionHasta->isFuture());
+
         // Acciones disponibles según el estado actual del reporte
         $actions = [];
         if ($estadoKey === 'pendiente') {
             $actions = ['review', 'resolve', 'dismiss'];
         } elseif ($estadoKey === 'en_revision') {
             $actions = ['resolve', 'dismiss'];
+        }
+        if ($sancionActiva) {
+            $actions[] = 'revert';
         }
 
         $resueltoPor = $reporte->adminResolucion?->nombre;
@@ -265,6 +392,10 @@ class ReportController extends Controller
             'offerId' => $oferta?->id_oferta,
             'offer' => $oferta?->titulo ?? 'Oferta no vinculada',
             'company' => $empleador?->nombre_empresa ?? 'Sin empresa',
+            'defendant' => $empleador?->nombre_empresa ?? 'Sin denunciado',
+            'sanctionType' => $sancionTipo,
+            'sanctionUntil' => $sancionHasta?->translatedFormat('d M Y'),
+            'sanctionActive' => (bool) $sancionActiva,
             'actions' => $actions,
             'resolvedBy' => $resueltoPor,
             'resolvedAt' => $reporte->fecha_resolucion

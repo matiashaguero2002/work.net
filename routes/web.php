@@ -209,5 +209,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/reportes', [AdminReportController::class, 'index'])->name('reports.index');
     Route::post('/reportes/{id}/revisar', [AdminReportController::class, 'revisar'])->whereNumber('id')->name('reports.revisar');
     Route::post('/reportes/{id}/resolver', [AdminReportController::class, 'resolver'])->whereNumber('id')->name('reports.resolver');
+    Route::post('/reportes/{id}/revertir', [AdminReportController::class, 'revertir'])->whereNumber('id')->name('reports.revertir');
     Route::post('/reportes/{id}/descartar', [AdminReportController::class, 'descartar'])->whereNumber('id')->name('reports.descartar');
 });

@@ -214,6 +214,98 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
     }
 
+    /* ===== MODAL DE SANCIÓN AL RESOLVER REPORTES ===== */
+    let openSanctionModal = null;
+    const sanctionModal = document.getElementById('sanctionModal');
+    if (sanctionModal) {
+        const sanctionForm = document.getElementById('sanctionForm');
+        const sanctionDaysField = document.getElementById('sanctionDaysField');
+        const sanctionDays = document.getElementById('sanctionDays');
+        const sanctionTarget = document.getElementById('sanctionModalTarget');
+        const sanctionModalNo = document.getElementById('sanctionModalNo');
+        const sanctionModalYes = document.getElementById('sanctionModalYes');
+        let sanctionItem = null;
+
+        function syncSanctionDays() {
+            const tipo = sanctionForm.querySelector('input[name="sancion_tipo"]:checked').value;
+            const temporal = tipo === 'temporal';
+            sanctionDaysField.style.display = temporal ? 'flex' : 'none';
+            sanctionDays.disabled = !temporal;
+        }
+
+        sanctionForm.querySelectorAll('input[name="sancion_tipo"]').forEach((radio) => {
+            radio.addEventListener('change', syncSanctionDays);
+        });
+
+        openSanctionModal = function (btn) {
+            sanctionItem = btn;
+            const card = btn.closest ? btn.closest('.wn-report-card') : null;
+            const meta = card ? card.querySelector('.wn-report-meta-item i.bi-building') : null;
+            const empresa = meta && meta.parentElement
+                ? meta.parentElement.textContent.replace(/\s+/g, ' ').trim().replace(/^Empresa:\s*/, '')
+                : '';
+            sanctionTarget.textContent = empresa
+                ? `Se sancionará la cuenta de ${empresa}.`
+                : 'Se sancionará la cuenta del denunciado.';
+            sanctionForm.querySelector('input[name="sancion_tipo"][value="temporal"]').checked = true;
+            syncSanctionDays();
+            sanctionModal.classList.add('show');
+        };
+
+        function closeSanctionModal() {
+            sanctionModal.classList.remove('show');
+            sanctionItem = null;
+        }
+
+        sanctionModalNo.addEventListener('click', closeSanctionModal);
+        sanctionModal.addEventListener('click', (e) => { if (e.target === sanctionModal) closeSanctionModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sanctionModal.classList.contains('show')) closeSanctionModal();
+        });
+
+        sanctionModalYes.addEventListener('click', () => {
+            if (!sanctionItem || !window.WN_ADMIN_REPORTS) return;
+            const cfg = window.WN_ADMIN_REPORTS;
+            const url = cfg.urls && cfg.urls.resolve
+                ? cfg.urls.resolve.replace(':id', sanctionItem.dataset.id)
+                : null;
+            if (!url) {
+                alert('No se pudo resolver el reporte.');
+                return;
+            }
+
+            const tipo = sanctionForm.querySelector('input[name="sancion_tipo"]:checked').value;
+            const body = { sancion_tipo: tipo };
+            if (tipo === 'temporal') body.dias = sanctionDays.value;
+
+            sanctionModalYes.disabled = true;
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': cfg.csrf || '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            })
+            .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data && data.ok) {
+                    window.location.reload();
+                } else {
+                    alert((data && data.message) || 'No se pudo resolver el reporte.');
+                    sanctionModalYes.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert('No se pudo conectar con el servidor.');
+                sanctionModalYes.disabled = false;
+            });
+        });
+    }
+
     /* ===== MODAL DE ACCIÓN ===== */
     const actionModal = document.getElementById('actionModal');
     if (actionModal) {
@@ -237,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Reportes
             review: { title: '¿Marcar en revisión?', text: 'El reporte quedará marcado como "en revisión" para su posterior análisis.', icon: 'bi-search', color: 'info' },
             resolve: { title: '¿Resolver reporte?', text: 'El reporte quedará marcado como resuelto. Se notificará al usuario que lo envió.', icon: 'bi-check-circle-fill', color: 'success' },
+            revert: { title: '¿Revertir sanción?', text: 'La cuenta del denunciado volverá a estar activa y la sanción se quitará del reporte.', icon: 'bi-arrow-counterclockwise', color: 'success' },
             dismiss: { title: '¿Desestimar reporte?', text: 'El reporte será archivado sin acción adicional. Se notificará al usuario que lo envió.', icon: 'bi-x-circle-fill', color: 'danger' },
         };
 
@@ -282,7 +375,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (actionModal.contains(btn)) return;
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
-                openActionModal(btn, btn.dataset.action);
+                const accion = btn.dataset.action;
+                if (accion === 'resolve' && openSanctionModal) {
+                    openSanctionModal(btn);
+                    return;
+                }
+                openActionModal(btn, accion);
             });
         });
 
@@ -343,8 +441,9 @@ document.addEventListener('DOMContentLoaded', () => {
             /* Cada pantalla admin declara su propia configuración (reportes,
                usuarios u ofertas). Si varias pudieran responder a la acción,
                se desambigua por el elemento del DOM sobre el que se hizo clic. */
+            const accionServidor = action === 'revert' ? 'revertir' : action;
             const configs = [window.WN_ADMIN_REPORTS, window.WN_ADMIN_USERS, window.WN_ADMIN_OFFERS]
-                .filter((c) => c && c.urls && c.urls[action]);
+                .filter((c) => c && c.urls && c.urls[accionServidor]);
 
             let cfg = null;
             if (configs.length === 1) {
@@ -358,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Acción → servidor (persiste en la BD y recarga la página)
-            if (cfg && runServerAction(cfg, item, action)) return;
+            if (cfg && runServerAction(cfg, item, accionServidor)) return;
 
             /* ---- Respaldo: la vista no declaró URLs, sólo se actualiza la
                apariencia en pantalla (no se persiste en la BD). ---- */

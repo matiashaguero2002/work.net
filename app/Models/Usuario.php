@@ -28,6 +28,12 @@ class Usuario extends Authenticatable
         'rol',
         'ultimo_acceso',
         'intentos_fallidos',
+        'sancion_tipo',
+        'sancion_hasta',
+    ];
+
+    protected $casts = [
+        'sancion_hasta' => 'datetime',
     ];
 
     public function candidato()

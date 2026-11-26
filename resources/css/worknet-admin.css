@@ -98,6 +98,7 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-status-badge.activo { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
 .wn-page-admin .wn-status-badge.suspendido { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
 .wn-page-admin .wn-status-badge.pendiente { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
+.wn-page-admin .wn-status-badge.sanction { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
 /* ============================================================
    TABLA (Usuarios, Panel)
@@ -119,6 +120,8 @@ body:has(.wn-page-admin) {
 .wn-icon-btn:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 .wn-icon-btn.primary:hover { background-color: rgba(31, 111, 235, 0.15); color: var(--wn-accent-hover); border-color: var(--wn-accent); }
 .wn-icon-btn.danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-color: var(--wn-danger); }
+.wn-icon-btn.warning { color: var(--wn-warning); }
+.wn-icon-btn.warning:hover { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); border-color: var(--wn-warning); }
 
 /* ============================================================
    FILTROS (barra, scoped: .wn-filters es el panel fijo del mapa)

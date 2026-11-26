@@ -111,7 +111,15 @@
                                 </a>
                             </td>
                             <td><span class="wn-role-badge {{ $user['role'] }}">{{ $user['roleLabel'] }}</span></td>
-                            <td><span class="wn-status-badge {{ $user['status'] }}"><i class="bi bi-{{ $user['statusIcon'] }}"></i> {{ $user['statusLabel'] }}</span></td>
+                            <td>
+                                <span class="wn-status-badge {{ $user['status'] }}"><i class="bi bi-{{ $user['statusIcon'] }}"></i> {{ $user['statusLabel'] }}</span>
+                                @if ($user['sanctionActive'])
+                                    <span class="wn-status-badge sanction">
+                                        <i class="bi bi-{{ $user['sanctionType'] === 'permanente' ? 'ban-fill' : 'clock-history' }}"></i>
+                                        {{ $user['sanctionType'] === 'permanente' ? 'Ban permanente' : 'Hasta ' . $user['sanctionUntil'] }}
+                                    </span>
+                                @endif
+                            </td>
                             <td><span style="font-size: 0.8rem; color: var(--wn-text-muted);">{{ $user['registered'] }}</span></td>
                             <td>
                                 <div class="wn-table-actions">
@@ -127,6 +135,9 @@
                                     @endif
                                     @if (in_array('reactivate', $user['actions']))
                                         <button type="button" class="wn-icon-btn" title="Reactivar" data-action="reactivate" data-id="{{ $user['id'] }}" data-name="{{ $user['name'] }}"><i class="bi bi-arrow-clockwise"></i></button>
+                                    @endif
+                                    @if (in_array('revert', $user['actions']))
+                                        <button type="button" class="wn-icon-btn warning" title="Revertir sanción" data-action="revert" data-id="{{ $user['id'] }}" data-name="{{ $user['name'] }}"><i class="bi bi-arrow-counterclockwise"></i></button>
                                     @endif
                                     @if (in_array('delete', $user['actions']))
                                         <button type="button" class="wn-icon-btn danger" title="Eliminar" data-action="delete" data-id="{{ $user['id'] }}" data-name="{{ $user['name'] }}"><i class="bi bi-trash"></i></button>
@@ -205,6 +216,9 @@
             </div>
         </div>
     </div>
+
+    {{-- MODAL DE SANCIÓN (compartido con reportes) --}}
+    @include('partials.wn-sanction-modal')
 
     {{-- CONFIG PARA admin.js: filtros server-side + acciones de usuarios --}}
     <script>

@@ -28,6 +28,9 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
+        // Las suspensiones temporales vencidas se reactivan automáticamente.
+        $this->expirarSanciones();
+
         $q = trim((string) $request->query('q', ''));
         $rol = (string) $request->query('rol', '');
         $estado = (string) $request->query('estado', '');
@@ -83,6 +86,11 @@ class UserController extends Controller
             $statusLabels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];
             $statusIcons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
 
+            $sancionTipo = $user->sancion_tipo;
+            $sancionHasta = $user->sancion_hasta;
+            $sancionActiva = $sancionTipo === 'permanente'
+                || ($sancionTipo === 'temporal' && $sancionHasta && $sancionHasta->isFuture());
+
             $actions = [];
             if ($user->estado === 'activo') {
                 $actions[] = 'suspend';
@@ -90,7 +98,7 @@ class UserController extends Controller
                 $actions[] = 'approve';
                 $actions[] = 'reject';
             } elseif ($user->estado === 'suspendido') {
-                $actions[] = 'reactivate';
+                $actions[] = $sancionActiva ? 'revert' : 'reactivate';
                 $actions[] = 'delete';
             }
 
@@ -110,6 +118,9 @@ class UserController extends Controller
                 'registeredDate' => $user->fecha_registro
                     ? (string) \Carbon\Carbon::parse($user->fecha_registro)->format('Y-m-d')
                     : '',
+                'sanctionType' => $sancionTipo,
+                'sanctionUntil' => $sancionHasta?->translatedFormat('d M Y'),
+                'sanctionActive' => (bool) $sancionActiva,
                 'actions' => $actions,
             ];
         })->all();
@@ -182,6 +193,10 @@ class UserController extends Controller
         $statusIcons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
 
         $estado = $usuario->estado ?? 'activo';
+        $sancionTipo = $usuario->sancion_tipo;
+        $sancionHasta = $usuario->sancion_hasta;
+        $sancionActiva = $sancionTipo === 'permanente'
+            || ($sancionTipo === 'temporal' && $sancionHasta && $sancionHasta->isFuture());
         $user = [
             'id' => $usuario->id_usuario,
             'initials' => strtoupper(mb_substr($usuario->nombre ?? 'US', 0, 2)),
@@ -192,6 +207,9 @@ class UserController extends Controller
             'status' => $estado,
             'statusIcon' => $statusIcons[$estado] ?? 'hourglass-split',
             'statusLabel' => $statusLabels[$estado] ?? ucfirst((string) $estado),
+            'sanctionType' => $sancionTipo,
+            'sanctionUntil' => $sancionHasta?->translatedFormat('d M Y'),
+            'sanctionActive' => (bool) $sancionActiva,
         ];
 
         // Datos personales
@@ -310,9 +328,9 @@ class UserController extends Controller
     }
 
     /**
-     * Suspender un usuario (le quita el acceso hasta reactivarlo).
+     * Suspender un usuario, con suspension temporal (días) o ban permanente.
      */
-    public function suspender($id): JsonResponse
+    public function suspender(Request $request, $id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
 
@@ -320,14 +338,36 @@ class UserController extends Controller
             return response()->json(['ok' => false, 'message' => 'No se puede realizar esta acción.'], 422);
         }
 
+        $datos = $request->validate([
+            'sancion_tipo' => 'required|in:temporal,permanente,none',
+            'dias' => 'required_if:sancion_tipo,temporal|nullable|integer|min:1|max:365',
+        ]);
+
+        $tipo = $datos['sancion_tipo'];
+        $dias = (int) ($datos['dias'] ?? 0);
+
         $usuario->estado = 'suspendido';
+        $usuario->sancion_tipo = $tipo === 'none' ? null : $tipo;
+        $usuario->sancion_hasta = $tipo === 'temporal' ? now()->addDays($dias) : null;
         $usuario->save();
 
-        return $this->ok('Usuario suspendido correctamente.', 'suspendido');
+        $mensaje = match ($tipo) {
+            'temporal' => "Usuario suspendido por {$dias} " . ($dias === 1 ? 'día' : 'días') . '.',
+            'permanente' => 'Usuario baneado permanentemente.',
+            default => 'Usuario suspendido correctamente.',
+        };
+
+        return response()->json([
+            'ok' => true,
+            'message' => $mensaje,
+            'nuevoEstado' => 'suspendido',
+            'icon' => 'x-circle-fill',
+            'label' => 'Suspendido',
+        ]);
     }
 
     /**
-     * Reactivar un usuario suspendido.
+     * Reactivar un usuario suspendido y limpiar cualquier sanción activa.
      */
     public function reactivar($id): JsonResponse
     {
@@ -338,9 +378,29 @@ class UserController extends Controller
         }
 
         $usuario->estado = 'activo';
+        $usuario->sancion_tipo = null;
+        $usuario->sancion_hasta = null;
         $usuario->save();
 
         return $this->ok('Usuario reactivado correctamente.', 'activo');
+    }
+
+    /**
+     * Reactiva automáticamente las cuentas con suspensiones vencidas.
+     */
+    private function expirarSanciones(): void
+    {
+        Usuario::where('sancion_tipo', 'temporal')
+            ->whereNotNull('sancion_hasta')
+            ->where('sancion_hasta', '<=', now())
+            ->where('estado', 'suspendido')
+            ->get()
+            ->each(function (Usuario $usuario) {
+                $usuario->estado = 'activo';
+                $usuario->sancion_tipo = null;
+                $usuario->sancion_hasta = null;
+                $usuario->save();
+            });
     }
 
     /**

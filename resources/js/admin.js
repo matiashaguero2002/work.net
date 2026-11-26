@@ -239,14 +239,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         openSanctionModal = function (btn) {
             sanctionItem = btn;
+            const esUsuario = !!window.WN_ADMIN_USERS;
+            document.getElementById('sanctionModalTitle').textContent = esUsuario
+                ? 'Suspender cuenta'
+                : 'Resolver y sancionar cuenta';
+            sanctionModalYes.innerHTML = '<i class="bi bi-check-lg"></i> ' + (esUsuario ? 'Suspender' : 'Resolver');
+
             const card = btn.closest ? btn.closest('.wn-report-card') : null;
             const meta = card ? card.querySelector('.wn-report-meta-item i.bi-building') : null;
             const empresa = meta && meta.parentElement
                 ? meta.parentElement.textContent.replace(/\s+/g, ' ').trim().replace(/^Empresa:\s*/, '')
                 : '';
-            sanctionTarget.textContent = empresa
-                ? `Se sancionará la cuenta de ${empresa}.`
-                : 'Se sancionará la cuenta del denunciado.';
+            const destino = btn.dataset.name || empresa;
+            sanctionTarget.textContent = destino
+                ? `Se sancionará la cuenta de ${destino}.`
+                : 'Se sancionará la cuenta seleccionada.';
             sanctionForm.querySelector('input[name="sancion_tipo"][value="temporal"]').checked = true;
             syncSanctionDays();
             sanctionModal.classList.add('show');
@@ -264,11 +271,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         sanctionModalYes.addEventListener('click', () => {
-            if (!sanctionItem || !window.WN_ADMIN_REPORTS) return;
-            const cfg = window.WN_ADMIN_REPORTS;
-            const url = cfg.urls && cfg.urls.resolve
-                ? cfg.urls.resolve.replace(':id', sanctionItem.dataset.id)
-                : null;
+            if (!sanctionItem) return;
+            const cfg = window.WN_ADMIN_USERS || window.WN_ADMIN_REPORTS;
+            if (!cfg) return;
+            const plantilla = cfg.urls ? (cfg.urls.suspend || cfg.urls.resolve) : null;
+            const url = plantilla ? plantilla.replace(':id', sanctionItem.dataset.id) : null;
             if (!url) {
                 alert('No se pudo resolver el reporte.');
                 return;
@@ -376,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
                 const accion = btn.dataset.action;
-                if (accion === 'resolve' && openSanctionModal) {
+                if ((accion === 'resolve' || accion === 'suspend') && openSanctionModal) {
                     openSanctionModal(btn);
                     return;
                 }
@@ -441,7 +448,9 @@ document.addEventListener('DOMContentLoaded', () => {
             /* Cada pantalla admin declara su propia configuración (reportes,
                usuarios u ofertas). Si varias pudieran responder a la acción,
                se desambigua por el elemento del DOM sobre el que se hizo clic. */
-            const accionServidor = action === 'revert' ? 'revertir' : action;
+            const accionServidor = action === 'revert'
+                ? (window.WN_ADMIN_USERS ? 'reactivate' : 'revertir')
+                : action;
             const configs = [window.WN_ADMIN_REPORTS, window.WN_ADMIN_USERS, window.WN_ADMIN_OFFERS]
                 .filter((c) => c && c.urls && c.urls[accionServidor]);
 

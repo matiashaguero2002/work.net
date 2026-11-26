@@ -15,6 +15,15 @@
                 <p>Información completa, actividad y acciones administrativas.</p>
             </div>
             <div class="wn-header-actions">
+                @if ($user['sanctionActive'])
+                    <button type="button" class="btn-wn-secondary" data-action="revert" data-id="{{ $user['id'] }}" data-name="{{ $user['name'] }}">
+                        <i class="bi bi-arrow-counterclockwise"></i> Revertir
+                    </button>
+                @elseif ($user['status'] === 'activo')
+                    <button type="button" class="btn-wn-danger" data-action="suspend" data-id="{{ $user['id'] }}" data-name="{{ $user['name'] }}">
+                        <i class="bi bi-slash-circle"></i> Suspender
+                    </button>
+                @endif
                 <a href="{{ route('admin.users.index') }}" class="btn-wn-secondary">
                     <i class="bi bi-arrow-left"></i> Volver al listado
                 </a>
@@ -30,12 +39,13 @@
                 <div class="wn-user-hero-badges">
                     <span class="wn-role-badge {{ $user['role'] }}">{{ $user['roleLabel'] }}</span>
                     <span class="wn-status-badge {{ $user['status'] }}"><i class="bi bi-{{ $user['statusIcon'] }}"></i> {{ $user['statusLabel'] }}</span>
+                    @if ($user['sanctionActive'])
+                        <span class="wn-status-badge sanction">
+                            <i class="bi bi-{{ $user['sanctionType'] === 'permanente' ? 'ban-fill' : 'clock-history' }}"></i>
+                            {{ $user['sanctionType'] === 'permanente' ? 'Ban permanente' : 'Suspendido hasta ' . $user['sanctionUntil'] }}
+                        </span>
+                    @endif
                 </div>
-            </div>
-            <div class="wn-header-actions">
-                <button type="button" class="btn-wn-danger" data-action="suspend" data-id="{{ $user['id'] }}">
-                    <i class="bi bi-slash-circle"></i> Suspender
-                </button>
             </div>
         </section>
 
@@ -180,6 +190,9 @@
             </div>
         </div>
     </div>
+
+    {{-- MODAL DE SANCIÓN (compartido con reportes) --}}
+    @include('partials.wn-sanction-modal')
 
     {{-- CONFIG PARA admin.js (acciones de usuario) --}}
     <script>

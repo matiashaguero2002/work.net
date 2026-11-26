@@ -150,7 +150,13 @@ body:has(.wn-page-admin) {
     background-position: right 14px center;
     background-size: 12px 12px;
 }
-.wn-page-admin .wn-filter-clear { align-self: center; }
+/* El margin-bottom:20px de .wn-filter-group viene del panel lateral del mapa;
+   en la barra de filtros admin desalineaba el botón con los cuadros. En desktop
+   se anula y todo se alinea al borde inferior de la celda (mismo centro). */
+@media (min-width: 769px) {
+    .wn-page-admin .wn-filter-group { margin-bottom: 0; }
+    .wn-page-admin .wn-filter-clear { align-self: end; }
+}
 
 /* Results info + tabs (pills, scoped: .wn-tab ya existe en
    worknet-dashboard.css y worknet-interviews.css con otro diseño) */

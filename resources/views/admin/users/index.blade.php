@@ -14,14 +14,6 @@
                 <h1>Usuarios <span class="wn-admin-badge">Admin</span></h1>
                 <p>Gestioná los usuarios registrados en la plataforma.</p>
             </div>
-            <div class="wn-header-actions">
-                <a href="{{ route('admin.dashboard') }}" class="btn-wn-secondary">
-                    <i class="bi bi-arrow-left"></i> Volver al panel
-                </a>
-                <button type="button" class="btn-wn-primary">
-                    <i class="bi bi-download"></i> Exportar CSV
-                </button>
-            </div>
         </header>
 
         {{-- STATS --}}

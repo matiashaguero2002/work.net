@@ -123,11 +123,6 @@
                     <i class="bi bi-flag"></i> <span>Reportes</span> <span class="badge bg-danger" style="font-size:0.65rem;">2</span>
                 </a>
             </li>
-            <li>
-                <a href="#" title="Configuración">
-                    <i class="bi bi-gear"></i> <span>Configuración</span>
-                </a>
-            </li>
         @endif
 
         {{-- ============================================

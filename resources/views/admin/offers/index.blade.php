@@ -20,14 +20,6 @@
                     @endif
                 </p>
             </div>
-            <div class="wn-header-actions">
-                <a href="{{ route('admin.reports.index') }}" class="btn-wn-secondary">
-                    <i class="bi bi-flag"></i> Ver reportes
-                </a>
-                <a href="{{ route('admin.users.index') }}" class="btn-wn-secondary">
-                    <i class="bi bi-people"></i> Ver usuarios
-                </a>
-            </div>
         </header>
 
         {{-- STATS --}}

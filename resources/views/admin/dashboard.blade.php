@@ -14,14 +14,6 @@
                 <h1>Panel de administración <span class="wn-admin-badge">Admin</span></h1>
                 <p>Tenés <strong>{{ $pendingUsers }} usuarios pendientes</strong> de aprobación y <strong>{{ $pendingReports }} reportes</strong> sin revisar.</p>
             </div>
-            <div class="wn-header-actions">
-                <a href="{{ route('admin.users.index') }}" class="btn-wn-secondary">
-                    <i class="bi bi-people"></i> Gestionar usuarios
-                </a>
-                <a href="{{ route('admin.reports.index') }}" class="btn-wn-primary">
-                    <i class="bi bi-flag"></i> Ver reportes
-                </a>
-            </div>
         </header>
 
         {{-- STATS --}}

@@ -20,14 +20,6 @@
                     @endif
                 </p>
             </div>
-            <div class="wn-header-actions">
-                <a href="{{ route('admin.dashboard') }}" class="btn-wn-secondary">
-                    <i class="bi bi-arrow-left"></i> Volver al panel
-                </a>
-                <a href="{{ route('admin.offers.index') }}" class="btn-wn-secondary">
-                    <i class="bi bi-briefcase"></i> Ver ofertas
-                </a>
-            </div>
         </header>
 
         {{-- STATS (conteos reales de la tabla `reporte`) --}}

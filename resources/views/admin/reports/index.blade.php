@@ -37,11 +37,13 @@
 
         {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
         <form method="GET" action="{{ route('admin.reports.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de reportes">
-            <div class="wn-filter-group wn-filter-search">
+            <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
-                <i class="bi bi-search"></i>
-                <input type="text" id="filterSearch" name="q" class="wn-filter-input"
-                       value="{{ $q }}" placeholder="Motivo, usuario u oferta...">
+                <div class="wn-filter-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="filterSearch" name="q" class="wn-filter-input"
+                           value="{{ $q }}" placeholder="Motivo, usuario u oferta...">
+                </div>
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterStatus">Estado</label>

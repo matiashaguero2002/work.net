@@ -135,6 +135,23 @@ body:has(.wn-page-admin) {
 .wn-filter-clear { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted); padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; white-space: nowrap; }
 .wn-filter-clear:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 
+/* Ajustes finos de la barra de filtros del panel admin:
+   - la lupa se centra dentro del input (el icono vive dentro de .wn-filter-search)
+   - el chevron de los selects se dibuja separado del borde
+   - "Limpiar" se alinea con los cuadros en vez de quedar pegado abajo */
+.wn-page-admin .wn-filter-search { position: relative; width: 100%; }
+.wn-page-admin .wn-filter-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+.wn-page-admin .wn-filter-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 12px 12px;
+}
+.wn-page-admin .wn-filter-clear { align-self: center; }
+
 /* Results info + tabs (pills, scoped: .wn-tab ya existe en
    worknet-dashboard.css y worknet-interviews.css con otro diseño) */
 .wn-results-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }

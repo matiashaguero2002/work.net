@@ -2,6 +2,14 @@
 // Perfil de empresa (empleador): modales, logo y compartir
 // ============================================
 
+import {
+    setBoundary,
+    hasBoundary,
+    isWithinEncarnacion,
+    boundaryBoundsArray,
+    boundaryLatLngs,
+} from './encarnacion.js';
+
 function initCompany() {
     const root = document.querySelector('.wn-page-company');
     if (!root) return;
@@ -41,9 +49,11 @@ function initCompany() {
 
     // ---------- Selector de ubicación de la sede ----------
     // Búsqueda de dirección (Nominatim, sin paquetes) + mapa con
-    // marcador arrastrable, igual que en "Publicar oferta".
+    // marcador arrastrable. La sede debe caer dentro del límite de
+    // Encarnación (mismo contorno que el mapa de ofertas).
     let uMap = null;
     let uMarker = null;
+    let uLastValid = null;
 
     const numOr = (value, fallback) => {
         const n = parseFloat(value);
@@ -55,6 +65,28 @@ function initCompany() {
         const lngInput = document.getElementById('u-lng');
         if (latInput) latInput.value = lat.toFixed(6);
         if (lngInput) lngInput.value = lng.toFixed(6);
+    };
+
+    // Contorno municipal disponible desde el arranque (aunque el mapa
+    // todavía no se haya inicializado).
+    try {
+        const mapEl = document.getElementById('u-map');
+        setBoundary(mapEl && mapEl.dataset.cityBoundary ? JSON.parse(mapEl.dataset.cityBoundary) : []);
+    } catch (e) {
+        setBoundary([]);
+    }
+
+    const locationWarning = document.getElementById('u-location-warning');
+
+    const showLocationWarning = (message) => {
+        if (!locationWarning) return;
+        const text = locationWarning.querySelector('span');
+        if (text && message) text.textContent = message;
+        locationWarning.hidden = false;
+    };
+
+    const hideLocationWarning = () => {
+        if (locationWarning) locationWarning.hidden = true;
     };
 
     const reverseGeocode = (lat, lng) => {
@@ -89,20 +121,52 @@ function initCompany() {
         const lngInput = document.getElementById('u-lng');
         const lat = numOr(latInput?.value, -27.3306);
         const lng = numOr(lngInput?.value, -55.8667);
+        uLastValid = [lat, lng];
 
-        uMap = L.map(el, { zoomControl: true, attributionControl: false }).setView([lat, lng], 15);
+        const cityBoundsArray = boundaryBoundsArray();
+        uMap = L.map(el, {
+            zoomControl: true,
+            attributionControl: false,
+            maxBoundsViscosity: 1.0,
+        }).setView([lat, lng], 15);
+
+        if (cityBoundsArray) {
+            const cityBounds = L.latLngBounds(cityBoundsArray);
+            uMap.setMaxBounds(cityBounds);
+            const minZoom = Math.ceil(uMap.getBoundsZoom(cityBounds, true));
+            if (Number.isFinite(minZoom)) uMap.setMinZoom(minZoom);
+            L.polygon(boundaryLatLngs(), {
+                className: 'wn-city-boundary',
+                interactive: false,
+            }).addTo(uMap);
+        }
+
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: ['a', 'b', 'c'], maxZoom: 19 }).addTo(uMap);
         uMarker = L.marker([lat, lng], { draggable: true }).addTo(uMap);
 
+        // Aplica una posición solo si está dentro del límite municipal.
         const setPos = (pos) => {
+            if (hasBoundary() && !isWithinEncarnacion(pos.lat, pos.lng)) {
+                showLocationWarning('La dirección elegida está fuera del límite de Encarnación. Elegí un punto dentro de la ciudad.');
+                return false;
+            }
+            hideLocationWarning();
+            uLastValid = [pos.lat, pos.lng];
             pintarCoords(pos.lat, pos.lng);
             reverseGeocode(pos.lat, pos.lng);
+            return true;
         };
 
-        uMarker.on('dragend', (e) => setPos(e.target.getLatLng()));
+        uMarker.on('dragend', (e) => {
+            const p = e.target.getLatLng();
+            if (!setPos({ lat: p.lat, lng: p.lng }) && uLastValid) {
+                uMarker.setLatLng(uLastValid);
+            }
+        });
         uMap.on('click', (e) => {
-            uMarker.setLatLng(e.latlng);
-            setPos(e.latlng);
+            if (setPos({ lat: e.latlng.lat, lng: e.latlng.lng })) {
+                uMarker.setLatLng(e.latlng);
+            }
         });
     };
 
@@ -138,7 +202,11 @@ function initCompany() {
             }
 
             searchTimer = setTimeout(() => {
-                fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=es&countrycodes=py&q=${encodeURIComponent(q)}`, {
+                const b = boundaryBoundsArray();
+                const bounded = b
+                    ? `&bounded=1&viewbox=${b[0][1]},${b[1][0]},${b[1][1]},${b[0][0]}`
+                    : '';
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=es&countrycodes=py&q=${encodeURIComponent(q)}${bounded}`, {
                     headers: { 'Accept': 'application/json' },
                 })
                     .then((res) => res.json())
@@ -158,6 +226,13 @@ function initCompany() {
                             option.addEventListener('click', () => {
                                 const lat = parseFloat(item.lat);
                                 const lng = parseFloat(item.lon);
+
+                                if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
+                                    showLocationWarning('Esa dirección está fuera del límite de Encarnación. Buscá una dentro de la ciudad.');
+                                    cerrarResultados();
+                                    return;
+                                }
+                                hideLocationWarning();
 
                                 // Dirección / ciudad / provincia desde el resultado.
                                 const addr = item.address || {};
@@ -185,6 +260,19 @@ function initCompany() {
                     })
                     .catch(() => cerrarResultados());
             }, 600);
+        });
+    }
+
+    // ---------- Validación final: la sede debe estar dentro de Encarnación ----------
+    const uForm = document.querySelector('#modal-ubicacion form');
+    if (uForm) {
+        uForm.addEventListener('submit', (e) => {
+            const lat = parseFloat(document.getElementById('u-lat')?.value);
+            const lng = parseFloat(document.getElementById('u-lng')?.value);
+            if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
+                e.preventDefault();
+                showLocationWarning('La ubicación de la sede debe estar dentro del límite de la ciudad de Encarnación.');
+            }
         });
     }
 

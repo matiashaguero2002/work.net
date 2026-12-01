@@ -802,6 +802,17 @@ body:has(#map) {
             fill: rgba(13, 110, 253, 0.08);
         }
 
+        /* Límite municipal de Encarnación (área de búsqueda válida). */
+        .wn-city-boundary {
+            stroke: var(--wn-accent);
+            stroke-opacity: 0.85;
+            stroke-width: 2;
+            stroke-dasharray: 8 6;
+            fill: var(--wn-accent);
+            fill-opacity: 0.05;
+            pointer-events: none;
+        }
+
         /* Aviso de geolocalización no intrusivo
            (permiso denegado / sin soporte). Estilo oscuro
            para concordar con el resto de la interfaz. */

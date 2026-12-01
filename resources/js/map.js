@@ -3,17 +3,47 @@
 // con fallback a window.__OFFERS__ por compatibilidad.
 // Solo se ejecuta si existe el elemento #map (no rompe otras vistas).
 
+import {
+    setBoundary,
+    hasBoundary,
+    isWithinEncarnacion,
+    boundaryBoundsArray,
+    boundaryLatLngs,
+} from './encarnacion.js';
+
 const mapEl = document.getElementById('map');
 
 if (mapEl && typeof L !== 'undefined') {
+
+        // ============================================
+        // LÍMITE DE LA CIUDAD DE ENCARNACIÓN
+        // El área de búsqueda queda estrictamente dentro del contorno
+        // municipal: el mapa no se puede desplazar fuera de la ciudad.
+        // ============================================
+        try {
+            setBoundary(mapEl.dataset.cityBoundary ? JSON.parse(mapEl.dataset.cityBoundary) : []);
+        } catch (e) {
+            setBoundary([]);
+        }
+
+        const cityBoundsArray = boundaryBoundsArray();
 
 // ============================================
         // INICIALIZACIÓN DEL MAPA
         // ============================================
         const map = L.map('map', {
             zoomControl: false,
-            attributionControl: true
+            attributionControl: true,
+            maxBoundsViscosity: 1.0,
         }).setView([-27.3306, -55.8667], 14);
+
+        if (cityBoundsArray) {
+            map.setMaxBounds(L.latLngBounds(cityBoundsArray));
+            L.polygon(boundaryLatLngs(), {
+                className: 'wn-city-boundary',
+                interactive: false,
+            }).addTo(map);
+        }
 
         L.control.zoom({ position: 'topright' }).addTo(map);
 
@@ -125,6 +155,11 @@ if (mapEl && typeof L !== 'undefined') {
         } catch (e) {
             offers = window.__OFFERS__ || [];
         }
+
+        // Solo ofertas dentro del límite de Encarnación (doble resguardo:
+        // el servidor ya las filtra, pero se valida también en el cliente).
+        offers = offers.filter((offer) => Array.isArray(offer.coords)
+            && (!hasBoundary() || isWithinEncarnacion(offer.coords[0], offer.coords[1])));
 
         // ============================================
         // POSTULARSE / RETIRAR (estado real desde la BD)
@@ -628,6 +663,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             radiusKm: initialKm,
             marker: null,
             circle: null,
+            outsideCity: false,
         };
 
         // Ícono distintivo: círculo azul con ícono de persona.
@@ -642,6 +678,27 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         });
 
         function updateUserLocation(lat, lng) {
+            // La búsqueda laboral está limitada a Encarnación: si la
+            // ubicación real cae fuera del municipio, no se centra el mapa
+            // ni se dibuja el radio; se muestran las ofertas de la ciudad.
+            if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
+                userState.lat = null;
+                userState.lng = null;
+                userState.outsideCity = true;
+                if (userState.marker) {
+                    map.removeLayer(userState.marker);
+                    userState.marker = null;
+                }
+                if (userState.circle) {
+                    map.removeLayer(userState.circle);
+                    userState.circle = null;
+                }
+                showGeoAlert(GEO_OUTSIDE_MSG);
+                applyAllFilters();
+                return;
+            }
+
+            userState.outsideCity = false;
             const firstFix = userState.lat === null;
             userState.lat = lat;
             userState.lng = lng;
@@ -815,7 +872,9 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                     ? 'unknown'
                     : withinIds.has(String(marker.offerId));
 
-                const shouldShow = offer && offerMatchesFilters(offer, userWithin);
+                const insideCity = offer && Array.isArray(offer.coords)
+                    && (!hasBoundary() || isWithinEncarnacion(offer.coords[0], offer.coords[1]));
+                const shouldShow = insideCity && offerMatchesFilters(offer, userWithin);
                 if (shouldShow) {
                     if (!map.hasLayer(marker)) marker.addTo(map);
                     visible++;
@@ -833,7 +892,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         if (filtersApply) {
             filtersApply.addEventListener('click', () => {
                 if (userState.lat === null) {
-                    showGeoAlert(GEO_ERROR_MSG);
+                    showGeoAlert(userState.outsideCity ? GEO_OUTSIDE_MSG : GEO_ERROR_MSG);
                 }
                 applyAllFilters();
             });
@@ -919,6 +978,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
         const GEO_ERROR_MSG =
             'No se pudo obtener tu ubicación. El filtro de distancia está deshabilitado.';
+        const GEO_OUTSIDE_MSG =
+            'Tu ubicación está fuera del límite de Encarnación. La búsqueda se limita a las ofertas dentro de la ciudad.';
         const GEO_DENIED_MSG =
             'Ubicación bloqueada: en la barra de direcciones (ícono 📍) elegí "Permitir" y recargá la página. El filtro de distancia está deshabilitado.';
         let geoDeniedReported = false;
@@ -1008,6 +1069,15 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         // RESPONSIVE
         // ============================================
         function adjustMapView() {
+            // Ajusta el zoom mínimo para que la vista nunca quede más
+            // grande que el límite de Encarnación (no se ve fuera).
+            if (cityBoundsArray) {
+                const cityBounds = L.latLngBounds(cityBoundsArray);
+                map.setMaxBounds(cityBounds);
+                const minZoom = Math.ceil(map.getBoundsZoom(cityBounds, true));
+                if (Number.isFinite(minZoom)) map.setMinZoom(minZoom);
+            }
+
             if (window.innerWidth <= 768) {
                 map.setView([-27.3306, -55.8667], 13);
             }

@@ -425,6 +425,26 @@ body:has(.wn-page-employer) {
 
 .wn-location-map { height: 280px; border-radius: 12px; border: 1px solid var(--wn-border); overflow: hidden; margin-bottom: 12px; }
 
+/* Aviso cuando la ubicación elegida queda fuera del límite de Encarnación. */
+.wn-location-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(218, 54, 51, 0.35);
+    border-left: 3px solid var(--wn-danger);
+    border-radius: 8px;
+    background-color: rgba(218, 54, 51, 0.08);
+    color: var(--wn-danger);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.wn-location-warning[hidden] { display: none; }
+
+.wn-location-warning i { flex: none; margin-top: 1px; }
+
 .wn-location-coords { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 /* Listado de resultados de la búsqueda de direcciones (Nominatim). */

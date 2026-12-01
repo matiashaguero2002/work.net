@@ -13,6 +13,7 @@
          data-post-url="{{ auth()->check() && auth()->user()->candidato ? route('candidate.applications.store', [':idOferta']) : '' }}"
          data-withdraw-url="{{ auth()->check() && auth()->user()->candidato ? route('candidate.applications.destroyByOffer', [':idOferta']) : '' }}"
      data-report-url="{{ route('reportes.store') }}"
+     data-city-boundary='@json(config("encarnacion.boundary"))'
      data-user-id="{{ auth()->check() && auth()->user()->id_usuario ?? 0 }}"></div>
 
     @include('partials.wn-navbar')

@@ -9,6 +9,7 @@ use App\Models\Oferta;
 use App\Models\RequisitoOferta;
 use App\Models\Sede;
 use App\Services\MatchPostulante;
+use App\Support\Encarnacion;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -150,6 +151,12 @@ class OfferController extends Controller
                 ->withErrors(['sede' => 'Primero cargá la ubicación de tu sede en "Mi empresa".']);
         }
 
+        // La publicación solo se permite dentro del límite de Encarnación.
+        if (! Encarnacion::contains($sede->ubicacion?->latitud, $sede->ubicacion?->longitud)) {
+            return redirect()->route('employer.company.profile')
+                ->withErrors(['sede' => 'La ubicación de tu sede debe estar dentro del límite de la ciudad de Encarnación para publicar ofertas.']);
+        }
+
         $oferta = DB::transaction(function () use ($validated, $empleador, $sede) {
             $idOferta = DB::table('oferta')->insertGetId([
                 'id_empleador' => $empleador->id_empleador,
@@ -233,6 +240,14 @@ class OfferController extends Controller
         }
 
         $validated = $this->validar($request);
+
+        // La oferta mantiene la ubicación de la sede: debe seguir dentro
+        // del límite de Encarnación.
+        if (! Encarnacion::contains($oferta->ubicacion?->latitud, $oferta->ubicacion?->longitud)) {
+            return back()->withErrors([
+                'sede' => 'La ubicación de la oferta debe estar dentro del límite de la ciudad de Encarnación. Actualizá la sede en "Mi empresa".',
+            ]);
+        }
 
         DB::transaction(function () use ($validated, $oferta) {
             $oferta->titulo = $validated['title'];

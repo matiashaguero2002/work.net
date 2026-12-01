@@ -9,11 +9,13 @@ use App\Models\Oferta;
 use App\Models\Postulacion;
 use App\Models\Sede;
 use App\Models\Ubicacion;
+use App\Support\Encarnacion;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -228,30 +230,43 @@ class CompanyController extends Controller
             ->orderBy('id_sede')
             ->first();
 
+        // La sede debe estar estrictamente dentro del límite de Encarnación.
+        if (! Encarnacion::contains($validated['latitud'], $validated['longitud'])) {
+            throw ValidationException::withMessages([
+                'latitud' => 'La ubicación de la sede debe estar dentro del límite de la ciudad de Encarnación.',
+            ]);
+        }
+
+        if (! Encarnacion::isCityName($validated['ciudad'])) {
+            throw ValidationException::withMessages([
+                'ciudad' => 'La ciudad de la sede debe ser Encarnación.',
+            ]);
+        }
+
         $datosUbicacion = [
             'direccion' => $validated['direccion'],
             'ciudad' => $validated['ciudad'],
-            'provincia' => $validated['provincia'],
-            'pais' => $validated['pais'] ?: 'Paraguay',
+            'provincia' => $validated['provincia'] ?? null,
+            'pais' => $validated['pais'] ?? 'Paraguay',
             'latitud' => $validated['latitud'],
             'longitud' => $validated['longitud'],
-            'referencia' => $validated['referencia'],
+            'referencia' => $validated['referencia'] ?? null,
         ];
 
         if ($sede) {
             Ubicacion::query()->where('id_ubicacion', $sede->id_ubicacion)->update($datosUbicacion);
-            $sede->nombre = $validated['sede_nombre'];
-            $sede->telefono = $validated['sede_telefono'];
-            $sede->horario = $validated['sede_horario'];
+            $sede->nombre = $validated['sede_nombre'] ?? null;
+            $sede->telefono = $validated['sede_telefono'] ?? null;
+            $sede->horario = $validated['sede_horario'] ?? null;
             $sede->save();
         } else {
             $ubicacion = Ubicacion::query()->create($datosUbicacion);
             Sede::query()->create([
                 'id_empleador' => $empleador->id_empleador,
                 'id_ubicacion' => $ubicacion->id_ubicacion,
-                'nombre' => $validated['sede_nombre'],
-                'telefono' => $validated['sede_telefono'],
-                'horario' => $validated['sede_horario'],
+                'nombre' => $validated['sede_nombre'] ?? null,
+                'telefono' => $validated['sede_telefono'] ?? null,
+                'horario' => $validated['sede_horario'] ?? null,
             ]);
         }
 

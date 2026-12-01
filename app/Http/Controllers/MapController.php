@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Candidate\SavedOfferController;
 use App\Http\Controllers\Employer\OfferController;
 use App\Models\Oferta;
+use App\Support\Encarnacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -24,7 +25,11 @@ class MapController extends Controller
             ->whereHas('ubicacion', fn ($q) => $q->whereNotNull('latitud')->whereNotNull('longitud'))
             ->with(['empleador.usuario', 'ubicacion', 'modalidad', 'tipoContrato', 'areaLaboral', 'requisitos', 'beneficios'])
             ->orderByDesc('fecha_publicacion')
-            ->get();
+            ->get()
+            // El área de búsqueda está limitada al contorno de Encarnación.
+            ->filter(fn (Oferta $oferta) => $oferta->ubicacion
+                && Encarnacion::contains($oferta->ubicacion->latitud, $oferta->ubicacion->longitud))
+            ->values();
 
         // Imágenes de banner por área (igual que el prototipo, sin paquetes).
         $imagenesPorArea = [

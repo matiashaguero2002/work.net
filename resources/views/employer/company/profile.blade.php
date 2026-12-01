@@ -338,11 +338,17 @@
                         {{-- con marcador arrastrable (idéntico a "Publicar oferta") --}}
                         <div class="wn-location-search">
                             <i class="bi bi-search"></i>
-                            <input class="wn-input" id="u-search" type="text" placeholder="Buscar dirección y elegir del listado..." autocomplete="off">
+                            <input class="wn-input" id="u-search" type="text" placeholder="Buscar dirección dentro de Encarnación..." autocomplete="off">
                             <div class="wn-search-results" id="u-search-results" hidden></div>
                         </div>
 
-                        <div class="wn-location-map" id="u-map"></div>
+                        <div class="wn-location-map" id="u-map"
+                             data-city-boundary='@json(config("encarnacion.boundary"))'></div>
+
+                        <p class="wn-location-warning" id="u-location-warning" role="alert" hidden>
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>Solo se permiten ubicaciones dentro del límite de la ciudad de Encarnación.</span>
+                        </p>
 
                         <div class="wn-location-coords">
                             <div>
@@ -379,7 +385,7 @@
                                 <input class="wn-input" id="u-horario" type="text" name="sede_horario" value="{{ old('sede_horario', $sede?->horario) }}" maxlength="100" placeholder="Ej: Lun a Vie 08:00 - 17:00">
                             </div>
                         </div>
-                        <p class="wn-field-hint">Buscá la dirección (o arrastrá el marcador en el mapa): los candidatos la ven en el mapa de tu perfil y de tus ofertas.</p>
+                        <p class="wn-field-hint">Buscá la dirección (o arrastrá el marcador en el mapa). La sede debe estar dentro del límite de la ciudad de Encarnación: los candidatos la ven en el mapa de tu perfil y de tus ofertas.</p>
                     </div>
                     <div class="wn-modal-footer">
                         <button class="btn-wn-secondary" type="button" data-modal-close>Cancelar</button>

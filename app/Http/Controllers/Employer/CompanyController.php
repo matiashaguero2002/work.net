@@ -63,9 +63,20 @@ class CompanyController extends Controller
         $logoUrl = null;
         if ($empleador->logo) {
             if (Storage::disk('public')->exists($empleador->logo)) {
-                $logoUrl = Storage::disk('public')->url($empleador->logo);
+                $logoUrl = asset('storage/' . $empleador->logo);
             } else {
                 $empleador->logo = null;
+                $empleador->save();
+            }
+        }
+
+        // Banner de fondo elegido por la empresa.
+        $bannerUrl = null;
+        if ($empleador->banner) {
+            if (Storage::disk('public')->exists($empleador->banner)) {
+                $bannerUrl = asset('storage/' . $empleador->banner);
+            } else {
+                $empleador->banner = null;
                 $empleador->save();
             }
         }
@@ -78,6 +89,7 @@ class CompanyController extends Controller
                 'descripcion' => $empleador->descripcion,
                 'sitioWeb' => $empleador->sitio_web,
                 'telefono' => $empleador->telefono,
+                'ubicacion' => $empleador->ubicacion,
                 'email' => $usuario->email,
                 'registradoEn' => $usuario->fecha_registro
                     ? Carbon::parse($usuario->fecha_registro)->locale('es')->translatedFormat('F \d\e Y')
@@ -85,6 +97,7 @@ class CompanyController extends Controller
             ],
             'sede' => $sede,
             'logoUrl' => $logoUrl,
+            'bannerUrl' => $bannerUrl,
             'stats' => $stats,
             'progress' => $progress,
         ]);
@@ -105,6 +118,8 @@ class CompanyController extends Controller
             'email' => ['required', 'email', 'max:100', 'unique:usuario,email,' . $usuario->id_usuario . ',id_usuario'],
             'sitio_web' => ['nullable', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:20'],
+            'ubicacion' => ['nullable', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string', 'max:3000'],
         ], [
             'nombre_empresa.required' => 'La razón social es obligatoria.',
             'nombre_empresa.max'      => 'La razón social no puede superar :max caracteres.',
@@ -123,7 +138,14 @@ class CompanyController extends Controller
         $empleador->ruc = $validated['ruc'];
         $empleador->sitio_web = $validated['sitio_web'];
         $empleador->telefono = $validated['telefono'];
+        $empleador->ubicacion = $validated['ubicacion'];
+        $empleador->descripcion = $validated['descripcion'];
         $empleador->save();
+        $this->auditar('editar_empresa', 'empleador', (int) $empleador->id_empleador, null, [
+            'nombre_empresa' => $empleador->nombre_empresa,
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+        ]);
 
         return back()->with('success', 'Datos de la empresa actualizados correctamente.');
     }
@@ -145,8 +167,11 @@ class CompanyController extends Controller
 
         $empleador->descripcion = $validated['descripcion'];
         $empleador->save();
+        $this->auditar('editar_descripcion_empresa', 'empleador', (int) $empleador->id_empleador, null, [
+            'descripcion' => mb_substr($validated['descripcion'], 0, 120),
+        ]);
 
-        return back()->with('success', 'Descripción institucional actualizada correctamente.');
+        return back()->with('success', 'Descripción actualizada correctamente.');
     }
 
     // ============================================
@@ -174,6 +199,9 @@ class CompanyController extends Controller
         $path = $request->file('logo_file')->store('logos/empleador-' . $empleador->id_empleador, 'public');
         $empleador->logo = $path;
         $empleador->save();
+        $this->auditar('cargar_logo', 'empleador', (int) $empleador->id_empleador, null, [
+            'archivo' => basename($path),
+        ]);
 
         return back()->with('success', 'Logo actualizado correctamente.');
     }
@@ -183,12 +211,64 @@ class CompanyController extends Controller
         $empleador = Auth::user()->empleador;
 
         if ($empleador->logo) {
+            $archivo = basename($empleador->logo);
             Storage::disk('public')->delete($empleador->logo);
             $empleador->logo = null;
             $empleador->save();
+            $this->auditar('eliminar_logo', 'empleador', (int) $empleador->id_empleador, [
+                'archivo' => $archivo,
+            ], null);
         }
 
         return back()->with('success', 'Logo eliminado correctamente.');
+    }
+
+    // ============================================
+    // Banner de fondo (perfil de empresa y ofertas del mapa)
+    // ============================================
+
+    public function bannerUpdate(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'banner_file' => ['required', 'image', 'max:2048', 'mimes:jpg,jpeg,png,webp'],
+        ], [
+            'banner_file.required' => 'Elegí una imagen para el banner.',
+            'banner_file.image'    => 'El archivo debe ser una imagen.',
+            'banner_file.mimes'    => 'El banner debe ser JPG, PNG o WebP.',
+            'banner_file.max'      => 'El banner no puede superar 2 MB.',
+        ]);
+
+        $empleador = Auth::user()->empleador;
+
+        if ($empleador->banner) {
+            Storage::disk('public')->delete($empleador->banner);
+        }
+
+        $path = $request->file('banner_file')->store('banners/empleador-' . $empleador->id_empleador, 'public');
+        $empleador->banner = $path;
+        $empleador->save();
+        $this->auditar('cargar_banner', 'empleador', (int) $empleador->id_empleador, null, [
+            'archivo' => basename($path),
+        ]);
+
+        return back()->with('success', 'Banner actualizado correctamente.');
+    }
+
+    public function bannerDestroy(): RedirectResponse
+    {
+        $empleador = Auth::user()->empleador;
+
+        if ($empleador->banner) {
+            $archivo = basename($empleador->banner);
+            Storage::disk('public')->delete($empleador->banner);
+            $empleador->banner = null;
+            $empleador->save();
+            $this->auditar('eliminar_banner', 'empleador', (int) $empleador->id_empleador, [
+                'archivo' => $archivo,
+            ], null);
+        }
+
+        return back()->with('success', 'Banner eliminado correctamente.');
     }
 
     // ============================================
@@ -269,6 +349,13 @@ class CompanyController extends Controller
                 'horario' => $validated['sede_horario'] ?? null,
             ]);
         }
+
+        $this->auditar('actualizar_sede', 'sede', (int) ($sede?->id_sede ?? 0), null, [
+            'direccion' => $validated['direccion'],
+            'ciudad' => $validated['ciudad'],
+            'latitud' => $validated['latitud'],
+            'longitud' => $validated['longitud'],
+        ]);
 
         return back()->with('success', 'Ubicación de la sede actualizada correctamente.');
     }

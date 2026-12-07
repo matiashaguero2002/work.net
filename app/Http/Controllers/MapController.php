@@ -7,7 +7,6 @@ use App\Http\Controllers\Employer\OfferController;
 use App\Models\Oferta;
 use App\Support\Encarnacion;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -100,8 +99,10 @@ class MapController extends Controller
                     'area' => $areasSlug[$idArea] ?? 'informatica',
                     'salaryMin' => $oferta->remuneracion_min !== null ? (int) $oferta->remuneracion_min : null,
                     'coords' => [(float) $ubicacion->latitud, (float) $ubicacion->longitud],
-                    'image' => $imagenesPorArea[$idArea] ?? $imagenesPorArea[1],
-                    'logoUrl' => $empleador?->logo ? Storage::url($empleador->logo) : null,
+                    'image' => $empleador?->banner
+                        ? asset('storage/' . $empleador->banner)
+                        : ($imagenesPorArea[$idArea] ?? $imagenesPorArea[1]),
+                    'logoUrl' => $empleador?->logo ? asset('storage/' . $empleador->logo) : null,
                     'employerId' => (int) ($empleador?->id_empleador ?? 0),
                     'companyOfferCount' => (int) ($ofertasPorEmpleador[$empleador?->id_empleador ?? 0] ?? 0),
                     'isPrimary' => false,

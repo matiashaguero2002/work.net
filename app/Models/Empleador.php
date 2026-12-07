@@ -22,7 +22,9 @@ class Empleador extends Model
         'descripcion',
         'sitio_web',
         'telefono',
+        'ubicacion',
         'logo',
+        'banner',
     ];
 
     public function usuario()

@@ -63,6 +63,11 @@ class ReportController extends Controller
             'fecha_creacion' => now(),
         ]);
 
+        $this->auditar('crear_reporte', 'reporte', (int) $reporte->id_reporte, null, [
+            'id_oferta' => $idOferta,
+            'tipo' => $request->tipo,
+        ]);
+
         return response()->json([
             'ok' => true,
             'message' => 'Tu reporte fue enviado correctamente. Muchas gracias por ayudarnos a mejorar la plataforma.',

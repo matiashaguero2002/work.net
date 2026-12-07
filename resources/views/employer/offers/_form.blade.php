@@ -4,7 +4,7 @@
 {{-- de la sede registrada en "Mi empresa" (regla del TFG). --}}
 @php($offer = $offer ?? [])
 
-<form method="POST" action="{{ isset($offer['id']) ? route('employer.offers.update', $offer['id']) : route('employer.offers.store') }}">
+<form method="POST" class="wn-offer-form" action="{{ isset($offer['id']) ? route('employer.offers.update', $offer['id']) : route('employer.offers.store') }}">
     @csrf
     @if(isset($offer['id']))
         @method('PUT')

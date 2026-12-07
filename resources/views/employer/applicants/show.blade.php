@@ -35,15 +35,17 @@
                 <a href="{{ route('employer.applicants.index') }}" class="btn-wn-secondary">
                     <i class="bi bi-arrow-left"></i> Volver
                 </a>
-                <form method="POST" action="{{ route('employer.applicants.reject', $applicant['id']) }}" data-confirm="¿Rechazar la postulación de {{ $applicant['name'] }}? El candidato será notificado.">
-                    @csrf
-                    <button class="btn-wn-danger" type="submit">
-                        <i class="bi bi-x-circle"></i> Rechazar
-                    </button>
-                </form>
-                <a href="{{ route('employer.interviews.create', $applicant['id']) }}" class="btn-wn-primary">
-                    <i class="bi bi-calendar-plus"></i> Convocar a entrevista
-                </a>
+                @unless($closed)
+                    <form method="POST" action="{{ route('employer.applicants.reject', $applicant['id']) }}" data-confirm="¿Rechazar la postulación de {{ $applicant['name'] }}? El candidato será notificado.">
+                        @csrf
+                        <button class="btn-wn-danger" type="submit">
+                            <i class="bi bi-x-circle"></i> Rechazar
+                        </button>
+                    </form>
+                    <a href="{{ route('employer.interviews.create', $applicant['id']) }}" class="btn-wn-primary">
+                        <i class="bi bi-calendar-plus"></i> Convocar a entrevista
+                    </a>
+                @endunless
             </div>
         </header>
 
@@ -143,22 +145,6 @@
                     </div>
                 </div>
 
-                <div class="wn-sidebar-card">
-                    <h3 class="wn-sidebar-card-title">Estado de postulación</h3>
-                    <div class="wn-status-selector">
-                        @foreach($statusOptions as $option)
-                            <div class="wn-status-option{{ $option['id'] === (int) $postulacion->id_estado_post ? ' selected' : '' }}"
-                                data-estado="{{ $option['id'] }}" style="cursor: pointer;">
-                                <div class="wn-status-dot {{ $option['key'] }}"></div>
-                                <span>{{ $option['label'] }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                    <p style="font-size: 0.72rem; color: var(--wn-text-muted); margin: 8px 0 0 0; text-align: center;">
-                        Seleccioná un estado para actualizar
-                    </p>
-                </div>
-
             </aside>
 
         </div>
@@ -168,32 +154,11 @@
 
 @push('scripts')
     <script>
-        (function () {
-            // Confirmación del botón Rechazar.
-            document.querySelectorAll('form[data-confirm]').forEach((form) => {
-                form.addEventListener('submit', (e) => {
-                    if (!window.confirm(form.dataset.confirm)) e.preventDefault();
-                });
+        // Confirmación del botón Rechazar.
+        document.querySelectorAll('form[data-confirm]').forEach((form) => {
+            form.addEventListener('submit', (e) => {
+                if (!window.confirm(form.dataset.confirm)) e.preventDefault();
             });
-
-            // Selector de estado: POST real con el nuevo estado.
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '{{ route('employer.applicants.estado', $applicant['id']) }}';
-            form.appendChild(document.createElement('input')).setAttribute('type', 'hidden');
-            form.firstElementChild.name = '_token';
-            form.firstElementChild.value = '{{ csrf_token() }}';
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'estado';
-            form.appendChild(input);
-
-            document.querySelectorAll('.wn-status-option').forEach(opt => {
-                opt.addEventListener('click', () => {
-                    input.value = opt.dataset.estado;
-                    form.submit();
-                });
-            });
-        })();
+        });
     </script>
 @endpush

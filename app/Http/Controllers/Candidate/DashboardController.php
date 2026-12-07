@@ -11,6 +11,7 @@ use App\Models\OfertaGuardada;
 use App\Services\OfertaRecomendador;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -95,6 +96,9 @@ class DashboardController extends Controller
                 'title' => $item['oferta']->titulo,
                 'company' => $item['oferta']->empleador->nombre_empresa ?? '—',
                 'companyInitials' => SavedOfferController::initials($item['oferta']->empleador->nombre_empresa ?? ''),
+                'companyLogo' => $item['oferta']->empleador->logo && Storage::disk('public')->exists($item['oferta']->empleador->logo)
+                    ? asset('storage/' . $item['oferta']->empleador->logo)
+                    : null,
                 'location' => SavedOfferController::locationLabel($item['oferta']),
                 'modality' => $item['oferta']->modalidad?->nombre ?? '—',
                 'contractType' => $item['oferta']->tipoContrato?->nombre ?? '—',
@@ -184,17 +188,20 @@ class DashboardController extends Controller
         $ciudad = $oferta?->ubicacion?->ciudad;
 
         [$statusClass, $statusIcon, $statusLabel] = match ((int) $postulacion->id_estado_post) {
-            3 => ['accepted', 'check-circle-fill', 'Aceptada'],
+            3, 6 => ['interview', 'calendar-event', 'Entrevista'],
             4 => ['rejected', 'x-circle-fill', 'Rechazada'],
-            6 => ['review', 'calendar-event', 'Entrevista'],
             2 => ['review', 'hourglass-split', 'En revisión'],
             default => ['registered', 'send', 'Registrada'],
         };
 
         return [
             'title' => $oferta->titulo ?? 'Oferta eliminada',
+            'company' => $empresa,
             'companyLine' => $ciudad ? $empresa . ' · ' . $ciudad : $empresa,
             'companyInitials' => SavedOfferController::initials($oferta?->empleador->nombre_empresa ?? ''),
+            'companyLogo' => $oferta?->empleador->logo && Storage::disk('public')->exists($oferta->empleador->logo)
+                ? asset('storage/' . $oferta->empleador->logo)
+                : null,
             'statusClass' => $statusClass,
             'statusIcon' => $statusIcon,
             'statusLabel' => $statusLabel,

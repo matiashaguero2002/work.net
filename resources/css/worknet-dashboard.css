@@ -383,7 +383,7 @@ body.navbar-collapsed .wn-main {
 }
 .wn-status-registered { background-color: rgba(139, 148, 158, 0.15); color: var(--wn-text-muted); }
 .wn-status-review { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
-.wn-status-accepted { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
+.wn-status-interview { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
 .wn-status-rejected { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
 
 /* WIDGETS */

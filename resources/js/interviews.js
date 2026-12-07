@@ -303,6 +303,19 @@
             if (e.key === 'Escape' && negotiateModal.classList.contains('show')) closeNegotiate();
         });
 
+        // Si se llega desde una notificación de reagendamiento
+        // (?reprogramar={id}), abrir el modal de esa entrevista.
+        const reprogramarId = parseInt(new URLSearchParams(window.location.search).get('reprogramar') || '', 10);
+        if (Number.isInteger(reprogramarId) && reprogramarId > 0) {
+            const target = document.querySelector(`[data-negotiate][data-id="${reprogramarId}"]`);
+            if (target) {
+                openNegotiate(target);
+                const clean = new URL(window.location.href);
+                clean.searchParams.delete('reprogramar');
+                window.history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+            }
+        }
+
         // "Enviar Propuesta" (AJAX a la BD).
         if (negotiateSend) {
             negotiateSend.addEventListener('click', () => {

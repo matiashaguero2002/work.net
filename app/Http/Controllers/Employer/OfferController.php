@@ -185,6 +185,13 @@ class OfferController extends Controller
             return Oferta::query()->find($idOferta);
         });
 
+        $this->auditar('publicar_oferta', 'oferta', (int) $oferta->id_oferta, null, [
+            'titulo' => $oferta->titulo,
+            'area' => $validated['area'],
+            'modalidad' => $validated['modality'],
+            'fecha_limite' => $validated['deadline'],
+        ]);
+
         return redirect()->route('employer.offers.show', $oferta->id_oferta)
             ->with('success', '¡Oferta publicada correctamente! Ya aparece en el mapa de ofertas.');
     }
@@ -214,11 +221,11 @@ class OfferController extends Controller
             'id' => $oferta->id_oferta,
             'title' => $oferta->titulo,
             'area' => (string) $oferta->id_area,
-            'level' => trim(mb_strtolower($mNivel[1] ?? '')),
+            'level' => static::slugNivel($mNivel[1] ?? ''),
             'description' => $oferta->descripcion,
             'modality' => static::slugModalidad($oferta->modalidad?->nombre),
             'contract' => static::slugContrato($oferta->tipoContrato?->nombre),
-            'schedule' => trim(mb_strtolower($mJornada[1] ?? '')),
+            'schedule' => static::slugJornada($mJornada[1] ?? ''),
             'deadline' => $oferta->fecha_limite ? Carbon::parse($oferta->fecha_limite)->format('Y-m-d') : '',
             'salaryMin' => $oferta->remuneracion_min !== null ? number_format((float) $oferta->remuneracion_min, 0, ',', '.') : '',
             'salaryMax' => $oferta->remuneracion_max !== null ? number_format((float) $oferta->remuneracion_max, 0, ',', '.') : '',
@@ -240,6 +247,7 @@ class OfferController extends Controller
         }
 
         $validated = $this->validar($request);
+        $tituloAnterior = $oferta->titulo;
 
         // La oferta mantiene la ubicación de la sede: debe seguir dentro
         // del límite de Encarnación.
@@ -270,6 +278,13 @@ class OfferController extends Controller
             static::guardarBeneficios($oferta->id_oferta, $validated['beneficiosLabel']);
         });
 
+        $this->auditar('editar_oferta', 'oferta', (int) $oferta->id_oferta, [
+            'titulo' => $tituloAnterior,
+        ], [
+            'titulo' => $oferta->titulo,
+            'fecha_limite' => $validated['deadline'],
+        ]);
+
         return redirect()->route('employer.offers.show', $oferta->id_oferta)
             ->with('success', 'Oferta actualizada correctamente.');
     }
@@ -284,6 +299,7 @@ class OfferController extends Controller
         if ($oferta && (int) $oferta->id_estado_oferta === 1) {
             $oferta->id_estado_oferta = 2;
             $oferta->save();
+            $this->auditar('pausar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 1], ['estado' => 2]);
 
             return back()->with('success', 'Oferta pausada. Deja de recibir postulaciones hasta que la reactives.');
         }
@@ -298,6 +314,7 @@ class OfferController extends Controller
             $oferta->id_estado_oferta = 1;
             $oferta->fecha_cierre = null;
             $oferta->save();
+            $this->auditar('reactivar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 2], ['estado' => 1]);
 
             return back()->with('success', 'Oferta reactivada. Vuelve a aceptar postulaciones.');
         }
@@ -309,9 +326,11 @@ class OfferController extends Controller
     {
         $oferta = $this->ofertaPropia($id);
         if ($oferta && (int) $oferta->id_estado_oferta !== 3) {
+            $estadoAnterior = (int) $oferta->id_estado_oferta;
             $oferta->id_estado_oferta = 3;
             $oferta->fecha_cierre = now();
             $oferta->save();
+            $this->auditar('cerrar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => $estadoAnterior], ['estado' => 3]);
 
             return back()->with('success', 'Oferta cerrada. Ya no aparece en el mapa ni acepta postulaciones.');
         }
@@ -363,6 +382,12 @@ class OfferController extends Controller
             return Oferta::query()->find($idOferta);
         });
 
+        $this->auditar('duplicar_oferta', 'oferta', (int) $nueva->id_oferta, [
+            'oferta_origen' => (int) $origen->id_oferta,
+        ], [
+            'titulo' => $nueva->titulo,
+        ]);
+
         return redirect()->route('employer.offers.edit', $nueva->id_oferta)
             ->with('success', 'Oferta duplicada. Revisá los datos y publicala cuando quieras.');
     }
@@ -379,9 +404,11 @@ class OfferController extends Controller
                 ->withErrors(['oferta' => 'No se puede eliminar una oferta con postulaciones. Cerrá la oferta en su lugar.']);
         }
 
+        $tituloEliminado = $oferta->titulo;
         RequisitoOferta::query()->where('id_oferta', $oferta->id_oferta)->delete();
         BeneficioOferta::query()->where('id_oferta', $oferta->id_oferta)->delete();
         $oferta->delete();
+        $this->auditar('eliminar_oferta', 'oferta', (int) $oferta->id_oferta, ['titulo' => $tituloEliminado], null);
 
         return redirect()->route('employer.offers.index')->with('success', 'Oferta eliminada.');
     }
@@ -430,6 +457,33 @@ class OfferController extends Controller
             'Por contrato' => 'contrato',
             'Freelance' => 'freelance',
             default => 'tiempo-completo',
+        };
+    }
+
+    /** "Semi-Senior" → "semi-senior", "Lead / Tech Lead" → "lead". */
+    public static function slugNivel(?string $nombre): string
+    {
+        $nombre = mb_strtolower(trim($nombre ?? ''));
+
+        return match (true) {
+            str_contains($nombre, 'semi') => 'semi-senior',
+            str_contains($nombre, 'senior') => 'senior',
+            str_contains($nombre, 'lead') => 'lead',
+            str_contains($nombre, 'junior') => 'junior',
+            default => '',
+        };
+    }
+
+    /** "Jornada completa" → "completa", "Horario flexible" → "flexible". */
+    public static function slugJornada(?string $nombre): string
+    {
+        $nombre = mb_strtolower(trim($nombre ?? ''));
+
+        return match (true) {
+            str_contains($nombre, 'completa') => 'completa',
+            str_contains($nombre, 'parcial') => 'parcial',
+            str_contains($nombre, 'flexible') => 'flexible',
+            default => '',
         };
     }
 

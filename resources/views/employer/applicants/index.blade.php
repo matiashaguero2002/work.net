@@ -29,7 +29,7 @@
             <button class="wn-tab active" type="button" data-filter="">Todas <span class="count">{{ $stats['total'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="registered">Registradas <span class="count">{{ $stats['registered'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="review">En revisión <span class="count">{{ $stats['in_review'] }}</span></button>
-            <button class="wn-tab" type="button" data-filter="accepted">Aceptadas <span class="count">{{ $stats['accepted'] }}</span></button>
+            <button class="wn-tab" type="button" data-filter="interview">Entrevistas <span class="count">{{ $stats['interview'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="rejected">Rechazadas <span class="count">{{ $stats['rejected'] }}</span></button>
         </div>
 

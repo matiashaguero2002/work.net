@@ -22,7 +22,7 @@
                 </div>
                 <div class="wn-auth-feature">
                     <i class="bi bi-funnel-fill"></i>
-                    <span>Filtrá por área, modalidad y salario</span>
+                    <span>Filtrá por modalidad, contrato y salario</span>
                 </div>
                 <div class="wn-auth-feature">
                     <i class="bi bi-send-fill"></i>

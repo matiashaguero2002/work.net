@@ -285,6 +285,80 @@ function initCompany() {
         });
     });
 
+    // ---------- Optimizar imágenes grandes antes de subir ----------
+    // El servidor acepta hasta 2 MB y las fotos de banner suelen superarlo.
+    // Se redimensionan y comprimen en el navegador para que la subida
+    // funcione sin tocar los límites de PHP.
+    const comprimirImagen = (file, maxW, maxH) => new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            const ratio = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+            const ancho = Math.max(1, Math.round(img.naturalWidth * ratio));
+            const alto = Math.max(1, Math.round(img.naturalHeight * ratio));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = ancho;
+            canvas.height = alto;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                resolve(null);
+                return;
+            }
+
+            // Fondo blanco para conservar el aspecto de las PNG con transparencia.
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, ancho, alto);
+            ctx.drawImage(img, 0, 0, ancho, alto);
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    resolve(null);
+                    return;
+                }
+                const nombre = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                resolve(new File([blob], nombre, { type: 'image/jpeg' }));
+            }, 'image/jpeg', 0.85);
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(null);
+        };
+
+        img.src = url;
+    });
+
+    const optimizarFormulario = (selector, maxW, maxH) => {
+        const form = root.querySelector(selector);
+        if (!form) return;
+
+        const input = form.querySelector('input[type=file]');
+        if (!input) return;
+
+        form.addEventListener('submit', (e) => {
+            const file = input.files && input.files[0];
+            // Los archivos que ya entran en el límite se envían tal cual.
+            if (!file || file.size <= 1.8 * 1024 * 1024) return;
+
+            e.preventDefault();
+            comprimirImagen(file, maxW, maxH).then((comprimida) => {
+                if (comprimida) {
+                    const dt = new DataTransfer();
+                    dt.items.add(comprimida);
+                    input.files = dt.files;
+                }
+                // submit() nativo: evita reentrar en este mismo listener.
+                HTMLFormElement.prototype.submit.call(form);
+            });
+        });
+    };
+
+    optimizarFormulario('#modal-banner form[action*="/banner"]', 1920, 1080);
+    optimizarFormulario('#modal-logo form[action*="/logo"]', 512, 512);
+
     // ---------- Compartir (copia el enlace del perfil público) ----------
     root.querySelectorAll('[data-share-url]').forEach((btn) => {
         btn.addEventListener('click', async () => {

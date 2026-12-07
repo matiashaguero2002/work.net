@@ -17,6 +17,7 @@ class Candidato extends Model
 
     protected $fillable = [
         'id_usuario',
+        'telefono',
         'fecha_nacimiento',
         'genero',
         'nacionalidad',

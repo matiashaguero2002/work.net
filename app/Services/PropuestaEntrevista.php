@@ -173,7 +173,8 @@ class PropuestaEntrevista
             'id_tipo_notif' => 2, // Entrevista
             'titulo' => $titulo,
             'mensaje' => $mensaje,
-            'url_destino' => $quien === self::CANDIDATO ? '/empleador/entrevistas' : '/entrevistas',
+            'url_destino' => ($quien === self::CANDIDATO ? '/empleador/entrevistas' : '/entrevistas')
+                . '?reprogramar=' . $entrevista->id_entrevista,
             'tipo_referencia' => 'entrevista',
             'id_referencia' => $entrevista->id_entrevista,
             'fecha' => now(),

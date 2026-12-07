@@ -47,7 +47,13 @@
                         </div>
 
                         <div class="wn-interview-company">
-                            <div class="wn-company-logo">{{ $interview['companyInitials'] }}</div>
+                            <div class="wn-company-logo">
+                                @if($interview['companyLogo'] ?? null)
+                                    <img class="wn-company-logo-img" src="{{ $interview['companyLogo'] }}" alt="Logo de {{ $interview['company'] }}">
+                                @else
+                                    {{ $interview['companyInitials'] }}
+                                @endif
+                            </div>
                             <div>
                                 <p class="wn-company-name">{{ $interview['company'] }}</p>
                                 <p class="wn-company-position">{{ $interview['position'] }}</p>

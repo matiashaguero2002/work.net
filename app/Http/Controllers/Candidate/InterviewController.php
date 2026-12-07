@@ -9,6 +9,7 @@ use App\Services\PropuestaEntrevista;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class InterviewController extends Controller
@@ -58,8 +59,14 @@ class InterviewController extends Controller
             return response()->json(['ok' => false, 'message' => 'Esta entrevista ya no se puede cancelar.'], 422);
         }
 
+        $estadoAnterior = $entrevista->estado;
         $entrevista->estado = 'cancelada';
         $entrevista->save();
+        $this->auditar('cancelar_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'cancelada',
+        ]);
 
         $this->notificarEmpleador($entrevista, 'Entrevista cancelada', 'El candidato canceló la entrevista por ' . ($entrevista->postulacion->oferta->titulo ?? 'la oferta') . '. Revisá tus entrevistas para reagendar.');
 
@@ -104,11 +111,23 @@ class InterviewController extends Controller
         $notas = trim($entrevista->notas ?? '');
         $notas .= ($notas !== '' ? "\n" : '') . '[Propuesta del candidato]: ' . $propuesta . ($validated['mensaje'] ? ' — "' . $validated['mensaje'] . '"' : '') . $enviado;
 
+        $estadoAnterior = $entrevista->estado;
         $entrevista->notas = $notas;
         $entrevista->estado = 'negociando';
         $entrevista->save();
+        $this->auditar('reagendar_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'negociando',
+            'propuesta' => $propuesta,
+        ]);
 
-        $this->notificarEmpleador($entrevista, 'Propuesta de reagendamiento', 'El candidato propuso reagendar la entrevista por ' . ($entrevista->postulacion->oferta->titulo ?? 'la oferta') . ' para el ' . $propuesta . '. Revisala y aceptala o rechazala desde tus entrevistas.');
+        $this->notificarEmpleador(
+            $entrevista,
+            'Propuesta de reagendamiento',
+            'El candidato propuso reagendar la entrevista por ' . ($entrevista->postulacion->oferta->titulo ?? 'la oferta') . ' para el ' . $propuesta . '. Revisala y aceptala o rechazala desde tus entrevistas.',
+            '/empleador/entrevistas?reprogramar=' . $entrevista->id_entrevista
+        );
 
         return response()->json(['ok' => true, 'message' => 'Propuesta enviada. El empleador la revisará y te responderá.']);
     }
@@ -135,9 +154,17 @@ class InterviewController extends Controller
             return response()->json(['ok' => false, 'message' => 'No hay ninguna propuesta del empleador pendiente de respuesta.'], 422);
         }
 
+        $estadoAnterior = $entrevista->estado;
         $resultado = $accion === 'aceptar'
             ? PropuestaEntrevista::aceptar($entrevista, PropuestaEntrevista::CANDIDATO)
             : PropuestaEntrevista::rechazar($entrevista, PropuestaEntrevista::CANDIDATO);
+        $this->auditar('responder_propuesta_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+            'accion' => $accion,
+        ], [
+            'estado' => $entrevista->fresh()->estado,
+            'accion' => $accion,
+        ]);
 
         return response()->json(['ok' => $resultado['ok'], 'message' => $resultado['message']], $resultado['ok'] ? 200 : 422);
     }
@@ -155,6 +182,9 @@ class InterviewController extends Controller
         }
 
         PropuestaEntrevista::marcarVisto($entrevista, PropuestaEntrevista::CANDIDATO);
+        $this->auditar('ver_propuesta_entrevista', 'entrevista', (int) $entrevista->id_entrevista, null, [
+            'accion' => 'visto',
+        ]);
 
         return response()->json(['ok' => true]);
     }
@@ -184,7 +214,7 @@ class InterviewController extends Controller
             ->first();
     }
 
-    private function notificarEmpleador(Entrevista $entrevista, string $titulo, string $mensaje): void
+    private function notificarEmpleador(Entrevista $entrevista, string $titulo, string $mensaje, ?string $urlDestino = null): void
     {
         $empleador = $entrevista->postulacion?->oferta?->empleador;
         if (! $empleador?->id_usuario) {
@@ -196,7 +226,7 @@ class InterviewController extends Controller
             'id_tipo_notif' => 2, // Entrevista
             'titulo' => $titulo,
             'mensaje' => $mensaje,
-            'url_destino' => '/empleador/entrevistas',
+            'url_destino' => $urlDestino ?: '/empleador/entrevistas',
             'tipo_referencia' => 'entrevista',
             'id_referencia' => $entrevista->id_entrevista,
             'fecha' => now(),
@@ -237,6 +267,10 @@ class InterviewController extends Controller
             default => 'geo-alt-fill',
         };
 
+        $companyLogo = ($empresa && $empresa->logo && Storage::disk('public')->exists($empresa->logo))
+            ? asset('storage/' . $empresa->logo)
+            : null;
+
         return [
             'id' => $entrevista->id_entrevista,
             'day' => $fecha->format('d'),
@@ -258,6 +292,7 @@ class InterviewController extends Controller
             },
             'company' => $empresa?->nombre_empresa ?? '—',
             'companyInitials' => SavedOfferController::initials($empresa?->nombre_empresa ?? ''),
+            'companyLogo' => $companyLogo,
             'position' => $oferta->titulo ?? '—',
             'negotiating' => $status === 'scheduled' && $negociando,
             'timeStart' => $fecha->format('H:i'),

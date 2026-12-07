@@ -76,7 +76,7 @@ class InterviewController extends Controller
     }
 
     /** Formulario "Convocar a entrevista" para una postulación concreta. */
-    public function create(int $applicantId): View
+    public function create(int $applicantId): View|RedirectResponse
     {
         $postulacion = Postulacion::query()
             ->where('id_postulacion', $applicantId)
@@ -86,6 +86,11 @@ class InterviewController extends Controller
 
         if (! $postulacion) {
             abort(404);
+        }
+
+        if (in_array((int) $postulacion->id_estado_post, [4, 5], true)) {
+            return redirect()->route('employer.applicants.show', $postulacion->id_postulacion)
+                ->withErrors(['postulacion' => 'Esta postulación está cerrada: no se puede convocar a una entrevista.']);
         }
 
         $candidato = $postulacion->candidato;
@@ -115,6 +120,11 @@ class InterviewController extends Controller
 
         if (! $postulacion) {
             abort(404);
+        }
+
+        if (in_array((int) $postulacion->id_estado_post, [4, 5], true)) {
+            return redirect()->route('employer.applicants.show', $postulacion->id_postulacion)
+                ->withErrors(['postulacion' => 'Esta postulación está cerrada: no se puede convocar a una entrevista.']);
         }
 
         $validated = $request->validate([
@@ -190,6 +200,16 @@ class InterviewController extends Controller
             ]);
         });
 
+        $entrevistaId = Entrevista::query()
+            ->where('id_postulacion', $postulacion->id_postulacion)
+            ->latest('id_entrevista')
+            ->value('id_entrevista');
+        $this->auditar('convocar_entrevista', 'entrevista', (int) $entrevistaId, null, [
+            'id_postulacion' => (int) $postulacion->id_postulacion,
+            'fecha_hora' => $fechaHora->format('Y-m-d H:i'),
+            'modalidad' => $validated['modality'],
+        ]);
+
         return redirect()->route('employer.interviews.index')
             ->with('success', 'Entrevista convocada. El candidato recibió la notificación con los detalles.');
     }
@@ -231,9 +251,16 @@ class InterviewController extends Controller
         $notas = trim($entrevista->notas ?? '');
         $notas .= ($notas !== '' ? "\n" : '') . '[Propuesta del empleador]: ' . $propuesta . ($validated['mensaje'] ? ' — "' . $validated['mensaje'] . '"' : '') . $enviado;
 
+        $estadoAnterior = $entrevista->estado;
         $entrevista->notas = $notas;
         $entrevista->estado = 'negociando';
         $entrevista->save();
+        $this->auditar('reagendar_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'negociando',
+            'propuesta' => $propuesta,
+        ]);
 
         $candidato = $entrevista->postulacion?->candidato;
         if ($candidato?->id_usuario) {
@@ -244,7 +271,7 @@ class InterviewController extends Controller
                 'mensaje' => ($entrevista->postulacion->oferta->empleador->nombre_empresa ?? 'La empresa')
                     . ' te propuso reagendar la entrevista por ' . ($entrevista->postulacion->oferta->titulo ?? 'la oferta')
                     . ' para el ' . $propuesta . '. Abre "Mis entrevistas" para responder.',
-                'url_destino' => '/entrevistas',
+                'url_destino' => '/entrevistas?reprogramar=' . $entrevista->id_entrevista,
                 'tipo_referencia' => 'entrevista',
                 'id_referencia' => $entrevista->id_entrevista,
                 'fecha' => now(),
@@ -277,9 +304,17 @@ class InterviewController extends Controller
             return response()->json(['ok' => false, 'message' => 'No hay ninguna propuesta del candidato pendiente de respuesta.'], 422);
         }
 
+        $estadoAnterior = $entrevista->estado;
         $resultado = $accion === 'aceptar'
             ? PropuestaEntrevista::aceptar($entrevista, PropuestaEntrevista::EMPLEADOR)
             : PropuestaEntrevista::rechazar($entrevista, PropuestaEntrevista::EMPLEADOR);
+        $this->auditar('responder_propuesta_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+            'accion' => $accion,
+        ], [
+            'estado' => $entrevista->fresh()->estado,
+            'accion' => $accion,
+        ]);
 
         return response()->json(['ok' => $resultado['ok'], 'message' => $resultado['message']], $resultado['ok'] ? 200 : 422);
     }
@@ -297,6 +332,9 @@ class InterviewController extends Controller
         }
 
         PropuestaEntrevista::marcarVisto($entrevista, PropuestaEntrevista::EMPLEADOR);
+        $this->auditar('ver_propuesta_entrevista', 'entrevista', (int) $entrevista->id_entrevista, null, [
+            'accion' => 'visto',
+        ]);
 
         return response()->json(['ok' => true]);
     }
@@ -314,8 +352,14 @@ class InterviewController extends Controller
             return response()->json(['ok' => false, 'message' => 'Esta entrevista ya no se puede cancelar.'], 422);
         }
 
+        $estadoAnterior = $entrevista->estado;
         $entrevista->estado = 'cancelada';
         $entrevista->save();
+        $this->auditar('cancelar_entrevista', 'entrevista', (int) $entrevista->id_entrevista, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'cancelada',
+        ]);
 
         $candidato = $entrevista->postulacion?->candidato;
         if ($candidato?->id_usuario) {

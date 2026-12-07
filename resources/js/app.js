@@ -8,3 +8,4 @@ import './admin.js';
 import './employer-interviews.js';
 import './company.js';
 import './notifications-badge.js';
+import './scroll-position.js';

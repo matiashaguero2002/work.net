@@ -12,7 +12,13 @@
         <header class="wn-header">
             <div class="wn-header-left">
                 <div class="wn-company-hero">
-                    <div class="wn-company-hero-logo">{{ $companyInitials }}</div>
+                    <div class="wn-company-hero-logo">
+                        @if($companyLogo)
+                            <img class="wn-company-hero-logo-img" src="{{ $companyLogo }}" alt="Logo de {{ $empresa->nombre_empresa }}">
+                        @else
+                            {{ $companyInitials }}
+                        @endif
+                    </div>
                     <div>
                         <h1>{{ $empresa->nombre_empresa }}</h1>
                         <p>{{ $ciudades }} · {{ count($ofertas) }} {{ count($ofertas) === 1 ? 'oferta activa' : 'ofertas activas' }}</p>
@@ -59,7 +65,13 @@
                 @forelse($ofertas as $oferta)
                     <article class="wn-offer-card">
                         <div class="wn-offer-card-header">
-                            <div class="wn-offer-logo">{{ $companyInitials }}</div>
+                            <div class="wn-offer-logo">
+                                @if($companyLogo)
+                                    <img class="wn-offer-logo-img" src="{{ $companyLogo }}" alt="Logo de {{ $empresa->nombre_empresa }}">
+                                @else
+                                    {{ $companyInitials }}
+                                @endif
+                            </div>
                             <div class="wn-offer-info">
                                 <h3 class="wn-offer-title">{{ $oferta->titulo }}</h3>
                                 <p class="wn-offer-company">{{ $empresa->nombre_empresa }}</p>

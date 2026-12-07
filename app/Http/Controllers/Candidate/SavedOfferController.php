@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -43,6 +44,9 @@ class SavedOfferController extends Controller
                     'title' => $oferta->titulo,
                     'company' => $oferta->empleador->nombre_empresa ?? '—',
                     'companyInitials' => static::initials($oferta->empleador->nombre_empresa ?? ''),
+                    'companyLogo' => $oferta->empleador->logo && Storage::disk('public')->exists($oferta->empleador->logo)
+                        ? asset('storage/' . $oferta->empleador->logo)
+                        : null,
                     'location' => static::locationLabel($oferta),
                     'modality' => $oferta->modalidad?->nombre ?? '—',
                     'contractType' => $oferta->tipoContrato?->nombre ?? '—',
@@ -96,13 +100,17 @@ class SavedOfferController extends Controller
             ], 404);
         }
 
-        OfertaGuardada::query()->firstOrCreate([
+        $guardada = OfertaGuardada::query()->firstOrCreate([
             'id_candidato' => $candidato->id_candidato,
             'id_oferta' => $oferta->id_oferta,
         ], [
             // Explícito: evita que el default NOW() de Postgres
             // (hora local del servidor) desalinee con Carbon (UTC).
             'fecha_guardado' => now(),
+        ]);
+        $this->auditar('guardar_oferta', 'oferta_guardada', (int) $guardada->id_oferta_guardada, null, [
+            'id_oferta' => (int) $oferta->id_oferta,
+            'titulo_oferta' => $oferta->titulo,
         ]);
 
         return response()->json([
@@ -121,6 +129,17 @@ class SavedOfferController extends Controller
         $candidato = auth()->user()?->candidato;
 
         if ($candidato) {
+            $guardadas = OfertaGuardada::query()
+                ->where('id_candidato', $candidato->id_candidato)
+                ->where('id_oferta', $idOferta)
+                ->get();
+
+            foreach ($guardadas as $guardada) {
+                $this->auditar('quitar_oferta_guardada', 'oferta_guardada', (int) $guardada->id_oferta_guardada, [
+                    'id_oferta' => (int) $idOferta,
+                ], null);
+            }
+
             OfertaGuardada::query()
                 ->where('id_candidato', $candidato->id_candidato)
                 ->where('id_oferta', $idOferta)

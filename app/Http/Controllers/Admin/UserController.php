@@ -303,11 +303,13 @@ class UserController extends Controller
                             ? (string) \Carbon\Carbon::parse($p->fecha_postulacion)->locale('es')->diffForHumans()
                             : 'Hace poco'),
                         'statusClass' => 'active',
-                        'status' => match ($p->id_estado_post) {
-                            1 => 'En revisión',
-                            2 => 'Aceptada',
-                            3 => 'Retirada',
-                            default => 'Rechazada',
+                        'status' => match ((int) $p->id_estado_post) {
+                            1 => 'Registrada',
+                            2 => 'En revisión',
+                            3, 6 => 'Entrevista',
+                            4 => 'Rechazada',
+                            5 => 'Retirada',
+                            default => 'Sin estado',
                         },
                     ];
                 })
@@ -346,10 +348,21 @@ class UserController extends Controller
         $tipo = $datos['sancion_tipo'];
         $dias = (int) ($datos['dias'] ?? 0);
 
+        $estadoAnterior = $usuario->estado;
         $usuario->estado = 'suspendido';
         $usuario->sancion_tipo = $tipo === 'none' ? null : $tipo;
         $usuario->sancion_hasta = $tipo === 'temporal' ? now()->addDays($dias) : null;
         $usuario->save();
+
+        $this->auditar('suspender_usuario', 'usuario', (int) $usuario->id_usuario, [
+            'estado' => $estadoAnterior,
+            'sancion_tipo' => $usuario->sancion_tipo ?? null,
+            'sancion_hasta' => $usuario->sancion_hasta ? $usuario->sancion_hasta->format('Y-m-d H:i:s') : null,
+        ], [
+            'estado' => 'suspendido',
+            'sancion_tipo' => $tipo === 'none' ? null : $tipo,
+            'sancion_hasta' => $tipo === 'temporal' ? now()->addDays($dias)->format('Y-m-d H:i:s') : null,
+        ]);
 
         $mensaje = match ($tipo) {
             'temporal' => "Usuario suspendido por {$dias} " . ($dias === 1 ? 'día' : 'días') . '.',
@@ -377,10 +390,21 @@ class UserController extends Controller
             return response()->json(['ok' => false, 'message' => 'El usuario ya está activo.'], 422);
         }
 
+        $estadoAnterior = $usuario->estado;
         $usuario->estado = 'activo';
         $usuario->sancion_tipo = null;
         $usuario->sancion_hasta = null;
         $usuario->save();
+
+        $this->auditar('reactivar_usuario', 'usuario', (int) $usuario->id_usuario, [
+            'estado' => $estadoAnterior,
+            'sancion_tipo' => $usuario->sancion_tipo ?? null,
+            'sancion_hasta' => $usuario->sancion_hasta ? $usuario->sancion_hasta->format('Y-m-d H:i:s') : null,
+        ], [
+            'estado' => 'activo',
+            'sancion_tipo' => null,
+            'sancion_hasta' => null,
+        ]);
 
         return $this->ok('Usuario reactivado correctamente.', 'activo');
     }
@@ -414,8 +438,15 @@ class UserController extends Controller
             return response()->json(['ok' => false, 'message' => 'Solo se pueden aprobar usuarios pendientes.'], 422);
         }
 
+        $estadoAnterior = $usuario->estado;
         $usuario->estado = 'activo';
         $usuario->save();
+
+        $this->auditar('aprobar_usuario', 'usuario', (int) $usuario->id_usuario, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'activo',
+        ]);
 
         return $this->ok('Usuario aprobado correctamente.', 'activo');
     }
@@ -431,8 +462,15 @@ class UserController extends Controller
             return response()->json(['ok' => false, 'message' => 'Solo se pueden rechazar usuarios pendientes.'], 422);
         }
 
+        $estadoAnterior = $usuario->estado;
         $usuario->estado = 'suspendido';
         $usuario->save();
+
+        $this->auditar('rechazar_usuario', 'usuario', (int) $usuario->id_usuario, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 'suspendido',
+        ]);
 
         return $this->ok('Usuario rechazado. No podrá acceder a la plataforma.', 'suspendido');
     }
@@ -458,6 +496,14 @@ class UserController extends Controller
             }
         }
 
+        // Auditar la eliminación antes de borrar los datos dependientes.
+        $this->auditar('eliminar_usuario', 'usuario', (int) $usuario->id_usuario, [
+            'nombre' => $usuario->nombre,
+            'email' => $usuario->email,
+            'rol' => $usuario->rol,
+            'estado' => $usuario->estado,
+        ], null);
+
         DB::transaction(function () use ($usuario) {
             $idUsuario = $usuario->id_usuario;
 
@@ -467,7 +513,6 @@ class UserController extends Controller
                 ->orWhere('id_admin_resolucion', $idUsuario)
                 ->update(['id_usuario' => null, 'id_admin_resolucion' => null]);
             DB::table('notificacion')->where('id_usuario', $idUsuario)->delete();
-            DB::table('auditoria')->where('id_usuario', $idUsuario)->delete();
             DB::table('historial_estado')->where('id_usuario_cambio', $idUsuario)->delete();
 
             // 2) Datos del candidato

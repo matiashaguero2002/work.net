@@ -351,9 +351,36 @@ body:has(.wn-page-employer) {
 .wn-page-employer .wn-section-header:has(.wn-section-icon) {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 12px;
     margin-bottom: 20px;
 }
+
+/* Prototipo: línea divisoria entre secciones del formulario de oferta. */
+.wn-page-employer .wn-offer-form .wn-section {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--wn-border);
+}
+.wn-page-employer .wn-offer-form .wn-section:last-of-type { border-bottom: none; }
+
+/* Los chips de beneficios usan el estilo del prototipo, no el de
+   habilidades del perfil candidato (que tienen fondo azul). */
+.wn-page-employer .wn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wn-page-employer .wn-chip { position: relative; }
+.wn-page-employer .wn-chip input { position: absolute; opacity: 0; }
+.wn-page-employer .wn-chip label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background-color: var(--wn-bg-dark);
+    border: 1px solid var(--wn-border); border-radius: 20px;
+    font-size: 0.8rem; color: var(--wn-text-muted);
+    cursor: pointer; transition: all 0.2s ease; user-select: none;
+}
+.wn-page-employer .wn-chip label:hover { border-color: var(--wn-accent); color: var(--wn-text); }
+.wn-page-employer .wn-chip input:checked + label {
+    background-color: var(--wn-accent); border-color: var(--wn-accent); color: white;
+}
+.wn-page-employer .wn-chip label i { font-size: 0.9rem; }
 
 .wn-page-employer .wn-section-header:has(.wn-section-icon) .wn-section-title {
     font-size: 1.1rem;
@@ -584,7 +611,7 @@ body:has(.wn-page-employer) {
 
 .wn-applicant-status.review { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-.wn-applicant-status.accepted { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
+.wn-applicant-status.interview { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
 
 .wn-applicant-status.rejected { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
 
@@ -969,7 +996,7 @@ body:has(.wn-page-employer) {
             display: inline-block;
         }
 
-.wn-company-logo {
+.wn-company-logo-wrapper .wn-company-logo {
             width: 100px;
             height: 100px;
             border-radius: 20px;
@@ -1009,6 +1036,11 @@ body:has(.wn-page-employer) {
 .wn-company-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 .wn-company-name { font-size: 1.75rem; font-weight: 700; margin: 0; letter-spacing: -0.5px; }
+
+.wn-company-headline {
+    font-size: 0.92rem; color: var(--wn-text-muted); margin: 0;
+    line-height: 1.6; white-space: pre-line;
+}
 
 .wn-company-verified {
             display: inline-flex;
@@ -1053,7 +1085,7 @@ body:has(.wn-page-employer) {
             .wn-company-info { padding: 0 16px 16px; }
             .wn-company-name { font-size: 1.4rem; }
             .wn-company-cover { height: 140px; }
-            .wn-company-logo { width: 80px; height: 80px; font-size: 1.6rem; }
+            .wn-company-logo-wrapper .wn-company-logo { width: 80px; height: 80px; font-size: 1.6rem; }
             .wn-company-logo-wrapper { margin-top: -40px; }
 }
 
@@ -1083,24 +1115,6 @@ body:has(.wn-page-employer) {
 .wn-match-value { font-size: 2.5rem; font-weight: 800; color: var(--wn-success); letter-spacing: -1px; line-height: 1; }
 
 .wn-match-label { font-size: 0.72rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
-
-.wn-status-selector { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-
-.wn-status-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--wn-border); background-color: var(--wn-bg-elevated); cursor: pointer; transition: all 0.2s ease; font-size: 0.82rem; }
-
-.wn-status-option:hover { border-color: var(--wn-accent); }
-
-.wn-status-option.selected { background-color: rgba(31, 111, 235, 0.1); border-color: var(--wn-accent); color: var(--wn-text); font-weight: 600; }
-
-.wn-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
-.wn-status-dot.registered { background-color: var(--wn-text-muted); }
-
-.wn-status-dot.review { background-color: var(--wn-warning); }
-
-.wn-status-dot.accepted { background-color: var(--wn-success); }
-
-.wn-status-dot.rejected { background-color: var(--wn-danger); }
 
 .wn-candidate-card {
             background-color: var(--wn-bg-dark);
@@ -1195,6 +1209,7 @@ body:has(.wn-page-employer) {
 .wn-page-employer .wn-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .wn-page-employer .wn-filter-label { font-size: 0.72rem; font-weight: 600; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 .wn-page-employer .wn-filter-input, .wn-page-employer .wn-filter-select { position: static; width: 100%; background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); color: var(--wn-text); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; font-family: inherit; transition: all 0.2s ease; display: block; max-height: none; opacity: 1; appearance: auto; }
+.wn-page-employer .wn-filter-select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 12px; }
 .wn-page-employer .wn-filter-input:focus, .wn-page-employer .wn-filter-select:focus { outline: none; border-color: var(--wn-accent); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15); }
 .wn-page-employer .wn-filter-input::placeholder { color: var(--wn-text-muted); opacity: 0.5; }
 .wn-page-employer .wn-filter-search { position: relative; }
@@ -1209,6 +1224,8 @@ body:has(.wn-page-employer) {
 
 /* === Lista de entrevistas === */
 .wn-page-employer .wn-interviews-list { display: flex; flex-direction: column; gap: 14px; }
+/* Separa el listado de las tarjetas inferiores (Próximas / Resumen) */
+.wn-page-employer.wn-page-interviews .wn-widgets-grid { margin-top: 28px; }
 .wn-page-employer .wn-interview-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; transition: all 0.2s ease; position: relative; overflow: hidden; text-align: left; }
 .wn-page-employer .wn-interview-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--wn-accent); transition: background-color 0.2s ease; }
 .wn-page-employer .wn-interview-card.status-pending::before { background-color: var(--wn-warning); }
@@ -1390,6 +1407,35 @@ body:has(.wn-page-employer) {
     border: 4px solid var(--wn-bg-panel);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     background-color: var(--wn-bg-elevated);
+}
+
+/* Cabecera del perfil público de empresa (vista del candidato) */
+.wn-page-company .wn-company-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.wn-page-company .wn-company-hero-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--wn-accent), var(--wn-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid var(--wn-border);
+}
+
+.wn-page-company .wn-company-hero-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* Fila de datos extra de la sede (nombre / horario) */

@@ -1,0 +1,980 @@
+/* ============================================
+   WORK.NET — CENTRO DE AYUDA / MANUAL DE USO
+   Estilos exclusivos de resources/views/manual/*
+   ============================================ */
+
+/* El módulo auth fija html/body (flex centrado + overflow hidden).
+   El manual es una página larga: restauramos el scroll normal. */
+html:has(.wn-page-manual) {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+body:has(.wn-page-manual) {
+    position: static;
+    display: block;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+    overscroll-behavior: auto;
+}
+
+html:has(.wn-page-manual)::-webkit-scrollbar,
+body:has(.wn-page-manual)::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.wn-page-manual {
+    --manual-accent-soft: rgba(31, 111, 235, 0.12);
+    --manual-success-soft: rgba(35, 134, 54, 0.12);
+    --manual-warning-soft: rgba(210, 153, 34, 0.12);
+    --manual-danger-soft: rgba(218, 54, 51, 0.12);
+}
+
+/* ---------- Botones propios del manual ---------- */
+.wn-page-manual .btn-wn-primary,
+.wn-page-manual .btn-wn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.wn-page-manual .btn-wn-primary {
+    background-color: var(--wn-accent);
+    border: 1px solid var(--wn-accent);
+    color: #ffffff !important;
+}
+
+.wn-page-manual .btn-wn-primary:hover {
+    background-color: var(--wn-accent-hover);
+    border-color: var(--wn-accent-hover);
+    transform: translateY(-1px);
+}
+
+.wn-page-manual .btn-wn-secondary {
+    background-color: transparent;
+    border: 1px solid var(--wn-border);
+    color: var(--wn-text-muted) !important;
+}
+
+.wn-page-manual .btn-wn-secondary:hover {
+    border-color: var(--wn-text-muted);
+    color: var(--wn-text) !important;
+    background-color: var(--wn-bg-elevated);
+}
+
+/* ---------- Hero ---------- */
+.wn-manual-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+    border: 1px solid var(--wn-border);
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 88% 10%, rgba(31, 111, 235, 0.24), transparent 42%),
+        linear-gradient(135deg, #161b22 0%, #10151c 100%);
+    overflow: hidden;
+}
+
+.wn-manual-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(48, 54, 61, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(48, 54, 61, 0.22) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(ellipse at 80% 20%, black 10%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 80% 20%, black 10%, transparent 72%);
+    pointer-events: none;
+}
+
+.wn-manual-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.wn-manual-hero-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(31, 111, 235, 0.25), rgba(31, 111, 235, 0.08));
+    border: 1px solid rgba(56, 139, 253, 0.4);
+    color: var(--wn-accent-hover);
+    font-size: 1.65rem;
+    box-shadow: 0 8px 24px rgba(31, 111, 235, 0.2);
+}
+
+.wn-manual-hero-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.wn-manual-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: var(--wn-accent-hover);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.wn-manual-hero h1 {
+    margin: 0 0 8px 0;
+    color: var(--wn-text);
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    line-height: 1.15;
+}
+
+.wn-manual-hero p {
+    max-width: 760px;
+    margin: 0;
+    color: var(--wn-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.wn-manual-hero p strong {
+    color: var(--wn-text);
+    font-weight: 600;
+}
+
+.wn-manual-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+/* ---------- Pestañas de rol ---------- */
+.wn-manual-rolebar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.wn-manual-role-tab {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid var(--wn-border);
+    border-radius: 13px;
+    background-color: var(--wn-bg-dark);
+    color: var(--wn-text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wn-manual-role-tab:hover {
+    border-color: rgba(56, 139, 253, 0.6);
+    background-color: var(--wn-bg-elevated);
+    transform: translateY(-1px);
+}
+
+.wn-manual-role-tab.active {
+    border-color: var(--wn-accent);
+    background: linear-gradient(135deg, rgba(31, 111, 235, 0.18), rgba(31, 111, 235, 0.04));
+    box-shadow: inset 0 0 0 1px rgba(56, 139, 253, 0.35), 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+.wn-manual-role-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    background-color: var(--manual-accent-soft);
+    color: var(--wn-accent-hover);
+    font-size: 1.05rem;
+}
+
+.wn-manual-role-tab[data-manual-tab="empleador"] .wn-manual-role-icon {
+    background-color: rgba(139, 92, 246, 0.14);
+    color: #a78bfa;
+}
+
+.wn-manual-role-tab[data-manual-tab="admin"] .wn-manual-role-icon {
+    background-color: var(--manual-danger-soft);
+    color: #f87171;
+}
+
+.wn-manual-role-text {
+    min-width: 0;
+}
+
+.wn-manual-role-text strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.wn-manual-role-text small {
+    display: block;
+    color: var(--wn-text-muted);
+    font-size: 0.74rem;
+    line-height: 1.45;
+}
+
+.wn-manual-role-tab.active .wn-manual-role-text small {
+    color: #b9c7d6;
+}
+
+/* ---------- Layout con índice lateral ---------- */
+.wn-manual-layout {
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+}
+
+.wn-manual-toc {
+    position: sticky;
+    top: 24px;
+    padding: 18px;
+    border: 1px solid var(--wn-border);
+    border-radius: 14px;
+    background-color: var(--wn-bg-dark);
+}
+
+.wn-manual-toc-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--wn-text);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.wn-manual-toc-title i {
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.wn-manual-toc-nav[hidden] {
+    display: none;
+}
+
+.wn-manual-toc-nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--wn-text-muted);
+    font-size: 0.79rem;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.wn-manual-toc-nav a:hover {
+    background-color: var(--wn-bg-elevated);
+    color: var(--wn-text);
+}
+
+.wn-manual-toc-nav a.active {
+    background-color: var(--manual-accent-soft);
+    color: var(--wn-accent-hover);
+    font-weight: 600;
+}
+
+.wn-manual-toc-nav a i {
+    width: 15px;
+    flex: 0 0 15px;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.wn-manual-toc-tip {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px dashed var(--wn-border);
+    border-radius: 10px;
+    background-color: rgba(31, 111, 235, 0.04);
+    color: var(--wn-text-muted);
+    font-size: 0.74rem;
+    line-height: 1.5;
+}
+
+.wn-manual-toc-tip i {
+    color: var(--wn-warning);
+    margin-right: 4px;
+}
+
+/* ---------- Contenido ---------- */
+.wn-manual-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.wn-manual-panel[hidden] {
+    display: none;
+}
+
+.wn-manual-section {
+    padding: 26px;
+    border: 1px solid var(--wn-border);
+    border-radius: 15px;
+    background-color: var(--wn-bg-dark);
+    scroll-margin-top: 24px;
+}
+
+.wn-manual-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.wn-manual-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+    background-color: var(--manual-accent-soft);
+    border: 1px solid rgba(56, 139, 253, 0.28);
+    color: var(--wn-accent-hover);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.wn-manual-section h2 {
+    margin: 0 0 5px 0;
+    color: var(--wn-text);
+    font-size: 1.22rem;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+}
+
+.wn-manual-lead {
+    margin: 0;
+    color: var(--wn-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.wn-manual-section h3 {
+    margin: 20px 0 8px 0;
+    color: var(--wn-text);
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.wn-manual-section p {
+    margin: 0 0 10px 0;
+    color: #c6d0da;
+    font-size: 0.86rem;
+    line-height: 1.68;
+}
+
+.wn-manual-section p:last-child {
+    margin-bottom: 0;
+}
+
+.wn-manual-section strong {
+    color: var(--wn-text);
+    font-weight: 650;
+}
+
+.wn-manual-section ul,
+.wn-manual-section ol {
+    margin: 8px 0 12px 0;
+    padding-left: 1.2rem;
+}
+
+.wn-manual-section li {
+    margin-bottom: 6px;
+    color: #c6d0da;
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+.wn-manual-section li::marker {
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-section code {
+    padding: 1px 6px;
+    border: 1px solid var(--wn-border);
+    border-radius: 5px;
+    background-color: var(--wn-bg-elevated);
+    color: #e6edf3;
+    font-size: 0.8em;
+}
+
+/* ---------- Pasos numerados ---------- */
+.wn-manual-steps {
+    list-style: none;
+    counter-reset: manual-step;
+    padding-left: 0 !important;
+    margin-top: 14px !important;
+}
+
+.wn-manual-steps > li {
+    position: relative;
+    counter-increment: manual-step;
+    padding-left: 40px;
+    margin-bottom: 10px;
+    min-height: 26px;
+}
+
+.wn-manual-steps > li::before {
+    content: counter(manual-step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background-color: var(--wn-bg-elevated);
+    border: 1px solid var(--wn-border);
+    color: var(--wn-accent-hover);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.wn-manual-steps > li::marker {
+    content: none;
+}
+
+/* ---------- Tarjetas rápidas ---------- */
+.wn-manual-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 4px;
+}
+
+.wn-manual-mini-card {
+    padding: 14px;
+    border: 1px solid var(--wn-border);
+    border-radius: 11px;
+    background-color: var(--wn-bg-panel);
+}
+
+.wn-manual-mini-card strong {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    color: var(--wn-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.wn-manual-mini-card strong i {
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-mini-card span {
+    display: block;
+    color: var(--wn-text-muted);
+    font-size: 0.77rem;
+    line-height: 1.55;
+}
+
+/* ---------- Checklist de inicio rápido ---------- */
+.wn-manual-checklist {
+    list-style: none !important;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding-left: 0 !important;
+    margin: 14px 0 0 !important;
+}
+
+.wn-manual-checklist li {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--wn-border);
+    border-radius: 10px;
+    background-color: var(--wn-bg-panel);
+    font-size: 0.77rem;
+    line-height: 1.5;
+}
+
+.wn-manual-checklist .wn-manual-check-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    background-color: var(--manual-accent-soft);
+    color: var(--wn-accent-hover);
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.wn-manual-checklist strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.8rem;
+}
+
+.wn-manual-checklist span {
+    color: var(--wn-text-muted);
+}
+
+/* ---------- Callouts ---------- */
+.wn-manual-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+    padding: 13px 15px;
+    border: 1px solid var(--wn-border);
+    border-left-width: 3px;
+    border-radius: 10px;
+    background-color: var(--wn-bg-panel);
+    color: #c6d0da;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.wn-manual-callout > i {
+    margin-top: 2px;
+    flex: 0 0 auto;
+    font-size: 0.95rem;
+}
+
+.wn-manual-callout strong {
+    color: var(--wn-text);
+}
+
+.wn-manual-callout.info {
+    border-left-color: var(--wn-accent);
+    background-color: rgba(31, 111, 235, 0.06);
+}
+
+.wn-manual-callout.info > i {
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-callout.tip {
+    border-left-color: var(--wn-success);
+    background-color: rgba(35, 134, 54, 0.06);
+}
+
+.wn-manual-callout.tip > i {
+    color: #3fb950;
+}
+
+.wn-manual-callout.warning {
+    border-left-color: var(--wn-warning);
+    background-color: rgba(210, 153, 34, 0.06);
+}
+
+.wn-manual-callout.warning > i {
+    color: #e3b341;
+}
+
+.wn-manual-callout.danger {
+    border-left-color: var(--wn-danger);
+    background-color: rgba(218, 54, 51, 0.06);
+}
+
+.wn-manual-callout.danger > i {
+    color: #f85149;
+}
+
+/* ---------- Capturas ---------- */
+.wn-manual-figure {
+    margin: 18px 0 0 0;
+}
+
+.wn-manual-shot {
+    position: relative;
+    display: block;
+    border: 1px solid var(--wn-border);
+    border-radius: 12px;
+    background-color: var(--wn-bg-panel);
+    overflow: hidden;
+    text-decoration: none !important;
+    cursor: zoom-in;
+}
+
+.wn-manual-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Todas las capturas son 1440x900. Reservar la proporción evita
+       que el contenido salte mientras las imágenes se cargan. */
+    aspect-ratio: 1440 / 900;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.wn-manual-shot:hover img {
+    transform: scale(1.008);
+    opacity: 0.92;
+}
+
+.wn-manual-zoom {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid rgba(230, 237, 243, 0.18);
+    border-radius: 7px;
+    background-color: rgba(13, 17, 23, 0.78);
+    color: var(--wn-text);
+    font-size: 0.68rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.wn-manual-shot:hover .wn-manual-zoom,
+.wn-manual-shot:focus-visible .wn-manual-zoom {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.wn-manual-shot:focus-visible {
+    outline: 2px solid var(--wn-accent-hover);
+    outline-offset: 2px;
+}
+
+.wn-manual-figure figcaption {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 9px;
+    color: var(--wn-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.wn-manual-figure figcaption i {
+    margin-top: 1px;
+    flex: 0 0 auto;
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-figure figcaption strong {
+    color: var(--wn-text);
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+.wn-manual-faq details {
+    margin-bottom: 8px;
+    border: 1px solid var(--wn-border);
+    border-radius: 10px;
+    background-color: var(--wn-bg-panel);
+    overflow: hidden;
+}
+
+.wn-manual-faq details:last-child {
+    margin-bottom: 0;
+}
+
+.wn-manual-faq summary {
+    position: relative;
+    padding: 12px 38px 12px 14px;
+    color: var(--wn-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    list-style: none;
+}
+
+.wn-manual-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.wn-manual-faq summary::after {
+    content: "\F282";
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    font-family: "bootstrap-icons";
+    color: var(--wn-text-muted);
+    font-size: 0.8rem;
+    transition: transform 0.2s ease;
+}
+
+.wn-manual-faq details[open] summary::after {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.wn-manual-faq details[open] summary {
+    border-bottom: 1px solid var(--wn-border);
+    color: var(--wn-accent-hover);
+}
+
+.wn-manual-faq .wn-manual-faq-body {
+    padding: 12px 14px 14px;
+    color: var(--wn-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.wn-manual-faq .wn-manual-faq-body p {
+    margin: 0 0 8px 0;
+    color: var(--wn-text-muted);
+    font-size: 0.8rem;
+}
+
+.wn-manual-faq .wn-manual-faq-body p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Pie ---------- */
+.wn-manual-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 16px 4px 0;
+    border-top: 1px solid var(--wn-border);
+    color: var(--wn-text-muted);
+    font-size: 0.74rem;
+    flex-wrap: wrap;
+}
+
+.wn-manual-footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.wn-manual-footer i {
+    color: var(--wn-accent-hover);
+}
+
+/* ---------- Lightbox ---------- */
+.wn-manual-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: rgba(1, 4, 9, 0.9);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.wn-manual-lightbox.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.wn-manual-lightbox img {
+    display: block;
+    max-width: min(1420px, 94vw);
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    border: 1px solid var(--wn-border);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+    object-fit: contain;
+    background-color: var(--wn-bg-dark);
+}
+
+.wn-manual-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(230, 237, 243, 0.22);
+    border-radius: 10px;
+    background-color: rgba(22, 27, 34, 0.85);
+    color: var(--wn-text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wn-manual-lightbox-close:hover {
+    background-color: var(--wn-bg-elevated);
+    border-color: var(--wn-text-muted);
+}
+
+.wn-manual-lightbox-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: min(900px, 90vw);
+    padding: 8px 14px;
+    border: 1px solid var(--wn-border);
+    border-radius: 8px;
+    background-color: rgba(13, 17, 23, 0.86);
+    color: var(--wn-text);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+body.wn-manual-lock {
+    overflow: hidden;
+}
+
+/* El scroll real vive en <html>; bloquearlo también mientras
+   la captura ampliada está abierta. */
+html:has(body.wn-manual-lock) {
+    overflow: hidden;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+    .wn-manual-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .wn-manual-toc {
+        position: static;
+    }
+
+    .wn-manual-toc-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wn-manual-toc-nav[hidden] {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .wn-manual-hero {
+        flex-wrap: wrap;
+    }
+
+    .wn-manual-hero-actions {
+        margin-left: 0;
+    }
+
+    .wn-manual-rolebar {
+        grid-template-columns: 1fr;
+    }
+
+    .wn-manual-checklist {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .wn-manual-hero {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .wn-manual-hero-copy {
+        flex: 1 1 auto;
+    }
+
+    .wn-manual-hero-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .wn-manual-hero h1 {
+        font-size: 1.5rem;
+    }
+
+    .wn-manual-section {
+        padding: 19px;
+    }
+
+    .wn-manual-grid-2,
+    .wn-manual-checklist {
+        grid-template-columns: 1fr;
+    }
+
+    .wn-manual-toc-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .wn-manual-zoom {
+        opacity: 1;
+        transform: none;
+    }
+
+    .wn-manual-lightbox {
+        padding: 12px;
+    }
+
+    .wn-manual-lightbox img {
+        max-width: 100%;
+        max-height: 80vh;
+    }
+
+    .wn-manual-lightbox-caption {
+        bottom: 10px;
+        font-size: 0.7rem;
+    }
+}

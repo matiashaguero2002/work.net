@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Employer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Candidato;
-use App\Models\EstadoPostulacion;
 use App\Models\HistorialEstado;
 use App\Models\Notificacion;
 use App\Models\Oferta;
@@ -69,8 +67,8 @@ class ApplicantController extends Controller
 
             $estado = (int) $postulacion->id_estado_post;
             [$status, $statusLabel, $statusIcon] = match (true) {
-                $estado === 2 || $estado === 6 => ['review', 'En revisión', 'eye-fill'],
-                $estado === 3 => ['accepted', 'Aceptada', 'check-circle-fill'],
+                $estado === 2 => ['review', 'En revisión', 'eye-fill'],
+                $estado === 3, $estado === 6 => ['interview', 'Entrevista', 'calendar-event-fill'],
                 $estado === 4 => ['rejected', 'Rechazada', 'x-circle-fill'],
                 default => ['registered', 'Registrada', 'send-fill'],
             };
@@ -103,7 +101,7 @@ class ApplicantController extends Controller
             'total' => $applicants->count(),
             'registered' => $applicants->where('status', 'registered')->count(),
             'in_review' => $applicants->where('status', 'review')->count(),
-            'accepted' => $applicants->where('status', 'accepted')->count(),
+            'interview' => $applicants->where('status', 'interview')->count(),
             'rejected' => $applicants->where('status', 'rejected')->count(),
         ];
 
@@ -116,6 +114,10 @@ class ApplicantController extends Controller
         if (! $postulacion) {
             abort(404);
         }
+
+        // Abrir el perfil desde "Ver perfil" es el primer contacto real del
+        // empleador con la candidatura: pasa de Registrada a En revisión.
+        $this->marcarEnRevision($postulacion);
 
         $candidato = $postulacion->candidato()->with(['usuario', 'experiencias', 'titulos', 'aptitudes'])->first();
         $oferta = $postulacion->oferta;
@@ -130,15 +132,9 @@ class ApplicantController extends Controller
             $cvTamano = $this->tamanoLegible(Storage::disk('public')->size($candidato->cv));
         }
 
-        $estado = (int) $postulacion->id_estado_post;
-        [$status, $statusLabel, $statusIcon] = match (true) {
-            $estado === 2 => ['review', 'En revisión', 'eye-fill'],
-            $estado === 6 => ['review', 'Entrevista', 'calendar-event-fill'],
-            $estado === 3 => ['accepted', 'Aceptada', 'check-circle-fill'],
-            $estado === 4 => ['rejected', 'Rechazada', 'x-circle-fill'],
-            $estado === 5 => ['withdrawn', 'Retirada', 'box-arrow-right'],
-            default => ['registered', 'Registrada', 'send-fill'],
-        };
+        // Una postulación rechazada o retirada está cerrada: no se muestran
+        // acciones que puedan reabrirla.
+        $closed = in_array((int) $postulacion->id_estado_post, [4, 5], true);
 
         $applicant = [
             'id' => $postulacion->id_postulacion,
@@ -148,9 +144,6 @@ class ApplicantController extends Controller
             'email' => $usuario->email ?? '—',
             'location' => trim(($oferta?->ubicacion?->ciudad ?? '')) ?: '—',
             'match' => MatchPostulante::puntaje($candidato, $oferta),
-            'status' => $status,
-            'statusLabel' => $statusLabel,
-            'statusIcon' => $statusIcon,
             'appliedAt' => Carbon::parse($postulacion->fecha_postulacion ?? now())->locale('es')->diffForHumans(),
             'experiencias' => $candidato->experiencias->map(fn ($exp) => [
                 'puesto' => $exp->puesto,
@@ -181,21 +174,7 @@ class ApplicantController extends Controller
             'perfil' => $candidato->perfil,
         ];
 
-        // Opciones del selector de estado (catálogo real, sin "Retirada":
-        // retirar es una acción del candidato, no del empleador).
-        $statusOptions = EstadoPostulacion::query()
-            ->whereIn('id_estado_post', [1, 2, 3, 4])
-            ->orderBy('id_estado_post')
-            ->get()
-            ->map(fn ($e) => [
-                'key' => match ((int) $e->id_estado_post) {
-                    2 => 'review', 3 => 'accepted', 4 => 'rejected', default => 'registered',
-                },
-                'id' => (int) $e->id_estado_post,
-                'label' => $e->nombre,
-            ])->all();
-
-        return view('employer.applicants.show', compact('applicant', 'statusOptions', 'postulacion', 'candidato'));
+        return view('employer.applicants.show', compact('applicant', 'closed'));
     }
 
     /** Rechaza la postulación (botón "Rechazar" del detalle). */
@@ -210,49 +189,19 @@ class ApplicantController extends Controller
             return back()->withErrors(['postulacion' => 'Esta postulación ya está cerrada.']);
         }
 
+        $estadoAnterior = (int) $postulacion->id_estado_post;
         $postulacion->id_estado_post = 4; // Rechazada
         $postulacion->save();
 
         $this->registrarHistorial($postulacion, 4, 'Postulación rechazada por el empleador.');
+        $this->auditar('rechazar_postulacion', 'postulacion', (int) $postulacion->id_postulacion, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 4,
+        ]);
         $this->notificarCandidato($postulacion, 'Postulación rechazada', 'Lamentablemente no fuiste seleccionado para ' . ($postulacion->oferta->titulo ?? 'la oferta') . ' en ' . ($postulacion->oferta->empleador->nombre_empresa ?? 'la empresa') . '. ¡Seguí intentando con otras ofertas!');
 
         return redirect()->route('employer.applicants.index')->with('success', 'Postulación rechazada. El candidato fue notificado.');
-    }
-
-    /** Cambia el estado desde el selector del detalle. */
-    public function estado(int $id): RedirectResponse
-    {
-        $postulacion = $this->postulacionPropia($id);
-        if (! $postulacion) {
-            abort(404);
-        }
-
-        $nuevo = (int) request('estado', 0);
-        if (! in_array($nuevo, [1, 2, 3, 4], true)) {
-            return back()->withErrors(['postulacion' => 'El estado elegido no es válido.']);
-        }
-
-        if ((int) $postulacion->id_estado_post === $nuevo) {
-            return back();
-        }
-
-        $postulacion->id_estado_post = $nuevo;
-        $postulacion->save();
-
-        $ofertaTitulo = $postulacion->oferta->titulo ?? 'la oferta';
-        $empresaNombre = $postulacion->oferta->empleador->nombre_empresa ?? 'la empresa';
-
-        $this->registrarHistorial($postulacion, $nuevo, 'Estado actualizado por el empleador.');
-
-        [$titulo, $mensaje] = match ($nuevo) {
-            3 => ['¡Fuiste aceptado!', '¡Felicitaciones! ' . $empresaNombre . ' aceptó tu postulación a ' . $ofertaTitulo . '. Revisá tus entrevistas.'],
-            4 => ['Postulación rechazada', 'Lamentablemente no fuiste seleccionado para ' . $ofertaTitulo . ' en ' . $empresaNombre . '. ¡Seguí intentando!'],
-            2 => ['Tu postulación está en revisión', $empresaNombre . ' está revisando tu postulación a ' . $ofertaTitulo . '.'],
-            default => ['Tu postulación fue actualizada', $empresaNombre . ' actualizó el estado de tu postulación a ' . $ofertaTitulo . '.'],
-        };
-        $this->notificarCandidato($postulacion, $titulo, $mensaje);
-
-        return back()->with('success', 'Estado de la postulación actualizado. El candidato fue notificado.');
     }
 
     /** Descarga el CV del postulante (solo si postuló a una oferta propia). */
@@ -279,6 +228,35 @@ class ApplicantController extends Controller
             ->whereHas('oferta', fn ($q) => $q->where('id_empleador', Auth::user()->empleador->id_empleador ?? 0))
             ->with(['oferta.ubicacion', 'oferta.empleador', 'candidato.usuario'])
             ->first();
+    }
+
+    /**
+     * Abrir el perfil es el primer contacto del empleador con la candidatura:
+     * una postulación recién registrada pasa a "En revisión" una sola vez.
+     */
+    private function marcarEnRevision(Postulacion $postulacion): void
+    {
+        if ((int) $postulacion->id_estado_post !== 1) {
+            return;
+        }
+
+        $actualizada = Postulacion::query()
+            ->where('id_postulacion', $postulacion->id_postulacion)
+            ->where('id_estado_post', 1)
+            ->update(['id_estado_post' => 2]);
+
+        if (! $actualizada) {
+            return;
+        }
+
+        $postulacion->id_estado_post = 2;
+
+        $this->registrarHistorial($postulacion, 2, 'Postulación abierta por el empleador: pasa a revisión.');
+        $this->auditar('revisar_postulacion', 'postulacion', (int) $postulacion->id_postulacion, [
+            'estado' => 1,
+        ], [
+            'estado' => 2,
+        ]);
     }
 
     private function registrarHistorial(Postulacion $postulacion, int $idEstado, string $comentario): void

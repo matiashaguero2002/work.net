@@ -19,17 +19,6 @@
         </div>
 
         <div class="wn-filter-group">
-            <label class="wn-filter-label">Área laboral</label>
-            <select class="wn-filter-select" id="filterArea">
-                <option value="">Todas las áreas</option>
-                <option value="informatica" selected>Informática / TI</option>
-                <option value="diseno">Diseño</option>
-                <option value="marketing">Marketing</option>
-                <option value="admin">Administración</option>
-            </select>
-        </div>
-
-        <div class="wn-filter-group">
             <label class="wn-filter-label">Modalidad</label>
             <div class="wn-filter-chips">
                 <label class="wn-filter-chip">
@@ -66,11 +55,11 @@
 
         <div class="wn-filter-group">
             <label class="wn-filter-label">Distancia máxima</label>
-            <input type="range" class="wn-filter-range" min="1" max="50" value="10" id="distanceRange">
+            <input type="range" class="wn-filter-range" min="0.5" max="10" step="0.5" value="5" id="distanceRange">
             <div class="wn-distance-display">
-                <span>1 km</span>
-                <span id="distanceValue">10 km</span>
-                <span>50 km</span>
+                <span>0,5 km</span>
+                <span id="distanceValue">5 km</span>
+                <span>10 km</span>
             </div>
         </div>
     </div>
@@ -84,3 +73,12 @@
         </button>
     </div>
 </aside>
+
+{{-- Ubicación manual: alternativa al GPS del dispositivo. Al activarlo,
+     el usuario hace clic (o arrastra el marcador) en cualquier punto del mapa. --}}
+<button class="wn-manual-locate" type="button" id="manualLocationToggle"
+        aria-pressed="false"
+        aria-label="Elegir mi ubicación en el mapa"
+        title="Elegir mi ubicación en el mapa">
+    <i class="bi bi-cursor-fill"></i>
+</button>

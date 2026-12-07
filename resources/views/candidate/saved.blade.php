@@ -50,7 +50,13 @@
                         </button>
                     </form>
                     <div class="wn-offer-card-header">
-                        <div class="wn-offer-logo">{{ $offer['companyInitials'] }}</div>
+                        <div class="wn-offer-logo">
+                        @if($offer['companyLogo'] ?? null)
+                            <img class="wn-offer-logo-img" src="{{ $offer['companyLogo'] }}" alt="Logo de {{ $offer['company'] }}">
+                        @else
+                            {{ $offer['companyInitials'] }}
+                        @endif
+                    </div>
                         <div class="wn-offer-info">
                             <h3 class="wn-offer-title">{{ $offer['title'] }}</h3>
                             <p class="wn-offer-company">{{ $offer['company'] }}</p>

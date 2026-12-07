@@ -312,6 +312,15 @@ body:has(#map) {
             font-weight: 700;
             font-size: 0.85rem;
             flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .wn-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
         }
 
         .wn-user-name {
@@ -567,6 +576,57 @@ body:has(#map) {
             padding: 14px 18px;
             max-height: 100px;
             opacity: 1;
+        }
+
+        /* Ubicación manual: botón flotante junto al panel de filtros.
+           Permite reemplazar el GPS del dispositivo colocando el
+           marcador con un clic en el mapa. */
+        .wn-manual-locate {
+            position: fixed;
+            top: 16px;
+            left: calc(var(--wn-navbar-width) + 32px + var(--wn-filters-width) + 12px);
+            z-index: 99;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--wn-bg-panel);
+            border: 1px solid var(--wn-border);
+            border-radius: 12px;
+            color: var(--wn-text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        body.navbar-collapsed .wn-manual-locate {
+            left: calc(var(--wn-navbar-width-mini) + 32px + var(--wn-filters-width) + 12px);
+        }
+
+        .wn-manual-locate:hover {
+            background-color: var(--wn-bg-elevated);
+            border-color: var(--wn-accent);
+            color: var(--wn-accent-hover);
+        }
+
+        .wn-manual-locate.active {
+            background-color: var(--wn-accent);
+            border-color: var(--wn-accent);
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.25),
+                        0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Mientras se elige la ubicación, el mapa muestra una mira. */
+        body.wn-manual-picking .leaflet-container,
+        body.wn-manual-picking .leaflet-container .leaflet-interactive {
+            cursor: crosshair !important;
         }
 
         .btn-wn-primary {
@@ -1535,6 +1595,14 @@ body:has(#map) {
                 left: calc(var(--wn-navbar-width) + 32px);
                 width: 280px;
             }
+
+            .wn-manual-locate {
+                left: calc(var(--wn-navbar-width) + 32px + 280px + 12px);
+            }
+
+            body.navbar-collapsed .wn-manual-locate {
+                left: calc(var(--wn-navbar-width-mini) + 32px + 280px + 12px);
+            }
         }
 
         @media (max-width: 768px) {
@@ -1574,6 +1642,25 @@ body:has(#map) {
 
             .wn-filters-body {
                 max-height: 50vh;
+            }
+
+            .wn-manual-locate,
+            body.navbar-collapsed .wn-manual-locate {
+                top: auto;
+                left: auto;
+                right: 16px;
+                /* Por encima del panel de filtros cerrado
+                   (72px de separación inferior + 68px de alto + 12px). */
+                bottom: 152px;
+                width: 46px;
+                height: 46px;
+                border-radius: 14px;
+            }
+
+            /* Con el panel abierto ocupa toda la parte inferior:
+               se oculta el botón para no tapar los filtros. */
+            .wn-filters.open ~ .wn-manual-locate {
+                display: none;
             }
 
             .wn-results-badge {
@@ -1648,6 +1735,12 @@ body:has(#map) {
                 left: 8px;
                 right: 8px;
                 bottom: 8px;
+            }
+
+            .wn-manual-locate,
+            body.navbar-collapsed .wn-manual-locate {
+                right: 12px;
+                bottom: 152px;
             }
 
             .wn-results-badge {

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
-use App\Models\Entrevista;
 use App\Models\EstadoPostulacion;
 use App\Models\HistorialEstado;
 use App\Models\Notificacion;
@@ -13,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -31,7 +31,7 @@ class ApplicationController extends Controller
         $postulaciones = $this->postulacionesDelCandidato()->get();
 
         $applications = [];
-        $stats = ['total' => 0, 'registered' => 0, 'in_review' => 0, 'accepted' => 0, 'rejected' => 0, 'withdrawn' => 0];
+        $stats = ['total' => 0, 'registered' => 0, 'in_review' => 0, 'interview' => 0, 'rejected' => 0, 'withdrawn' => 0];
 
         foreach ($postulaciones as $postulacion) {
             $app = $this->buildApplication($postulacion);
@@ -99,6 +99,10 @@ class ApplicationController extends Controller
         ]);
 
         $this->registrarHistorial($postulacion, 1, 'Postulación enviada por el candidato.');
+        $this->auditar('postularse', 'postulacion', (int) $postulacion->id_postulacion, null, [
+            'id_oferta' => (int) $oferta->id_oferta,
+            'titulo_oferta' => $oferta->titulo,
+        ]);
 
         $empresa = $oferta->empleador->nombre_empresa ?? 'la empresa';
         Notificacion::query()->create([
@@ -195,10 +199,16 @@ class ApplicationController extends Controller
             return null;
         }
 
+        $estadoAnterior = (int) $postulacion->id_estado_post;
         $postulacion->id_estado_post = 5; // Retirada
         $postulacion->save();
 
         $this->registrarHistorial($postulacion, 5, 'Postulación retirada por el candidato.');
+        $this->auditar('retirar_postulacion', 'postulacion', (int) $postulacion->id_postulacion, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => 5,
+        ]);
 
         $oferta = $postulacion->oferta;
         Notificacion::query()->create([
@@ -249,11 +259,11 @@ class ApplicationController extends Controller
         $applied = Carbon::parse($postulacion->fecha_postulacion ?? now());
 
         // Mapa id_estado_post -> presentacion (clases del CSS).
-        // 2 (En revisión) y 6 (Entrevista) comparten grupo "review" en las tabs.
+        // El 3 es un estado histórico ("Aceptada"): ya no se genera y se
+        // muestra como Entrevista, igual que el 6.
         $presentacion = match ((int) $postulacion->id_estado_post) {
             2 => ['status' => 'review', 'label' => 'En revisión', 'icon' => 'hourglass-split'],
-            6 => ['status' => 'review', 'label' => 'Entrevista', 'icon' => 'calendar-event'],
-            3 => ['status' => 'accepted', 'label' => 'Aceptada', 'icon' => 'check-circle-fill'],
+            6, 3 => ['status' => 'interview', 'label' => 'Entrevista', 'icon' => 'calendar-event'],
             4 => ['status' => 'rejected', 'label' => 'Rechazada', 'icon' => 'x-circle-fill'],
             5 => ['status' => 'withdrawn', 'label' => 'Retirada', 'icon' => 'box-arrow-right'],
             default => ['status' => 'registered', 'label' => 'Registrada', 'icon' => 'send'],
@@ -262,16 +272,22 @@ class ApplicationController extends Controller
         $estado = (int) $postulacion->id_estado_post;
         $empresaNombre = $empresa?->nombre_empresa ?? '—';
 
+        // Logo de la empresa (con fallback a iniciales si no hay o no existe el archivo).
+        $companyLogo = null;
+        if ($empresa?->logo && Storage::disk('public')->exists($empresa->logo)) {
+            $companyLogo = asset('storage/' . $empresa->logo);
+        }
+
         $notas = [
             1 => 'Tu postulación fue registrada correctamente. Pronto comenzará la revisión.',
             2 => $empresaNombre . ' está revisando tu postulación. Te notificaremos cuando haya novedades.',
             6 => $empresaNombre . ' te convocó a una entrevista. Revisá "Mis entrevistas" para más información.',
-            3 => '¡Felicitaciones! ' . $empresaNombre . ' aceptó tu postulación. Revisá tus entrevistas para más información.',
+            3 => $empresaNombre . ' te convocó a una entrevista. Revisá "Mis entrevistas" para más información.',
             4 => 'Lamentablemente no fuiste seleccionado. ¡Seguí intentando con otras ofertas!',
             5 => 'Retiraste tu postulación de este proceso de selección.',
         ];
 
-        $timeline = $this->buildTimeline($estado, $postulacion->entrevistas->isNotEmpty());
+        $timeline = $this->buildTimeline($estado);
 
         $actions = [];
         // Ver oferta → deep-link al mapa con la ubicación real.
@@ -296,7 +312,7 @@ class ApplicationController extends Controller
             $actions[] = ['kind' => 'secondary', 'tag' => 'a', 'icon' => 'building', 'label' => 'Ver empresa', 'href' => 'company:' . $empresa->id_empleador];
         }
         // Se puede retirar mientras el proceso no esté cerrado.
-        if (in_array($estado, [1, 2, 6], true)) {
+        if (in_array($estado, [1, 2, 3, 6], true)) {
             $actions[] = ['kind' => 'danger', 'tag' => 'button', 'icon' => 'x-circle', 'label' => 'Retirar', 'href' => null];
         }
 
@@ -306,6 +322,7 @@ class ApplicationController extends Controller
             'title' => $oferta->titulo ?? 'Oferta eliminada',
             'company' => $empresaNombre,
             'companyInitials' => SavedOfferController::initials($empresaNombre),
+            'companyLogo' => $companyLogo,
             'location' => SavedOfferController::locationLabel($oferta),
             'appliedAt' => 'Postulada ' . $applied->locale('es')->diffForHumans(),
             'status' => $presentacion['status'],
@@ -318,43 +335,34 @@ class ApplicationController extends Controller
     }
 
     /** Pasos del timeline según el estado actual (clases done/current/rejected). */
-    private function buildTimeline(int $estado, bool $tieneEntrevista): array
+    private function buildTimeline(int $estado): array
     {
         $chequear = fn (string $label) => ['label' => $label, 'state' => 'done', 'icon' => 'check'];
         $pendiente = fn (string $label, string $icon = 'circle') => ['label' => $label, 'state' => '', 'icon' => $icon];
 
         return match ($estado) {
-            3 => [ // Aceptada
-                $chequear('Registrada'),
-                $chequear('En revisión'),
-                ['label' => 'Entrevista', 'state' => $tieneEntrevista ? 'done' : '', 'icon' => $tieneEntrevista ? 'check' : 'circle'],
-                ['label' => 'Aceptada', 'state' => 'current', 'icon' => 'check'],
-            ],
-            4 => [ // Rechazada
+            4 => [ // Rechazada: resultado final negativo
                 $chequear('Registrada'),
                 $chequear('En revisión'),
                 ['label' => 'Rechazada', 'state' => 'rejected', 'icon' => 'x'],
             ],
-            5 => [ // Retirada
+            5 => [ // Retirada por el candidato
                 $chequear('Registrada'),
                 ['label' => 'Retirada', 'state' => 'rejected', 'icon' => 'x'],
             ],
-            6 => [ // En entrevista
+            6, 3 => [ // Entrevista: resultado final positivo (3 es legado)
                 $chequear('Registrada'),
                 $chequear('En revisión'),
                 ['label' => 'Entrevista', 'state' => 'current', 'icon' => 'calendar-event'],
-                $pendiente('Resultado'),
             ],
             2 => [ // En revisión
                 $chequear('Registrada'),
                 ['label' => 'En revisión', 'state' => 'current', 'icon' => 'hourglass-split'],
-                $pendiente('Entrevista'),
                 $pendiente('Resultado'),
             ],
             default => [ // Registrada
                 ['label' => 'Registrada', 'state' => 'current', 'icon' => 'send'],
                 $pendiente('En revisión'),
-                $pendiente('Entrevista'),
                 $pendiente('Resultado'),
             ],
         };

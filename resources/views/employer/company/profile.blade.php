@@ -26,7 +26,11 @@
         @endif
 
         <div class="wn-company-header">
-            <div class="wn-company-cover"></div>
+            <div class="wn-company-cover" @if($bannerUrl) style="background-image: url('{{ $bannerUrl }}');" @endif>
+                <button class="wn-company-cover-edit" title="Cambiar banner" type="button" data-modal-open="modal-banner">
+                    <i class="bi bi-camera-fill"></i> Cambiar banner
+                </button>
+            </div>
 
             <div class="wn-company-info">
                 <div class="wn-company-logo-wrapper">
@@ -44,10 +48,11 @@
                     <div class="wn-company-name-row">
                         <h1 class="wn-company-name">{{ $company['name'] }}</h1>
                     </div>
+                    <p class="wn-company-headline">{{ $company['descripcion'] ?: 'Todavía no cargaste la descripción de tu empresa.' }}</p>
 
                     <div class="wn-company-meta">
                         <span><i class="bi bi-card-text"></i> RUC: {{ $company['ruc'] ?? '—' }}</span>
-                        <span><i class="bi bi-geo-alt-fill"></i> {{ $sede?->ubicacion ? $sede->ubicacion->ciudad . ', ' . $sede->ubicacion->pais : 'Sin ubicación' }}</span>
+                        <span><i class="bi bi-geo-alt-fill"></i> {{ $sede?->ubicacion ? $sede->ubicacion->ciudad . ', ' . $sede->ubicacion->pais : ($company['ubicacion'] ?: 'Sin ubicación') }}</span>
                         <span><i class="bi bi-envelope-fill"></i> {{ $company['email'] }}</span>
                         <span><i class="bi bi-telephone-fill"></i> {{ $company['telefono'] ?? '—' }}</span>
                         <span><i class="bi bi-globe"></i> {{ $company['sitioWeb'] ?? '—' }}</span>
@@ -56,12 +61,6 @@
                     <div class="wn-company-actions">
                         <button class="btn-wn-primary" type="button" data-modal-open="modal-empresa">
                             <i class="bi bi-pencil"></i> Editar empresa
-                        </button>
-                        <a class="btn-wn-secondary" href="{{ route('candidate.company.show', Auth::user()->empleador->id_empleador) }}">
-                            <i class="bi bi-eye"></i> Ver perfil público
-                        </a>
-                        <button class="btn-wn-secondary" type="button" data-share-url="{{ route('candidate.company.show', Auth::user()->empleador->id_empleador) }}">
-                            <i class="bi bi-share"></i> Compartir
                         </button>
                     </div>
                 </div>
@@ -92,33 +91,6 @@
             </p>
         </section>
 
-        <section class="wn-stats">
-            @foreach($stats as $stat)
-                <div class="wn-stat-card">
-                    <div class="wn-stat-icon {{ $stat['modifier'] }}"><i class="bi bi-{{ $stat['icon'] }}"></i></div>
-                    <div class="wn-stat-info">
-                        <div class="wn-stat-value">{{ $stat['value'] }}</div>
-                        <div class="wn-stat-label">{{ $stat['label'] }}</div>
-                    </div>
-                </div>
-            @endforeach
-        </section>
-
-        <section class="wn-section">
-            <div class="wn-section-header">
-                <h2 class="wn-section-title">
-                    <i class="bi bi-file-text"></i>
-                    Descripción institucional
-                </h2>
-                <button class="wn-add-btn" type="button" data-modal-open="modal-descripcion">
-                    <i class="bi bi-pencil"></i> Editar
-                </button>
-            </div>
-            <div class="wn-company-description">
-                {{ $company['descripcion'] ?? 'Todavía no cargaste la descripción de tu empresa.' }}
-            </div>
-        </section>
-
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -131,7 +103,7 @@
             </div>
             <div class="wn-personal-grid">
                 <div class="wn-personal-item">
-                    <div class="wn-personal-label"><i class="bi bi-building"></i> Razón social</div>
+                    <div class="wn-personal-label"><i class="bi bi-building"></i> Nombre visible</div>
                     <div class="wn-personal-value">{{ $company['name'] }}</div>
                 </div>
                 <div class="wn-personal-item">
@@ -141,6 +113,10 @@
                 <div class="wn-personal-item">
                     <div class="wn-personal-label"><i class="bi bi-globe"></i> Sitio web</div>
                     <div class="wn-personal-value">{{ $company['sitioWeb'] ?? '—' }}</div>
+                </div>
+                <div class="wn-personal-item">
+                    <div class="wn-personal-label"><i class="bi bi-geo-alt"></i> Ubicación declarada</div>
+                    <div class="wn-personal-value">{{ $company['ubicacion'] ?: '—' }}</div>
                 </div>
                 <div class="wn-personal-item">
                     <div class="wn-personal-label"><i class="bi bi-envelope"></i> Email de la cuenta</div>
@@ -231,7 +207,7 @@
                     <div class="wn-modal-body">
                         <div class="wn-form-row">
                             <div>
-                                <label class="wn-label" for="e-nombre">Razón social *</label>
+                                <label class="wn-label" for="e-nombre">Nombre visible *</label>
                                 <input class="wn-input" id="e-nombre" type="text" name="nombre_empresa" value="{{ old('nombre_empresa', $company['name']) }}" required maxlength="100">
                             </div>
                             <div>
@@ -250,31 +226,21 @@
                                 <input class="wn-input" id="e-telefono" type="text" name="telefono" value="{{ old('telefono', $company['telefono']) }}" maxlength="20" placeholder="Ej: +595 71 200 300">
                             </div>
                         </div>
-                        <div>
-                            <label class="wn-label" for="e-web">Sitio web</label>
-                            <input class="wn-input" id="e-web" type="text" name="sitio_web" value="{{ old('sitio_web', $company['sitioWeb']) }}" maxlength="255" placeholder="Ej: www.miempresa.com.py">
+                        <div class="wn-form-row">
+                            <div>
+                                <label class="wn-label" for="e-web">Sitio web</label>
+                                <input class="wn-input" id="e-web" type="text" name="sitio_web" value="{{ old('sitio_web', $company['sitioWeb']) }}" maxlength="255" placeholder="Ej: www.miempresa.com.py">
+                            </div>
+                            <div>
+                                <label class="wn-label" for="e-ubicacion">Ubicación</label>
+                                <input class="wn-input" id="e-ubicacion" type="text" name="ubicacion" value="{{ old('ubicacion', $company['ubicacion']) }}" maxlength="255" placeholder="Ej: Encarnación, Paraguay">
+                            </div>
                         </div>
-                    </div>
-                    <div class="wn-modal-footer">
-                        <button class="btn-wn-secondary" type="button" data-modal-close>Cancelar</button>
-                        <button class="btn-wn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar cambios</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Descripción institucional --}}
-        <div class="wn-modal-backdrop" id="modal-descripcion">
-            <div class="wn-modal" role="dialog" aria-modal="true">
-                <div class="wn-modal-header">
-                    <h3 class="wn-modal-title">Descripción institucional</h3>
-                    <button class="wn-modal-close" type="button" data-modal-close><i class="bi bi-x-lg"></i></button>
-                </div>
-                <form method="POST" action="{{ route('employer.company.descripcion') }}">
-                    @csrf
-                    <div class="wn-modal-body">
-                        <label class="wn-label" for="d-descripcion">Contale a los candidatos quiénes son</label>
-                        <textarea class="wn-textarea" id="d-descripcion" name="descripcion" maxlength="3000" rows="6" placeholder="A qué se dedica la empresa, su misión, el equipo, lo que ofrecen...">{{ old('descripcion', $company['descripcion']) }}</textarea>
+                        <div>
+                            <label class="wn-label" for="e-descripcion">Descripción</label>
+                            <textarea class="wn-textarea" id="e-descripcion" name="descripcion" maxlength="3000" rows="4" placeholder="Contale a los candidatos quiénes son...">{{ old('descripcion', $company['descripcion']) }}</textarea>
+                            <p class="wn-field-hint">Se muestra debajo del nombre de la empresa.</p>
+                        </div>
                     </div>
                     <div class="wn-modal-footer">
                         <button class="btn-wn-secondary" type="button" data-modal-close>Cancelar</button>
@@ -294,7 +260,7 @@
                 <form method="POST" action="{{ route('employer.company.logo') }}" enctype="multipart/form-data" class="wn-logo-form">
                     @csrf
                     <div class="wn-modal-body">
-                        <p class="wn-modal-text">Elegí una imagen cuadrada (JPG, PNG o WebP, hasta 2 MB). Se muestra como logo de tu empresa en el perfil y en tus ofertas.</p>
+                        <p class="wn-modal-text">Elegí una imagen cuadrada (JPG, PNG o WebP, hasta 2 MB). Si es más grande, se optimiza automáticamente. Se muestra como logo de tu empresa en el perfil y en tus ofertas.</p>
                         <input class="wn-input wn-logo-input-file" type="file" name="logo_file" accept=".jpg,.jpeg,.png,.webp" required>
                     </div>
                     <div class="wn-modal-footer">
@@ -307,6 +273,35 @@
                         @csrf
                         <div class="wn-modal-footer wn-modal-footer-top">
                             <button class="btn-wn-secondary" type="submit"><i class="bi bi-trash"></i> Quitar logo actual</button>
+                        </div>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        {{-- Banner de fondo --}}
+        <div class="wn-modal-backdrop" id="modal-banner">
+            <div class="wn-modal" role="dialog" aria-modal="true">
+                <div class="wn-modal-header">
+                    <h3 class="wn-modal-title">Banner de fondo</h3>
+                    <button class="wn-modal-close" type="button" data-modal-close><i class="bi bi-x-lg"></i></button>
+                </div>
+                <form method="POST" action="{{ route('employer.company.banner') }}" enctype="multipart/form-data" class="wn-logo-form">
+                    @csrf
+                    <div class="wn-modal-body">
+                        <p class="wn-modal-text">Elegí una imagen panorámica (JPG, PNG o WebP, hasta 2 MB). Si es más grande, se optimiza automáticamente. Se usa de fondo en tu perfil y como imagen de tus ofertas en el mapa.</p>
+                        <input class="wn-input wn-logo-input-file" type="file" name="banner_file" accept=".jpg,.jpeg,.png,.webp" required>
+                    </div>
+                    <div class="wn-modal-footer">
+                        <button class="btn-wn-secondary" type="button" data-modal-close>Cancelar</button>
+                        <button class="btn-wn-primary" type="submit"><i class="bi bi-upload"></i> Cargar banner</button>
+                    </div>
+                </form>
+                @if($bannerUrl)
+                    <form method="POST" action="{{ route('employer.company.banner.destroy') }}" class="wn-confirm-form wn-logo-remove-form">
+                        @csrf
+                        <div class="wn-modal-footer wn-modal-footer-top">
+                            <button class="btn-wn-secondary" type="submit"><i class="bi bi-trash"></i> Quitar banner actual</button>
                         </div>
                     </form>
                 @endif

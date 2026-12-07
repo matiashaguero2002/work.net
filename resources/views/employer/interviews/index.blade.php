@@ -42,10 +42,12 @@
 
         {{-- FILTROS --}}
         <section class="wn-filters" aria-label="Filtros de entrevistas">
-            <div class="wn-filter-group wn-filter-search">
+            <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
-                <i class="bi bi-search"></i>
-                <input type="text" id="filterSearch" class="wn-filter-input" placeholder="Candidato u oferta...">
+                <div class="wn-filter-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="filterSearch" class="wn-filter-input" placeholder="Candidato u oferta...">
+                </div>
             </div>
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterStatus">Estado</label>

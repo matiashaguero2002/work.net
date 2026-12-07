@@ -11,12 +11,12 @@ use App\Models\Idioma;
 use App\Models\NivelIdioma;
 use App\Models\Titulo;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -36,8 +36,9 @@ class ProfileController extends Controller
         $profile = [
             'name' => $usuario->nombre,
             'initials' => SavedOfferController::initials($usuario->nombre ?? ''),
-            'headline' => $perfil ? Str::limit($perfil, 120) : 'Candidato en Work.net',
+            'headline' => $perfil ?: 'Candidato en Work.net',
             'email' => $usuario->email,
+            'telefono' => $candidato->telefono,
             'location' => $candidato->nacionalidad,
             'birthdate' => $candidato->fecha_nacimiento
                 ? Carbon::parse($candidato->fecha_nacimiento)->format('d/m/Y')
@@ -159,6 +160,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', 'unique:usuario,email,' . $usuario->id_usuario . ',id_usuario'],
+            'telefono' => ['nullable', 'string', 'max:20'],
             'fecha_nacimiento' => ['nullable', 'date', 'before:today'],
             'genero' => ['nullable', 'string', 'max:30'],
             'nacionalidad' => ['nullable', 'string', 'max:80'],
@@ -168,10 +170,17 @@ class ProfileController extends Controller
             'perfil' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $antes = [
+            'nombre' => $usuario->nombre,
+            'email' => $usuario->email,
+            'telefono' => $candidato->telefono,
+        ];
+
         $usuario->nombre = $validated['nombre'];
         $usuario->email = $validated['email'];
         $usuario->save();
 
+        $candidato->telefono = $validated['telefono'];
         $candidato->fecha_nacimiento = $validated['fecha_nacimiento'];
         $candidato->genero = $validated['genero'];
         $candidato->nacionalidad = $validated['nacionalidad'];
@@ -180,6 +189,12 @@ class ProfileController extends Controller
         $candidato->es_estudiante = $request->boolean('es_estudiante');
         $candidato->perfil = $validated['perfil'];
         $candidato->save();
+
+        $this->auditar('editar_perfil', 'candidato', (int) $candidato->id_candidato, $antes, [
+            'nombre' => $usuario->nombre,
+            'email' => $usuario->email,
+            'telefono' => $candidato->telefono,
+        ]);
 
         return back()->with('success', 'Perfil actualizado correctamente.');
     }
@@ -198,10 +213,22 @@ class ProfileController extends Controller
             'universidad' => ['nullable', 'string', 'max:120'],
         ]);
 
+        $antes = [
+            'estado_laboral' => $candidato->estado_laboral,
+            'es_estudiante' => $candidato->es_estudiante,
+            'universidad' => $candidato->universidad,
+        ];
+
         $candidato->estado_laboral = $validated['estado_laboral'];
         $candidato->es_estudiante = $request->boolean('es_estudiante');
         $candidato->universidad = $validated['universidad'];
         $candidato->save();
+
+        $this->auditar('actualizar_situacion_laboral', 'candidato', (int) $candidato->id_candidato, $antes, [
+            'estado_laboral' => $candidato->estado_laboral,
+            'es_estudiante' => $candidato->es_estudiante,
+            'universidad' => $candidato->universidad,
+        ]);
 
         return back()->with('success', 'Situación laboral actualizada correctamente.');
     }
@@ -214,9 +241,13 @@ class ProfileController extends Controller
     {
         $datos = $this->validarExperiencia($request);
 
-        Experiencia::query()->create([
+        $experiencia = Experiencia::query()->create([
             'id_candidato' => Auth::user()->candidato->id_candidato,
             ...$datos,
+        ]);
+        $this->auditar('agregar_experiencia', 'experiencia', (int) $experiencia->id_experiencia, null, [
+            'puesto' => $datos['puesto'],
+            'empresa' => $datos['empresa'],
         ]);
 
         return back()->with('success', 'Experiencia agregada correctamente.');
@@ -233,13 +264,30 @@ class ProfileController extends Controller
             return back()->withErrors(['experiencia' => 'La experiencia no existe.']);
         }
 
+        $antes = ['puesto' => $experiencia->puesto, 'empresa' => $experiencia->empresa];
         $experiencia->update($this->validarExperiencia($request));
+        $this->auditar('editar_experiencia', 'experiencia', (int) $experiencia->id_experiencia, $antes, [
+            'puesto' => $experiencia->puesto,
+            'empresa' => $experiencia->empresa,
+        ]);
 
         return back()->with('success', 'Experiencia actualizada correctamente.');
     }
 
     public function experienciaDestroy(int $idExperiencia): RedirectResponse
     {
+        $experiencia = Experiencia::query()
+            ->where('id_experiencia', $idExperiencia)
+            ->where('id_candidato', Auth::user()->candidato->id_candidato)
+            ->first();
+
+        if ($experiencia) {
+            $this->auditar('eliminar_experiencia', 'experiencia', (int) $idExperiencia, [
+                'puesto' => $experiencia->puesto,
+                'empresa' => $experiencia->empresa,
+            ], null);
+        }
+
         Experiencia::query()
             ->where('id_experiencia', $idExperiencia)
             ->where('id_candidato', Auth::user()->candidato->id_candidato)
@@ -284,9 +332,14 @@ class ProfileController extends Controller
 
     public function tituloStore(Request $request): RedirectResponse
     {
-        Titulo::query()->create([
+        $datos = $this->validarTitulo($request);
+        $titulo = Titulo::query()->create([
             'id_candidato' => Auth::user()->candidato->id_candidato,
-            ...$this->validarTitulo($request),
+            ...$datos,
+        ]);
+        $this->auditar('agregar_formacion', 'titulo', (int) $titulo->id_titulo, null, [
+            'nombre' => $datos['nombre'],
+            'institucion' => $datos['institucion'],
         ]);
 
         return back()->with('success', 'Formación académica agregada correctamente.');
@@ -303,13 +356,30 @@ class ProfileController extends Controller
             return back()->withErrors(['titulo' => 'El registro no existe.']);
         }
 
+        $antes = ['nombre' => $titulo->nombre, 'institucion' => $titulo->institucion];
         $titulo->update($this->validarTitulo($request));
+        $this->auditar('editar_formacion', 'titulo', (int) $titulo->id_titulo, $antes, [
+            'nombre' => $titulo->nombre,
+            'institucion' => $titulo->institucion,
+        ]);
 
         return back()->with('success', 'Formación académica actualizada correctamente.');
     }
 
     public function tituloDestroy(int $idTitulo): RedirectResponse
     {
+        $titulo = Titulo::query()
+            ->where('id_titulo', $idTitulo)
+            ->where('id_candidato', Auth::user()->candidato->id_candidato)
+            ->first();
+
+        if ($titulo) {
+            $this->auditar('eliminar_formacion', 'titulo', (int) $idTitulo, [
+                'nombre' => $titulo->nombre,
+                'institucion' => $titulo->institucion,
+            ], null);
+        }
+
         Titulo::query()
             ->where('id_titulo', $idTitulo)
             ->where('id_candidato', Auth::user()->candidato->id_candidato)
@@ -354,17 +424,23 @@ class ProfileController extends Controller
 
         $habilidad = ucfirst(mb_strtolower(trim($validated['habilidad'])));
 
-        // Catálogo de aptitudes: existe (aunque cambien mayúsculas) → se usa; no existe → se crea.
-        $aptitud = Aptitud::query()
-            ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($habilidad)])
-            ->first();
+        // Catálogo de aptitudes: se reutiliza aunque cambien mayúsculas o acentos.
+        $aptitud = static::buscarAptitud($habilidad);
 
         if (! $aptitud) {
-            $aptitud = Aptitud::query()->create([
-                'nombre' => $habilidad,
-                'tipo' => 'Habilidad',
-                'activo' => true,
-            ]);
+            try {
+                $aptitud = Aptitud::query()->create([
+                    'nombre' => $habilidad,
+                    'tipo' => 'Habilidad',
+                    'activo' => true,
+                ]);
+            } catch (UniqueConstraintViolationException $e) {
+                // Otro proceso la creó al mismo tiempo: la buscamos de nuevo.
+                $aptitud = static::buscarAptitud($habilidad);
+                if (! $aptitud) {
+                    throw $e;
+                }
+            }
         }
 
         if ($candidato->aptitudes()->where('aptitud.id_aptitud', $aptitud->id_aptitud)->exists()) {
@@ -372,6 +448,10 @@ class ProfileController extends Controller
         }
 
         $candidato->aptitudes()->attach($aptitud->id_aptitud, [
+            'nivel' => $validated['nivel'] ?? 'Intermedio',
+        ]);
+        $this->auditar('agregar_habilidad', 'candidato_aptitud', (int) $aptitud->id_aptitud, null, [
+            'habilidad' => $aptitud->nombre,
             'nivel' => $validated['nivel'] ?? 'Intermedio',
         ]);
 
@@ -389,12 +469,19 @@ class ProfileController extends Controller
         }
 
         $candidato->aptitudes()->updateExistingPivot($idAptitud, ['nivel' => $validated['nivel']]);
+        $this->auditar('cambiar_nivel_habilidad', 'candidato_aptitud', (int) $idAptitud, null, [
+            'nivel' => $validated['nivel'],
+        ]);
 
         return back()->with('success', 'Nivel de la habilidad actualizado.');
     }
 
     public function habilidadDestroy(int $idAptitud): RedirectResponse
     {
+        $this->auditar('eliminar_habilidad', 'candidato_aptitud', (int) $idAptitud, [
+            'id_aptitud' => (int) $idAptitud,
+        ], null);
+
         Auth::user()->candidato->aptitudes()->detach($idAptitud);
 
         return back()->with('success', 'Habilidad eliminada correctamente.');
@@ -414,18 +501,33 @@ class ProfileController extends Controller
         $candidato = Auth::user()->candidato;
 
         $nombreIdioma = ucfirst(mb_strtolower(trim($validated['idioma'])));
-        $nombreLimpio = preg_replace('/\W+/', '', mb_strtolower($nombreIdioma)) ?? '';
-        $codigoIso = substr($nombreLimpio, 0, 3) ?: 'xx';
 
-        $idioma = Idioma::query()
-            ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($nombreIdioma)])
-            ->first();
+        // Reutilizamos el idioma del catálogo aunque se escriba con otra
+        // mayúscula o sin acento (Guaraní / Guarani). Así se puede borrar y
+        // volver a agregar sin duplicados ni errores de PK.
+        $idioma = static::buscarIdioma($nombreIdioma);
 
         if (! $idioma) {
-            $idioma = Idioma::query()->create([
-                'nombre' => $nombreIdioma,
-                'codigo_iso' => $codigoIso,
-            ]);
+            $normalizado = static::normalizarCatalogo($nombreIdioma);
+            $base = preg_replace('/[^a-z]/', '', $normalizado) ?: 'xx';
+            $codigoIso = substr($base, 0, 3);
+            $sufijo = 0;
+            while (Idioma::query()->where('codigo_iso', $codigoIso)->exists()) {
+                $sufijo++;
+                $codigoIso = substr($base, 0, 2) . $sufijo;
+            }
+
+            try {
+                $idioma = Idioma::query()->create([
+                    'nombre' => $nombreIdioma,
+                    'codigo_iso' => $codigoIso,
+                ]);
+            } catch (UniqueConstraintViolationException $e) {
+                $idioma = static::buscarIdioma($nombreIdioma);
+                if (! $idioma) {
+                    throw $e;
+                }
+            }
         }
 
         if ($candidato->idiomas()->where('idioma.id_idioma', $idioma->id_idioma)->exists()) {
@@ -433,12 +535,20 @@ class ProfileController extends Controller
         }
 
         $candidato->idiomas()->attach($idioma->id_idioma, ['id_nivel' => $validated['id_nivel']]);
+        $this->auditar('agregar_idioma', 'candidato_idioma', (int) $idioma->id_idioma, null, [
+            'idioma' => $idioma->nombre,
+            'id_nivel' => (int) $validated['id_nivel'],
+        ]);
 
         return back()->with('success', 'Idioma agregado correctamente.');
     }
 
     public function idiomaDestroy(int $idIdioma): RedirectResponse
     {
+        $this->auditar('eliminar_idioma', 'candidato_idioma', (int) $idIdioma, [
+            'id_idioma' => (int) $idIdioma,
+        ], null);
+
         Auth::user()->candidato->idiomas()->detach($idIdioma);
 
         return back()->with('success', 'Idioma eliminado correctamente.');
@@ -466,6 +576,9 @@ class ProfileController extends Controller
         $candidato->cv = $path;
         $candidato->cv_fecha_act = now();
         $candidato->save();
+        $this->auditar('cargar_cv', 'candidato', (int) $candidato->id_candidato, null, [
+            'archivo' => basename($path),
+        ]);
 
         return back()->with('success', 'CV cargado correctamente.');
     }
@@ -475,9 +588,13 @@ class ProfileController extends Controller
         $candidato = Auth::user()->candidato;
 
         if ($candidato->cv) {
+            $archivo = basename($candidato->cv);
             Storage::disk('public')->delete($candidato->cv);
             $candidato->cv = null;
             $candidato->save();
+            $this->auditar('eliminar_cv', 'candidato', (int) $candidato->id_candidato, [
+                'archivo' => $archivo,
+            ], null);
         }
 
         return back()->with('success', 'CV eliminado correctamente.');
@@ -492,6 +609,42 @@ class ProfileController extends Controller
         }
 
         return Storage::disk('public')->download($candidato->cv);
+    }
+
+    /**
+     * Normaliza un nombre de catálogo: minúsculas y sin acentos.
+     * Sirve para reutilizar "Guaraní" aunque se escriba "Guarani".
+     */
+    private static function normalizarCatalogo(string $texto): string
+    {
+        $texto = mb_strtolower(trim($texto));
+
+        return strtr($texto, [
+            'á' => 'a', 'à' => 'a', 'â' => 'a', 'ä' => 'a',
+            'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i',
+            'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'ö' => 'o',
+            'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u',
+            'ñ' => 'n', 'ç' => 'c', 'ý' => 'y', 'ÿ' => 'y',
+        ]);
+    }
+
+    private static function buscarAptitud(string $nombre): ?Aptitud
+    {
+        $normalizado = static::normalizarCatalogo($nombre);
+
+        return Aptitud::query()->get()->first(
+            fn (Aptitud $aptitud) => static::normalizarCatalogo($aptitud->nombre) === $normalizado
+        );
+    }
+
+    private static function buscarIdioma(string $nombre): ?Idioma
+    {
+        $normalizado = static::normalizarCatalogo($nombre);
+
+        return Idioma::query()->get()->first(
+            fn (Idioma $idioma) => static::normalizarCatalogo($idioma->nombre) === $normalizado
+        );
     }
 
     // ============================================

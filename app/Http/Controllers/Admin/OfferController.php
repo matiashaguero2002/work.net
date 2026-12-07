@@ -365,6 +365,7 @@ class OfferController extends Controller
 
         $oferta->id_estado_oferta = 2; // Pausada
         $oferta->save();
+        $this->auditar('pausar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 1], ['estado' => 2]);
 
         return response()->json([
             'ok' => true,
@@ -385,6 +386,7 @@ class OfferController extends Controller
 
         $oferta->id_estado_oferta = 1; // Activa
         $oferta->save();
+        $this->auditar('reactivar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 2], ['estado' => 1]);
 
         return response()->json([
             'ok' => true,
@@ -398,6 +400,11 @@ class OfferController extends Controller
     public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $oferta = Oferta::findOrFail($id);
+
+        $this->auditar('eliminar_oferta', 'oferta', (int) $oferta->id_oferta, [
+            'titulo' => $oferta->titulo,
+            'id_empleador' => (int) $oferta->id_empleador,
+        ], null);
 
         // Eliminar registros dependientes para no romper la integridad referencial
         DB::table('requisito_oferta')->where('id_oferta', $id)->delete();
@@ -421,9 +428,11 @@ class OfferController extends Controller
             return response()->json(['ok' => false, 'message' => 'La oferta ya no está activa.'], 422);
         }
 
+        $estadoAnterior = (int) $oferta->id_estado_oferta;
         $oferta->id_estado_oferta = 3; // Cerrada
         $oferta->fecha_cierre = now();
         $oferta->save();
+        $this->auditar('cerrar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => $estadoAnterior], ['estado' => 3]);
 
         return response()->json([
             'ok' => true,

@@ -86,6 +86,8 @@
             font-size: 0.95rem;
             color: var(--wn-text-muted);
             margin: 0 0 12px 0;
+            line-height: 1.55;
+            white-space: pre-line;
         }
 
 
@@ -351,7 +353,8 @@
 
         /* Chips de habilidades */
         .wn-chips {
-            display: flex; flex-wrap: wrap; gap: 8px;
+            display: flex; flex-wrap: wrap; align-items: center;
+            gap: 10px 8px;
         }
 
 
@@ -606,7 +609,24 @@ body:has(.wn-profile-header) {
 }
 .wn-page-profile .wn-modal-close:hover { color: var(--wn-text); background-color: var(--wn-bg-elevated); }
 
-.wn-page-profile .wn-modal-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.wn-page-profile .wn-modal-body {
+    padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    max-height: calc(100vh - 200px);
+    scrollbar-width: thin;
+    scrollbar-color: #30363D transparent;
+}
+
+.wn-page-profile .wn-modal-body::-webkit-scrollbar { width: 10px; }
+.wn-page-profile .wn-modal-body::-webkit-scrollbar-track { background-color: transparent; }
+.wn-page-profile .wn-modal-body::-webkit-scrollbar-thumb {
+    background-color: #30363D; border-radius: 8px;
+}
+.wn-page-profile .wn-modal-body::-webkit-scrollbar-thumb:hover { background-color: #3D444D; }
+
+.wn-page-profile .wn-modal-header,
+.wn-page-profile .wn-modal-footer {
+    flex-shrink: 0;
+}
 
 .wn-page-profile .wn-modal-footer {
     display: flex; justify-content: flex-end; gap: 8px;
@@ -636,7 +656,8 @@ body:has(.wn-profile-header) {
 
 /* ====== Extras de tarjetas y chips ====== */
 .wn-tag-type {
-    display: inline-block; margin-left: 6px; padding: 2px 8px;
+    display: inline-block; flex-shrink: 0; white-space: nowrap;
+    margin: 2px 4px 0 auto; padding: 4px 10px;
     font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
     color: var(--wn-accent); background-color: rgba(31, 111, 235, 0.12);
     border: 1px solid rgba(31, 111, 235, 0.3); border-radius: 20px; vertical-align: middle;
@@ -661,6 +682,7 @@ body:has(.wn-profile-header) {
 
 @media (max-width: 640px) {
     .wn-form-row { grid-template-columns: 1fr; }
+    .wn-page-profile .wn-modal-body { max-height: calc(100dvh - 160px); }
 }
 
 /* ====== Modal abierto: el fondo difumina también el navbar ======

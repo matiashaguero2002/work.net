@@ -29,7 +29,7 @@
                     <span class="wn-sanction-option-content">
                         <i class="bi bi-check-circle"></i>
                         <strong>Sin sanción</strong>
-                        <small>Suspender sin fecha de finalización.</small>
+                        <small>No se aplica ninguna sanción a la cuenta.</small>
                     </span>
                 </label>
             </div>

@@ -618,9 +618,10 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
         const distanceRange = document.getElementById('distanceRange');
         const distanceValue = document.getElementById('distanceValue');
+        const formatKm = (value) => String(value).replace('.', ',') + ' km';
         if (distanceRange && distanceValue) {
             distanceRange.addEventListener('input', (e) => {
-                distanceValue.textContent = e.target.value + ' km';
+                distanceValue.textContent = formatKm(e.target.value);
                 // RF-07: el círculo de radio se actualiza en tiempo real
                 // mientras el usuario mueve el slider.
                 userState.radiusKm = parseFloat(e.target.value);
@@ -655,7 +656,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         // - Si se deniega el permiso, aviso y el mapa
         //   sigue funcionando con normalidad.
         // ============================================
-        const initialKm = distanceRange ? parseFloat(distanceRange.value) : 10;
+        const initialKm = distanceRange ? parseFloat(distanceRange.value) : 5;
 
         const userState = {
             lat: null,
@@ -664,6 +665,10 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             marker: null,
             circle: null,
             outsideCity: false,
+            // Ubicación elegida a mano en el mapa: ignora el GPS y manda
+            // sobre cualquier lectura posterior del dispositivo.
+            manual: false,
+            watchId: null,
         };
 
         // Ícono distintivo: círculo azul con ícono de persona.
@@ -677,7 +682,43 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             iconAnchor: [18, 18],
         });
 
-        function updateUserLocation(lat, lng) {
+        // Cuando la ubicación se elige a mano, el marcador se puede
+        // arrastrar para ajustar la posición fina.
+        function bindManualMarkerDrag(marker) {
+            marker.on('dragend', () => {
+                const pos = marker.getLatLng();
+
+                if (hasBoundary() && !isWithinEncarnacion(pos.lat, pos.lng)) {
+                    showGeoAlert(GEO_OUTSIDE_MSG);
+                    marker.setLatLng([userState.lat, userState.lng]);
+                    return;
+                }
+
+                userState.lat = pos.lat;
+                userState.lng = pos.lng;
+                if (userState.circle) userState.circle.setLatLng(pos);
+                applyAllFilters();
+                showGeoAlert('Ubicación actualizada. Ajustá la distancia máxima si querés acotar los resultados.', {
+                    persistent: false,
+                    icon: 'bi-geo-alt-fill',
+                    kind: 'info',
+                });
+            });
+        }
+
+        function updateUserLocation(lat, lng, options = {}) {
+            const manual = options.manual === true;
+
+            if (manual) {
+                userState.manual = true;
+                // Si había un seguimiento GPS activo, se detiene: la
+                // posición elegida en el mapa es la que manda.
+                if (userState.watchId !== null && 'geolocation' in navigator) {
+                    navigator.geolocation.clearWatch(userState.watchId);
+                    userState.watchId = null;
+                }
+            }
+
             // La búsqueda laboral está limitada a Encarnación: si la
             // ubicación real cae fuera del municipio, no se centra el mapa
             // ni se dibuja el radio; se muestran las ofertas de la ciudad.
@@ -707,14 +748,32 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             // "Obteniendo tu ubicación…" deja de ser necesario.
             hideGeoAlert();
 
+            // Si el marcador venía del GPS (no arrastrable), se recrea
+            // para poder moverlo cuando la ubicación es manual.
+            if (manual && userState.marker && !userState.marker.options.draggable) {
+                map.removeLayer(userState.marker);
+                userState.marker = null;
+                if (userState.circle) {
+                    map.removeLayer(userState.circle);
+                    userState.circle = null;
+                }
+            }
+
+            const draggable = manual || userState.manual;
+
             if (!userState.marker) {
                 userState.marker = L.marker([lat, lng], {
                     icon: userIcon,
                     zIndexOffset: 1000, // siempre por encima de las ofertas
                     keyboard: false,
-                    interactive: false,
-                    title: 'Tu ubicación actual',
+                    interactive: draggable,
+                    draggable,
+                    title: draggable ? 'Tu ubicación (manual)' : 'Tu ubicación actual',
                 }).addTo(map);
+
+                if (draggable) {
+                    bindManualMarkerDrag(userState.marker);
+                }
 
                 userState.circle = L.circle([lat, lng], {
                     radius: userState.radiusKm * 1000,
@@ -734,7 +793,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 }
             } else {
                 userState.marker.setLatLng([lat, lng]);
-                userState.circle.setLatLng([lat, lng]);
+                if (userState.circle) userState.circle.setLatLng([lat, lng]);
             }
 
             // Recalcular todos los filtros con la posición nueva
@@ -763,13 +822,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
         // ============================================
         // FILTROS COMPLETOS (100% funcionales)
-        // Búsqueda de texto, área laboral, modalidad,
-        // tipo de contrato, remuneración mínima y
-        // distancia máxima. Se combinan (AND) en cada
-        // "Aplicar".
+        // Búsqueda de texto, modalidad, tipo de contrato,
+        // remuneración mínima y distancia máxima. Se
+        // combinan (AND) en cada "Aplicar".
         // ============================================
         const filterSearch = document.getElementById('filterSearch');
-        const filterArea = document.getElementById('filterArea');
         const filterContract = document.getElementById('filterContract');
         const filterSalary = document.getElementById('filterSalary');
         const modalityInputs = Array.from(document.querySelectorAll('input[name="modality"]'));
@@ -818,12 +875,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 if (!haystack.includes(query)) return false;
             }
 
-            // 2) Área laboral (campo area de la oferta)
-            if (filterArea && filterArea.value && offer.area !== filterArea.value) {
-                return false;
-            }
-
-            // 3) Modalidad (chips presencial / remoto / híbrido)
+            // 2) Modalidad (chips presencial / remoto / híbrido)
             const selectedModalities = modalityInputs
                 .filter((input) => input.checked)
                 .map((input) => input.value);
@@ -833,13 +885,13 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 }
             }
 
-            // 4) Tipo de contrato
+            // 3) Tipo de contrato
             if (filterContract && filterContract.value) {
                 const expected = CONTRACT_LABELS[filterContract.value];
                 if (normalizeText(offer.contractType) !== expected) return false;
             }
 
-            // 5) Remuneración mínima (Gs.). Las ofertas con
+            // 4) Remuneración mínima (Gs.). Las ofertas con
             //    "A convenir" (salaryMin null) se ocultan cuando
             //    el usuario fijó un mínimo, porque no lo cumplen.
             if (filterSalary) {
@@ -851,7 +903,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 }
             }
 
-            // 6) Distancia máxima respecto a la ubicación del
+            // 5) Distancia máxima respecto a la ubicación del
             //    usuario (solo se filtra si ya la tenemos).
             if (userWithin === false) return false;
 
@@ -914,7 +966,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         if (filtersClear) {
             filtersClear.addEventListener('click', () => {
                 if (filterSearch) filterSearch.value = '';
-                if (filterArea) filterArea.value = '';
                 if (filterContract) filterContract.value = '';
                 if (filterSalary) filterSalary.value = '';
                 modalityInputs.forEach((input) => { input.checked = false; });
@@ -923,15 +974,77 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 });
 
                 if (distanceRange && distanceValue) {
-                    distanceRange.value = '10';
-                    distanceValue.textContent = '10 km';
+                    distanceRange.value = '5';
+                    distanceValue.textContent = '5 km';
                 }
-                userState.radiusKm = 10;
-                if (userState.circle) userState.circle.setRadius(10000);
+                userState.radiusKm = 5;
+                if (userState.circle) userState.circle.setRadius(5000);
 
                 applyAllFilters();
             });
         }
+
+        // ============================================
+        // UBICACIÓN MANUAL (sin GPS)
+        // Muchos equipos de escritorio no tienen GPS y los
+        // navegadores móviles pueden bloquear la geolocalización.
+        // Este botón permite colocar el marcador de ubicación
+        // haciendo clic en cualquier punto del mapa.
+        // ============================================
+        const manualLocationToggle = document.getElementById('manualLocationToggle');
+        let manualPickMode = false;
+
+        function setManualPickMode(active) {
+            manualPickMode = active;
+
+            if (manualLocationToggle) {
+                manualLocationToggle.classList.toggle('active', active);
+                manualLocationToggle.setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+
+            document.body.classList.toggle('wn-manual-picking', active);
+
+            if (active) {
+                showGeoAlert('Tocá el mapa para colocar tu ubicación. Después podés arrastrar el marcador para ajustarla.', {
+                    persistent: true,
+                    icon: 'bi-cursor-fill',
+                    kind: 'info',
+                });
+            } else {
+                hideGeoAlert();
+            }
+        }
+
+        if (manualLocationToggle) {
+            manualLocationToggle.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setManualPickMode(!manualPickMode);
+            });
+        }
+
+        map.on('click', (e) => {
+            if (!manualPickMode) return;
+
+            const { lat, lng } = e.latlng;
+
+            // La misma geovalla estricta del mapa: solo Encarnación.
+            if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
+                showGeoAlert('Ese punto está fuera del límite de Encarnación. Tocá dentro de la ciudad para colocar tu ubicación.', {
+                    persistent: true,
+                    icon: 'bi-geo-alt',
+                });
+                return;
+            }
+
+            updateUserLocation(lat, lng, { manual: true });
+            setManualPickMode(false);
+            showGeoAlert('Ubicación establecida. Podés arrastrar el marcador o ajustar la distancia máxima.', {
+                persistent: false,
+                icon: 'bi-geo-alt-fill',
+                kind: 'info',
+            });
+        });
 
         // Aviso del estado de la geolocalización (persistente,
         // con botón de cierre; reemplaza a alert que bloquea el mapa).
@@ -985,7 +1098,12 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         let geoDeniedReported = false;
 
         // Permisos / seguimiento de la posición real.
-        if ('geolocation' in navigator) {
+        // En HTTP por LAN el navegador móvil bloquea geolocation; no se pide
+        // el permiso para evitar un aviso de error innecesario.
+        const geoSeguro = window.isSecureContext
+            || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+        if ('geolocation' in navigator && geoSeguro) {
             showGeoAlert('Obteniendo tu ubicación…', {
                 persistent: true,
                 dismissible: false,
@@ -997,12 +1115,14 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             // (evita esperar el timeout de watchPosition).
             if (navigator.permissions && navigator.permissions.query) {
                 navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-                    if (status.state === 'denied' && userState.lat === null) {
+                    if (status.state === 'denied' && userState.lat === null
+                        && !manualPickMode && !userState.manual) {
                         geoDeniedReported = true;
                         showGeoAlert(GEO_DENIED_MSG);
                     }
                     status.addEventListener('change', () => {
-                        if (status.state === 'denied' && userState.lat === null) {
+                        if (status.state === 'denied' && userState.lat === null
+                            && !manualPickMode && !userState.manual) {
                             geoDeniedReported = true;
                             showGeoAlert(GEO_DENIED_MSG);
                         }
@@ -1011,13 +1131,18 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             }
 
             const onGeoSuccess = (position) => {
+                // Si el usuario ya eligió su ubicación a mano en el mapa,
+                // el GPS no debe moverla.
+                if (userState.manual) return;
                 geoDeniedReported = false;
                 updateUserLocation(position.coords.latitude, position.coords.longitude);
             };
 
             const onGeoFinalError = (err) => {
                 // No repetir el aviso en cada reintento de watchPosition.
-                if (geoDeniedReported || userState.lat !== null) return;
+                // Tampoco si el usuario está eligiendo su ubicación a mano.
+                if (geoDeniedReported || userState.lat !== null
+                    || manualPickMode || userState.manual) return;
                 geoDeniedReported = true;
                 console.warn('[Work.net] Geolocalización:', err.code, err.message);
                 showGeoAlert(err.code === err.PERMISSION_DENIED ? GEO_DENIED_MSG : GEO_ERROR_MSG);
@@ -1032,7 +1157,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             let watchId = navigator.geolocation.watchPosition(
                 onGeoSuccess,
                 (err) => {
-                    if (userState.lat !== null) return;
+                    if (userState.lat !== null || manualPickMode || userState.manual) return;
                     console.warn('[Work.net] Geolocalización (1er intento):', err.code, err.message);
 
                     if (!lowAccuracyRetry &&
@@ -1050,6 +1175,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                             onGeoFinalError,
                             { enableHighAccuracy: false, timeout: 25000, maximumAge: 60000 }
                         );
+                        userState.watchId = watchId;
                         return;
                     }
 
@@ -1057,7 +1183,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 },
                 { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
             );
-        } else {
+            userState.watchId = watchId;
+        } else if (!('geolocation' in navigator)) {
             showGeoAlert('Tu navegador no soporta geolocalización. El filtro de distancia está deshabilitado.');
         }
 

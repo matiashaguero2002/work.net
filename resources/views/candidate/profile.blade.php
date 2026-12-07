@@ -49,6 +49,12 @@
                         <i class="bi bi-envelope-fill"></i>
                         <span>{{ $profile['email'] }}</span>
                     </div>
+                    @if ($profile['telefono'])
+                        <div class="wn-profile-meta-item">
+                            <i class="bi bi-telephone-fill"></i>
+                            <span>{{ $profile['telefono'] }}</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </header>
@@ -100,6 +106,10 @@
                     <div class="wn-personal-value">{{ $profile['email'] }}</div>
                 </div>
                 <div class="wn-personal-item">
+                    <div class="wn-personal-label"><i class="bi bi-telephone"></i> Teléfono</div>
+                    <div class="wn-personal-value">{{ $profile['telefono'] ?: '—' }}</div>
+                </div>
+                <div class="wn-personal-item">
                     <div class="wn-personal-label"><i class="bi bi-calendar3"></i> Fecha de nacimiento</div>
                     <div class="wn-personal-value">{{ $profile['birthdate'] ?: '—' }}</div>
                 </div>
@@ -110,10 +120,6 @@
                 <div class="wn-personal-item">
                     <div class="wn-personal-label"><i class="bi bi-geo-alt"></i> Nacionalidad</div>
                     <div class="wn-personal-value">{{ $profile['location'] ?: '—' }}</div>
-                </div>
-                <div class="wn-personal-item">
-                    <div class="wn-personal-label"><i class="bi bi-chat-square-text"></i> Sobre mí</div>
-                    <div class="wn-personal-value">{{ $profile['about'] ?: '—' }}</div>
                 </div>
             </div>
         </section>
@@ -203,9 +209,12 @@
                     <article class="wn-info-card">
                         <div class="wn-info-card-header">
                             <div>
-                                <h3 class="wn-info-card-title">{{ $edu['degree'] }}@if($edu['description']) <span class="wn-tag-type">{{ $edu['description'] }}</span>@endif</h3>
+                                <h3 class="wn-info-card-title">{{ $edu['degree'] }}</h3>
                                 <p class="wn-info-card-subtitle">{{ $edu['institution'] }}</p>
                             </div>
+                            @if($edu['description'])
+                                <span class="wn-tag-type">{{ $edu['description'] }}</span>
+                            @endif
                             <div class="wn-info-card-actions">
                                 <button class="wn-icon-btn" title="Editar" type="button"
                                     data-modal-open="modal-titulo"
@@ -259,24 +268,26 @@
                 </div>
             </div>
 
-            @forelse($skills as $skill)
+            @if(count($skills))
                 <div class="wn-chips">
-                    <span class="wn-chip">
-                        {{ $skill['name'] }}
-                        <span class="wn-chip-level">{{ $skill['level'] }}</span>
-                        <form method="POST" action="{{ route('candidate.profile.habilidad.destroy', $skill['id']) }}" class="wn-confirm-form wn-chip-form">
-                            @csrf
-                            @method('DELETE')
-                            <button class="wn-chip-remove" title="Eliminar" type="submit"><i class="bi bi-x"></i></button>
-                        </form>
-                    </span>
+                    @foreach($skills as $skill)
+                        <span class="wn-chip">
+                            {{ $skill['name'] }}
+                            <span class="wn-chip-level">{{ $skill['level'] }}</span>
+                            <form method="POST" action="{{ route('candidate.profile.habilidad.destroy', $skill['id']) }}" class="wn-confirm-form wn-chip-form">
+                                @csrf
+                                @method('DELETE')
+                                <button class="wn-chip-remove" title="Eliminar" type="submit"><i class="bi bi-x"></i></button>
+                            </form>
+                        </span>
+                    @endforeach
                 </div>
-            @empty
+            @else
                 <div class="wn-empty">
                     <i class="bi bi-lightning-charge"></i>
                     <p>Todavía no cargaste habilidades. Agregá las tuyas para que las empresas puedan encontrarte.</p>
                 </div>
-            @endforelse
+            @endif
         </section>
 
         {{-- IDIOMAS --}}
@@ -293,24 +304,26 @@
                 </div>
             </div>
 
-            @forelse($languages as $lang)
+            @if(count($languages))
                 <div class="wn-chips">
-                    <span class="wn-chip">
-                        {{ $lang['name'] }}
-                        <span class="wn-chip-level">{{ $lang['level'] }}</span>
-                        <form method="POST" action="{{ route('candidate.profile.idioma.destroy', $lang['id']) }}" class="wn-confirm-form wn-chip-form">
-                            @csrf
-                            @method('DELETE')
-                            <button class="wn-chip-remove" title="Eliminar" type="submit"><i class="bi bi-x"></i></button>
-                        </form>
-                    </span>
+                    @foreach($languages as $lang)
+                        <span class="wn-chip">
+                            {{ $lang['name'] }}
+                            <span class="wn-chip-level">{{ $lang['level'] }}</span>
+                            <form method="POST" action="{{ route('candidate.profile.idioma.destroy', $lang['id']) }}" class="wn-confirm-form wn-chip-form">
+                                @csrf
+                                @method('DELETE')
+                                <button class="wn-chip-remove" title="Eliminar" type="submit"><i class="bi bi-x"></i></button>
+                            </form>
+                        </span>
+                    @endforeach
                 </div>
-            @empty
+            @else
                 <div class="wn-empty">
                     <i class="bi bi-translate"></i>
                     <p>Todavía no cargaste idiomas. Agregá cuáles hablás y tu nivel.</p>
                 </div>
-            @endforelse
+            @endif
         </section>
 
         {{-- CV --}}
@@ -436,9 +449,15 @@
                         </div>
                         <div class="wn-form-row">
                             <div>
+                                <label class="wn-label" for="p-tel">Teléfono</label>
+                                <input class="wn-input" id="p-tel" type="tel" name="telefono" value="{{ old('telefono', $profile['telefono']) }}" maxlength="20" placeholder="Ej: +595 981 123 456">
+                            </div>
+                            <div>
                                 <label class="wn-label" for="p-fnac">Fecha de nacimiento</label>
                                 <input class="wn-input" id="p-fnac" type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $profile['rawFnac']) }}">
                             </div>
+                        </div>
+                        <div class="wn-form-row">
                             <div>
                                 <label class="wn-label" for="p-genero">Género</label>
                                 <select class="wn-select" id="p-genero" name="genero">
@@ -448,12 +467,12 @@
                                     @endforeach
                                 </select>
                             </div>
-                        </div>
-                        <div class="wn-form-row">
                             <div>
                                 <label class="wn-label" for="p-nac">Nacionalidad</label>
                                 <input class="wn-input" id="p-nac" type="text" name="nacionalidad" value="{{ old('nacionalidad', $profile['location']) }}" maxlength="80" placeholder="Ej: Paraguaya">
                             </div>
+                        </div>
+                        <div class="wn-form-row">
                             <div>
                                 <label class="wn-label" for="p-estado">Estado laboral</label>
                                 <select class="wn-select" id="p-estado" name="estado_laboral">
@@ -463,19 +482,17 @@
                                     @endforeach
                                 </select>
                             </div>
-                        </div>
-                        <div class="wn-form-row">
-                            <div>
-                                <label class="wn-label" for="p-estudia">Estudiando actualmente</label>
-                                <label class="wn-check" for="p-estudia">
-                                    <input type="checkbox" id="p-estudia" name="es_estudiante" value="1" @checked((bool) old('es_estudiante', $profile['esEstudiante']))>
-                                    <span>Estoy estudiando en este momento</span>
-                                </label>
-                            </div>
                             <div>
                                 <label class="wn-label" for="p-uni">Universidad</label>
                                 <input class="wn-input" id="p-uni" type="text" name="universidad" value="{{ old('universidad', $profile['universidad']) }}" maxlength="120" placeholder="Ej: UNaM">
                             </div>
+                        </div>
+                        <div>
+                            <label class="wn-label" for="p-estudia">Estudiando actualmente</label>
+                            <label class="wn-check" for="p-estudia">
+                                <input type="checkbox" id="p-estudia" name="es_estudiante" value="1" @checked((bool) old('es_estudiante', $profile['esEstudiante']))>
+                                <span>Estoy estudiando en este momento</span>
+                            </label>
                         </div>
                         <div>
                             <label class="wn-label" for="p-perfil">Sobre mí</label>

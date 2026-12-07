@@ -163,6 +163,9 @@
             if ($role === 'empleador') {
                 $empresa = $authUser->empleador;
                 $userName = ($empresa && $empresa->nombre_empresa) ? $empresa->nombre_empresa : $authUser->nombre;
+                $companyLogo = $empresa->logo && Storage::disk('public')->exists($empresa->logo)
+                    ? asset('storage/' . $empresa->logo)
+                    : null;
             } else {
                 $userName = $authUser->nombre;
             }
@@ -183,7 +186,13 @@
 
     <div class="wn-navbar-footer">
         <div class="wn-user-info" id="userInfoTrigger">
-            <div class="wn-avatar {{ $role === 'admin' ? 'wn-avatar-admin' : '' }}">{{ $userInitials }}</div>
+            <div class="wn-avatar {{ $role === 'admin' ? 'wn-avatar-admin' : '' }}">
+                @if($companyLogo ?? null)
+                    <img class="wn-avatar-img" src="{{ $companyLogo }}" alt="Logo de {{ $userName }}">
+                @else
+                    {{ $userInitials }}
+                @endif
+            </div>
             <div class="wn-user-text">
                 <div class="wn-user-name">{{ $userName }}</div>
                 <div class="wn-user-role">{{ $userRole }}</div>
@@ -202,7 +211,7 @@
             @endif
 
             <a href="#" class="wn-user-dropdown-item"><i class="bi bi-gear"></i> Configuración</a>
-            <a href="#" class="wn-user-dropdown-item"><i class="bi bi-question-circle"></i> Ayuda</a>
+            <a href="{{ route('manual') }}" class="wn-user-dropdown-item"><i class="bi bi-question-circle"></i> Ayuda</a>
             <div class="wn-user-dropdown-divider"></div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

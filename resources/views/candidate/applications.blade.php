@@ -12,7 +12,7 @@
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>Mis postulaciones</h1>
-                <p>Tenés <strong>{{ $stats['total'] }} postulaciones</strong> en total: {{ $stats['accepted'] }} aceptada, {{ $stats['in_review'] }} en revisión y {{ $stats['rejected'] }} rechazada.</p>
+                <p>Tenés <strong>{{ $stats['total'] }} postulaciones</strong> en total: {{ $stats['interview'] }} en entrevista, {{ $stats['in_review'] }} en revisión y {{ $stats['rejected'] }} rechazada.</p>
             </div>
         </header>
 
@@ -25,7 +25,7 @@
             <button class="wn-tab active" type="button" data-filter="all">Todas <span class="count">{{ $stats['total'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="registered">Registradas <span class="count">{{ $stats['registered'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="review">En revisión <span class="count">{{ $stats['in_review'] }}</span></button>
-            <button class="wn-tab" type="button" data-filter="accepted">Aceptadas <span class="count">{{ $stats['accepted'] }}</span></button>
+            <button class="wn-tab" type="button" data-filter="interview">Entrevistas <span class="count">{{ $stats['interview'] }}</span></button>
             <button class="wn-tab" type="button" data-filter="rejected">Rechazadas <span class="count">{{ $stats['rejected'] }}</span></button>
         </div>
 
@@ -37,7 +37,13 @@
                          data-status="{{ $application['status'] }}">
                     <div class="wn-app-main">
                         <div class="wn-app-header">
-                            <div class="wn-app-logo">{{ $application['companyInitials'] }}</div>
+                            <div class="wn-app-logo">
+                                @if($application['companyLogo'])
+                                    <img class="wn-app-logo-img" src="{{ $application['companyLogo'] }}" alt="Logo de {{ $application['company'] }}">
+                                @else
+                                    {{ $application['companyInitials'] }}
+                                @endif
+                            </div>
                             <div class="wn-app-info">
                                 <h3 class="wn-app-title">{{ $application['title'] }}</h3>
                                 <p class="wn-app-company">{{ $application['company'] }} · {{ $application['location'] }}</p>

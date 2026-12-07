@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Candidate;
 
 use App\Http\Controllers\Controller;
 use App\Models\Empleador;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -36,8 +37,11 @@ class CompanyController extends Controller
         return view('candidate.company', [
             'empresa' => $empresa,
             'companyInitials' => SavedOfferController::initials($empresa->nombre_empresa ?? ''),
+            'companyLogo' => $empresa->logo && Storage::disk('public')->exists($empresa->logo)
+                ? asset('storage/' . $empresa->logo)
+                : null,
             'ofertas' => $ofertas,
-            'ciudades' => $ciudades ?: '—',
+            'ciudades' => $ciudades ?: ($empresa->ubicacion ?: '—'),
         ]);
     }
 }

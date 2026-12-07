@@ -164,7 +164,7 @@ class ReportController extends Controller
      */
     public function revisar(int $id): JsonResponse
     {
-        return $this->cambiarEstado($id, 'en_revision', 'Reporte marcado como en revisión.');
+        return $this->cambiarEstado($id, 'en_revision', 'Reporte marcado como en revisión.', 'revisar_reporte');
     }
 
     /**
@@ -204,6 +204,7 @@ class ReportController extends Controller
             $id,
             'resuelto',
             $mensaje,
+            'resolver_reporte',
             function (Reporte $reporte) use ($tipo, $dias, $usuario) {
                 if ($tipo === 'none' || !$usuario) {
                     $reporte->sancion_tipo = null;
@@ -225,7 +226,7 @@ class ReportController extends Controller
      */
     public function descartar(int $id): JsonResponse
     {
-        return $this->cambiarEstado($id, 'descartado', 'Reporte desestimado y archivado.');
+        return $this->cambiarEstado($id, 'descartado', 'Reporte desestimado y archivado.', 'descartar_reporte');
     }
 
     /**
@@ -246,9 +247,28 @@ class ReportController extends Controller
 
         $usuario = $reporte->oferta?->empleador?->usuario;
         if ($usuario) {
+            $this->auditar('revertir_sancion_usuario', 'usuario', (int) $usuario->id_usuario, [
+                'estado' => $usuario->estado,
+                'sancion_tipo' => $usuario->sancion_tipo,
+                'sancion_hasta' => $usuario->sancion_hasta ? $usuario->sancion_hasta->format('Y-m-d H:i:s') : null,
+            ], [
+                'estado' => 'activo',
+                'sancion_tipo' => null,
+                'sancion_hasta' => null,
+            ]);
             $usuario->estado = 'activo';
+            $usuario->sancion_tipo = null;
+            $usuario->sancion_hasta = null;
             $usuario->save();
         }
+
+        $this->auditar('revertir_reporte', 'reporte', (int) $reporte->id_reporte, [
+            'sancion_tipo' => $reporte->sancion_tipo,
+            'sancion_hasta' => $reporte->sancion_hasta ? $reporte->sancion_hasta->format('Y-m-d H:i:s') : null,
+        ], [
+            'sancion_tipo' => null,
+            'sancion_hasta' => null,
+        ]);
 
         $reporte->sancion_tipo = null;
         $reporte->sancion_hasta = null;
@@ -285,7 +305,13 @@ class ReportController extends Controller
     /**
      * Cambia el estado de un reporte y registra quién lo hizo y cuándo.
      */
-    private function cambiarEstado(int $id, string $nuevoEstado, string $mensaje, ?callable $antesGuardar = null): JsonResponse
+    private function cambiarEstado(
+        int $id,
+        string $nuevoEstado,
+        string $mensaje,
+        string $accion,
+        ?callable $antesGuardar = null
+    ): JsonResponse
     {
         $reporte = Reporte::find($id);
 
@@ -303,6 +329,7 @@ class ReportController extends Controller
             ], 422);
         }
 
+        $estadoAnterior = $reporte->estado;
         $reporte->estado = $nuevoEstado;
 
         // \"En revisión\" es un estado intermedio: todavía no hay resolución.
@@ -316,6 +343,12 @@ class ReportController extends Controller
         }
 
         $reporte->save();
+
+        $this->auditar($accion, 'reporte', (int) $reporte->id_reporte, [
+            'estado' => $estadoAnterior,
+        ], [
+            'estado' => $nuevoEstado,
+        ]);
 
         $info = self::ESTADOS[$nuevoEstado];
 

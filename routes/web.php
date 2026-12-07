@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ManualController;
 use App\Http\Controllers\MapController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,10 @@ Route::get('/password/forgot', [PasswordResetController::class, 'showForgotForm'
 Route::post('/password/forgot', [PasswordResetController::class, 'sendResetCode'])->name('password.forgot.post');
 Route::get('/password/reset/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
 Route::post('/password/reset', [PasswordResetController::class, 'reset'])->name('password.reset.post');
+
+// Centro de ayuda / manual de uso (se abre desde el menú del usuario).
+Route::get('/ayuda', [ManualController::class, 'index'])
+    ->middleware('auth')->name('manual');
 
 // Reportes de ofertas (RF-17): candidato puede reportar una oferta desde el mapa
 Route::post('/reportes', [App\Http\Controllers\ReportController::class, 'store'])->name('reportes.store');
@@ -162,7 +167,6 @@ Route::prefix('empleador')->name('employer.')->middleware(['auth', 'role:emplead
     Route::get('/postulantes', [ApplicantController::class, 'index'])->name('applicants.index');
     Route::get('/postulantes/{id}', [ApplicantController::class, 'show'])->name('applicants.show');
     Route::post('/postulantes/{id}/rechazar', [ApplicantController::class, 'reject'])->name('applicants.reject');
-    Route::post('/postulantes/{id}/estado', [ApplicantController::class, 'estado'])->name('applicants.estado');
     Route::get('/postulantes/{id}/cv', [ApplicantController::class, 'cv'])->name('applicants.cv');
 
     // Empresa
@@ -171,6 +175,8 @@ Route::prefix('empleador')->name('employer.')->middleware(['auth', 'role:emplead
     Route::post('/empresa/descripcion', [CompanyController::class, 'descripcionUpdate'])->name('company.descripcion');
     Route::post('/empresa/logo', [CompanyController::class, 'logoUpdate'])->name('company.logo');
     Route::post('/empresa/logo/eliminar', [CompanyController::class, 'logoDestroy'])->name('company.logo.destroy');
+    Route::post('/empresa/banner', [CompanyController::class, 'bannerUpdate'])->name('company.banner');
+    Route::post('/empresa/banner/eliminar', [CompanyController::class, 'bannerDestroy'])->name('company.banner.destroy');
     Route::post('/empresa/ubicacion', [CompanyController::class, 'ubicacionUpdate'])->name('company.ubicacion');
 
     // Entrevistas del empleador
@@ -212,3 +218,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::post('/reportes/{id}/revertir', [AdminReportController::class, 'revertir'])->whereNumber('id')->name('reports.revertir');
     Route::post('/reportes/{id}/descartar', [AdminReportController::class, 'descartar'])->whereNumber('id')->name('reports.descartar');
 });
+

@@ -898,6 +898,100 @@
         }
 
         /* ============================================
+           ACCESO ADMINISTRATIVO OCULTO
+           ============================================ */
+        .wn-admin-login {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            padding: 0 16px;
+            margin: 0 auto;
+        }
+
+        .wn-admin-login .wn-card {
+            padding: clamp(26px, 3vw, 38px) clamp(22px, 2.6vw, 34px);
+        }
+
+        .wn-admin-login-head {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .wn-admin-login-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(31, 111, 235, 0.12);
+            border: 1px solid rgba(31, 111, 235, 0.28);
+            color: var(--wn-accent-hover);
+            font-size: 1.45rem;
+        }
+
+        .wn-admin-login .wn-card-title {
+            font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+            text-align: center;
+        }
+
+        .wn-admin-login .wn-card-subtitle {
+            margin-bottom: 0;
+            text-align: center;
+        }
+
+        .wn-admin-login-error {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 18px;
+            padding: 11px 14px;
+            border: 1px solid rgba(218, 54, 51, 0.35);
+            background-color: rgba(218, 54, 51, 0.12);
+            border-radius: 10px;
+            color: #ff9b94;
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+
+        .wn-admin-login-error i {
+            color: var(--wn-danger);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .wn-admin-login-foot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin: 20px 0 0;
+            padding-top: 16px;
+            border-top: 1px solid var(--wn-border);
+            color: var(--wn-text-muted);
+            font-size: 0.72rem;
+            text-align: center;
+        }
+
+        .wn-admin-login-foot i {
+            color: var(--wn-success);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 480px) {
+            .wn-admin-login {
+                padding: 0 12px;
+            }
+
+            .wn-admin-login .wn-card {
+                padding: 24px 18px;
+            }
+        }
+
+        /* ============================================
            FIX AUTOFILL (Chrome / Edge / Firefox) — RNF-08
            Evita que el autocompletado imponga fondo claro
            sobre los inputs oscuros de Work.net.

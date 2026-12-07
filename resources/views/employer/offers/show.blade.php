@@ -41,7 +41,8 @@
                     <i class="bi bi-pencil"></i> Editar
                 </a>
                 @if ($estadoOferta === 1)
-                    <form method="POST" action="{{ route('employer.offers.pause', $offer['id']) }}" data-confirm="¿Pausar esta oferta? Dejará de aparecer en el mapa hasta que la reactives.">
+                    <form method="POST" action="{{ route('employer.offers.pause', $offer['id']) }}" data-confirm="¿Pausar esta oferta? Dejará de aparecer en el mapa hasta que la reactives."
+                          data-confirm-title="Pausar oferta" data-confirm-button="Pausar" data-confirm-variant="warning" data-confirm-icon="bi-pause-circle-fill">
                         @csrf
                         <button class="btn-wn-warning" type="submit">
                             <i class="bi bi-pause"></i> Pausar
@@ -56,7 +57,8 @@
                     </form>
                 @endif
                 @if ($estadoOferta !== 3)
-                    <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones.">
+                    <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones."
+                          data-confirm-title="Cerrar oferta" data-confirm-button="Cerrar oferta" data-confirm-variant="danger" data-confirm-icon="bi-x-circle-fill">
                         @csrf
                         <button class="btn-wn-danger" type="submit">
                             <i class="bi bi-x-lg"></i> Cerrar
@@ -186,11 +188,7 @@
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: ['a', 'b', 'c'], maxZoom: 19 }).addTo(detailMap);
         L.marker(detailCoords).addTo(detailMap);
 
-        // Confirmaciones de pausar / cerrar.
-        document.querySelectorAll('form[data-confirm]').forEach((form) => {
-            form.addEventListener('submit', (e) => {
-                if (!window.confirm(form.dataset.confirm)) e.preventDefault();
-            });
-        });
+        // Las confirmaciones de pausar / cerrar las maneja dialogs.js
+        // (formularios con data-confirm) usando el modal del sistema.
     </script>
 @endpush

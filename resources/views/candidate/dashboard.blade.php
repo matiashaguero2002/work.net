@@ -289,10 +289,18 @@
         // Quitar de guardadas (RF-08) desde el dashboard:
         // confirmación + fade, luego el form DELETE borra la fila en la BD.
         document.querySelectorAll('.wn-page-dashboard .wn-saved-remove-form button').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.preventDefault();
                 const form = btn.closest('form');
-                if (!confirm('¿Querés quitar "' + (form.dataset.offerTitle || 'esta oferta') + '" de tus guardadas?')) return;
+                const ok = await window.wnConfirm({
+                    title: 'Quitar de guardadas',
+                    message: '¿Querés quitar "' + (form.dataset.offerTitle || 'esta oferta') + '" de tus guardadas?',
+                    confirmText: 'Quitar',
+                    cancelText: 'Cancelar',
+                    variant: 'danger',
+                    icon: 'bi-bookmark-x-fill',
+                });
+                if (!ok) return;
 
                 const item = form.closest('.wn-saved-item');
                 item.style.transition = 'opacity 0.3s ease';

@@ -277,13 +277,8 @@ function initCompany() {
     }
 
     // ---------- Confirmaciones ----------
-    root.querySelectorAll('.wn-confirm-form').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-            if (!window.confirm('¿Seguro que querés quitar el logo actual?')) {
-                e.preventDefault();
-            }
-        });
-    });
+    // Los formularios .wn-confirm-form los maneja dialogs.js con el
+    // modal propio del sistema (window.wnConfirm).
 
     // ---------- Optimizar imágenes grandes antes de subir ----------
     // El servidor acepta hasta 2 MB y las fotos de banner suelen superarlo.
@@ -373,7 +368,15 @@ function initCompany() {
                     btn.disabled = false;
                 }, 1600);
             } catch {
-                window.prompt('Copiá el enlace de tu perfil público:', url);
+                await window.wnPrompt({
+                    title: 'Copiar enlace',
+                    message: 'Copiá el enlace de tu perfil público:',
+                    value: url,
+                    readOnly: true,
+                    showCancel: false,
+                    confirmText: 'Cerrar',
+                    icon: 'bi-link-45deg',
+                });
             }
         });
     });

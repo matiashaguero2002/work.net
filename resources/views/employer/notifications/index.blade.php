@@ -137,7 +137,11 @@
 
                     ajax(item.dataset.deleteUrl, 'DELETE').then(({ ok, body }) => {
                         if (!ok) {
-                            alert(body.message || 'No se pudo eliminar la notificación.');
+                            window.wnAlert({
+                                title: 'No se pudo eliminar la notificación',
+                                message: (body && body.message) || 'No se pudo eliminar la notificación.',
+                                variant: 'danger',
+                            });
                             return;
                         }
                         item.remove();

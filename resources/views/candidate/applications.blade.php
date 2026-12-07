@@ -180,10 +180,18 @@
         // Retirar postulación: confirmación + fade, luego envía el
         // form DELETE que cambia el estado a "Retirada" en la BD.
         document.querySelectorAll('.wn-page-applications .wn-app-withdraw-form button').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.preventDefault();
                 const form = btn.closest('form');
-                if (!confirm('¿Querés retirar tu postulación a "' + (form.dataset.offerTitle || 'esta oferta') + '"?')) return;
+                const ok = await window.wnConfirm({
+                    title: 'Retirar postulación',
+                    message: '¿Querés retirar tu postulación a "' + (form.dataset.offerTitle || 'esta oferta') + '"?',
+                    confirmText: 'Retirar',
+                    cancelText: 'Cancelar',
+                    variant: 'danger',
+                    icon: 'bi-box-arrow-right',
+                });
+                if (!ok) return;
 
                 const card = form.closest('.wn-application-card');
                 card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';

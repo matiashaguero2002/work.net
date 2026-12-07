@@ -277,7 +277,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const plantilla = cfg.urls ? (cfg.urls.suspend || cfg.urls.resolve) : null;
             const url = plantilla ? plantilla.replace(':id', sanctionItem.dataset.id) : null;
             if (!url) {
-                alert('No se pudo resolver el reporte.');
+                window.wnAlert({
+                    title: 'No se pudo resolver el reporte',
+                    message: 'No se pudo resolver el reporte.',
+                    variant: 'danger',
+                });
                 return;
             }
 
@@ -302,12 +306,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (ok && data && data.ok) {
                     window.location.reload();
                 } else {
-                    alert((data && data.message) || 'No se pudo resolver el reporte.');
+                    window.wnAlert({
+                        title: 'No se pudo resolver el reporte',
+                        message: (data && data.message) || 'No se pudo resolver el reporte.',
+                        variant: 'danger',
+                    });
                     sanctionModalYes.disabled = false;
                 }
             })
             .catch(() => {
-                alert('No se pudo conectar con el servidor.');
+                window.wnAlert({
+                    title: 'No se pudo conectar con el servidor',
+                    message: 'No se pudo conectar con el servidor.',
+                    variant: 'danger',
+                });
                 sanctionModalYes.disabled = false;
             });
         });
@@ -424,11 +436,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (ok && body && body.ok) {
                     window.location.reload();
                 } else {
-                    alert((body && body.message) || 'No se pudo completar la acción.');
+                    window.wnAlert({
+                        title: 'No se pudo completar la acción',
+                        message: (body && body.message) || 'No se pudo completar la acción.',
+                        variant: 'danger',
+                    });
                 }
             })
             .catch(() => {
-                alert('No se pudo completar la acción. Verificá tu conexión.');
+                window.wnAlert({
+                    title: 'No se pudo completar la acción',
+                    message: 'No se pudo completar la acción. Verificá tu conexión.',
+                    variant: 'danger',
+                });
             });
 
             return true;

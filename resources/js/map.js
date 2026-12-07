@@ -311,6 +311,7 @@ if (mapEl && typeof L !== 'undefined') {
             savedOffers = new Set();
         }
         const saveUrlTemplate = mapEl.dataset.saveUrl || '';
+        const destroyUrlTemplate = mapEl.dataset.destroyUrl || '';
         let currentModalOfferId = null;
 const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
@@ -552,23 +553,30 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         }
 
         // Botón "Guardar" del modal de oferta (RF-08):
-        // POST AJAX al servidor; la BD decide el estado real.
+        // POST/DELETE AJAX al servidor; la BD decide el estado real.
         function toggleSaveOffer(event) {
             if (event) event.stopPropagation();
             if (currentModalOfferId === null) return;
 
             const offerId = String(currentModalOfferId);
-            const url = saveUrlTemplate ? saveUrlTemplate.replace(':idOferta', offerId) : null;
-            if (!url) return;
+            const wasSaved = savedOffers.has(offerId);
+            const template = wasSaved ? destroyUrlTemplate : saveUrlTemplate;
+            const url = template ? template.replace(':idOferta', offerId) : null;
 
             // Optimista: se refleja al instante; si falla se revierte.
-            const wasSaved = savedOffers.has(offerId);
             if (wasSaved) savedOffers.delete(offerId); else savedOffers.add(offerId);
             currentModalOfferId = Number(offerId);
             renderModalSaveState();
 
+            if (!url) {
+                if (wasSaved) savedOffers.add(offerId); else savedOffers.delete(offerId);
+                renderModalSaveState();
+                showGeoAlert('No se pudo actualizar la oferta. Probá de nuevo.');
+                return;
+            }
+
             fetch(url, {
-                method: 'POST',
+                method: wasSaved ? 'DELETE' : 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfToken(),
                     'X-Requested-With': 'XMLHttpRequest',
@@ -584,15 +592,17 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                     if (wasSaved) savedOffers.add(offerId); else savedOffers.delete(offerId);
                     renderModalSaveState();
 
+                    const accion = wasSaved ? 'quitar' : 'guardar';
                     const msg = (body && body.message) ||
-                        'No se pudo guardar la oferta. Probá de nuevo.';
+                        `No se pudo ${accion} la oferta. Probá de nuevo.`;
                     showGeoAlert(msg);
                 })
                 .catch(() => {
                     // Revertir el cambio optimista
                     if (wasSaved) savedOffers.add(offerId); else savedOffers.delete(offerId);
                     renderModalSaveState();
-                    showGeoAlert('No se pudo guardar la oferta. Verificá tu conexión e intentá de nuevo.');
+                    const accion = wasSaved ? 'quitar' : 'guardar';
+                    showGeoAlert(`No se pudo ${accion} la oferta. Verificá tu conexión e intentá de nuevo.`);
                 });
         }
         window.toggleSaveOffer = toggleSaveOffer;

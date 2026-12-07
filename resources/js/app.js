@@ -1,4 +1,5 @@
 import './bootstrap';
+import './dialogs.js';
 import './auth.js';
 import './map.js';
 import './interviews.js';

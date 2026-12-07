@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthViewController;
+use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Candidate\ApplicationController;
 use App\Http\Controllers\Candidate\CompanyController as CandidateCompanyController;
@@ -45,6 +46,11 @@ Route::redirect('/auth/registro/candidato', '/auth/registro/empleado', 301);
 Route::get('/login', [AuthViewController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthViewController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthViewController::class, 'logout'])->name('logout');
+
+// Acceso administrativo oculto: no está enlazado desde la interfaz
+// pública. Solo se llega escribiendo /admin/login en el navegador.
+Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.store');
 
 // Recuperación de contraseña (código enviado por correo)
 Route::get('/password/forgot', [PasswordResetController::class, 'showForgotForm'])->name('password.forgot');

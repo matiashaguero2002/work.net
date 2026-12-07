@@ -231,11 +231,14 @@ class AuthViewController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        // Un administrador vuelve al login oculto; el resto, al público.
+        $eraAdmin = Auth::check() && Auth::user()->rol === 'admin';
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route($eraAdmin ? 'admin.login' : 'login');
     }
 }

@@ -155,10 +155,18 @@
         // envía el form DELETE que borra la fila en la base de datos.
         document.querySelectorAll('.wn-page-saved .wn-offer-remove-form').forEach(form => {
             const btn = form.querySelector('.wn-offer-remove');
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.preventDefault();
                 const title = form.dataset.offerTitle || 'esta oferta';
-                if (!confirm('¿Querés quitar "' + title + '" de tus guardadas?')) return;
+                const ok = await window.wnConfirm({
+                    title: 'Quitar de guardadas',
+                    message: '¿Querés quitar "' + title + '" de tus guardadas?',
+                    confirmText: 'Quitar',
+                    cancelText: 'Cancelar',
+                    variant: 'danger',
+                    icon: 'bi-bookmark-x-fill',
+                });
+                if (!ok) return;
 
                 const card = form.closest('.wn-offer-card');
                 card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';

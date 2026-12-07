@@ -269,7 +269,11 @@
                     </div>
                 </form>
                 @if($logoUrl)
-                    <form method="POST" action="{{ route('employer.company.logo.destroy') }}" class="wn-confirm-form wn-logo-remove-form">
+                    <form method="POST" action="{{ route('employer.company.logo.destroy') }}" class="wn-confirm-form wn-logo-remove-form"
+                          data-confirm="¿Seguro que querés quitar el logo actual? Se mostrarán tus iniciales en su lugar."
+                          data-confirm-title="Quitar logo"
+                          data-confirm-button="Quitar logo"
+                          data-confirm-icon="bi-image">
                         @csrf
                         <div class="wn-modal-footer wn-modal-footer-top">
                             <button class="btn-wn-secondary" type="submit"><i class="bi bi-trash"></i> Quitar logo actual</button>
@@ -298,7 +302,11 @@
                     </div>
                 </form>
                 @if($bannerUrl)
-                    <form method="POST" action="{{ route('employer.company.banner.destroy') }}" class="wn-confirm-form wn-logo-remove-form">
+                    <form method="POST" action="{{ route('employer.company.banner.destroy') }}" class="wn-confirm-form wn-logo-remove-form"
+                          data-confirm="¿Seguro que querés quitar el banner actual? Las ofertas volverán a usar la imagen por defecto."
+                          data-confirm-title="Quitar banner"
+                          data-confirm-button="Quitar banner"
+                          data-confirm-icon="bi-image">
                         @csrf
                         <div class="wn-modal-footer wn-modal-footer-top">
                             <button class="btn-wn-secondary" type="submit"><i class="bi bi-trash"></i> Quitar banner actual</button>

@@ -136,7 +136,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!ok) {
                     cancelModalYes.disabled = false;
                     closeCancel();
-                    alert(body.message || 'No se pudo cancelar la entrevista.');
+                    window.wnAlert({
+                        title: 'No se pudo cancelar la entrevista',
+                        message: (body && body.message) || 'No se pudo cancelar la entrevista.',
+                        variant: 'danger',
+                    });
                     return;
                 }
                 window.location.reload();
@@ -144,7 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch(() => {
                 cancelModalYes.disabled = false;
                 closeCancel();
-                alert('No se pudo cancelar la entrevista. Verificá tu conexión.');
+                window.wnAlert({
+                    title: 'No se pudo cancelar la entrevista',
+                    message: 'No se pudo cancelar la entrevista. Verificá tu conexión.',
+                    variant: 'danger',
+                });
             });
     });
 
@@ -297,8 +305,16 @@ document.addEventListener('DOMContentLoaded', () => {
         rechazar.className = 'btn-wn-secondary';
         rechazar.type = 'button';
         rechazar.textContent = 'Rechazar';
-        rechazar.addEventListener('click', () => {
-            if (window.confirm('¿Rechazás la propuesta? La entrevista mantiene su fecha original.')) {
+        rechazar.addEventListener('click', async () => {
+            const ok = await window.wnConfirm({
+                title: 'Rechazar propuesta',
+                message: '¿Rechazás la propuesta? La entrevista mantiene su fecha original.',
+                confirmText: 'Rechazar',
+                cancelText: 'Cancelar',
+                variant: 'danger',
+                icon: 'bi-x-circle-fill',
+            });
+            if (ok) {
                 responder(url, 'rechazar');
             }
         });
@@ -323,12 +339,20 @@ document.addEventListener('DOMContentLoaded', () => {
             .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
             .then(({ ok, body }) => {
                 if (!ok) {
-                    alert(body.message || 'No se pudo responder la propuesta.');
+                    window.wnAlert({
+                        title: 'No se pudo responder la propuesta',
+                        message: (body && body.message) || 'No se pudo responder la propuesta.',
+                        variant: 'danger',
+                    });
                     return;
                 }
                 window.location.reload();
             })
-            .catch(() => alert('No se pudo responder la propuesta. Verificá tu conexión.'));
+            .catch(() => window.wnAlert({
+                title: 'No se pudo responder la propuesta',
+                message: 'No se pudo responder la propuesta. Verificá tu conexión.',
+                variant: 'danger',
+            }));
     };
 
     const closeNegotiate = () => negotiateModal.classList.remove('show');
@@ -374,7 +398,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const hora = negotiateTimeInput.value;
 
             if (!fecha || !hora) {
-                alert('Elegí la nueva fecha y hora de la entrevista.');
+                window.wnAlert({
+                    title: 'Faltan datos',
+                    message: 'Elegí la nueva fecha y hora de la entrevista.',
+                    variant: 'warning',
+                    icon: 'bi-calendar-event',
+                });
                 return;
             }
 
@@ -401,7 +430,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then(({ ok, body }) => {
                     negotiateSend.disabled = false;
                     if (!ok) {
-                        alert((body.message) || 'No se pudo enviar la propuesta.');
+                        window.wnAlert({
+                            title: 'No se pudo enviar la propuesta',
+                            message: (body && body.message) || 'No se pudo enviar la propuesta.',
+                            variant: 'danger',
+                        });
                         return;
                     }
                     // Recarga para mostrar el estado "Reagendando" real.
@@ -409,7 +442,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
                 .catch(() => {
                     negotiateSend.disabled = false;
-                    alert('No se pudo enviar la propuesta. Verificá tu conexión.');
+                    window.wnAlert({
+                        title: 'No se pudo enviar la propuesta',
+                        message: 'No se pudo enviar la propuesta. Verificá tu conexión.',
+                        variant: 'danger',
+                    });
                 });
         });
     }

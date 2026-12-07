@@ -106,13 +106,15 @@
                             <a href="{{ route('employer.offers.edit', $offer['id']) }}" class="wn-offer-action secondary icon-only" title="Editar">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <form method="POST" action="{{ route('employer.offers.pause', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Pausar esta oferta? Dejará de aparecer en el mapa y no aceptará postulaciones hasta que la reactives.">
+                            <form method="POST" action="{{ route('employer.offers.pause', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Pausar esta oferta? Dejará de aparecer en el mapa y no aceptará postulaciones hasta que la reactives."
+                                  data-confirm-title="Pausar oferta" data-confirm-button="Pausar" data-confirm-variant="warning" data-confirm-icon="bi-pause-circle-fill">
                                 @csrf
                                 <button type="submit" class="wn-offer-action warning icon-only" title="Pausar">
                                     <i class="bi bi-pause"></i>
                                 </button>
                             </form>
-                            <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones.">
+                            <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones."
+                                  data-confirm-title="Cerrar oferta" data-confirm-button="Cerrar oferta" data-confirm-variant="danger" data-confirm-icon="bi-x-circle-fill">
                                 @csrf
                                 <button type="submit" class="wn-offer-action danger icon-only" title="Cerrar">
                                     <i class="bi bi-x-lg"></i>
@@ -129,7 +131,8 @@
                             <a href="{{ route('employer.offers.edit', $offer['id']) }}" class="wn-offer-action secondary icon-only" title="Editar">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones.">
+                            <form method="POST" action="{{ route('employer.offers.close', $offer['id']) }}" class="wn-offer-form" data-confirm="¿Cerrar esta oferta? Ya no aparecerá en el mapa ni aceptará postulaciones."
+                                  data-confirm-title="Cerrar oferta" data-confirm-button="Cerrar oferta" data-confirm-variant="danger" data-confirm-icon="bi-x-circle-fill">
                                 @csrf
                                 <button type="submit" class="wn-offer-action danger icon-only" title="Cerrar">
                                     <i class="bi bi-x-lg"></i>
@@ -140,7 +143,8 @@
                             <a href="{{ route('employer.offers.show', $offer['id']) }}" class="wn-offer-action primary">
                                 <i class="bi bi-eye"></i> Ver detalle
                             </a>
-                            <form method="POST" action="{{ route('employer.offers.duplicate', $offer['id']) }}" class="wn-offer-form" data-confirm="Se creará una copia activa de esta oferta. ¿Continuar?">
+                            <form method="POST" action="{{ route('employer.offers.duplicate', $offer['id']) }}" class="wn-offer-form" data-confirm="Se creará una copia activa de esta oferta. ¿Continuar?"
+                                  data-confirm-title="Duplicar oferta" data-confirm-button="Duplicar" data-confirm-variant="primary" data-confirm-icon="bi-files">
                                 @csrf
                                 <button type="submit" class="wn-offer-action secondary icon-only" title="Duplicar">
                                     <i class="bi bi-files"></i>
@@ -215,12 +219,8 @@
                 });
             }
 
-            // Confirmaciones de pausar / cerrar / duplicar.
-            grid.querySelectorAll('form[data-confirm]').forEach((form) => {
-                form.addEventListener('submit', (e) => {
-                    if (!window.confirm(form.dataset.confirm)) e.preventDefault();
-                });
-            });
+            // Las confirmaciones de pausar / cerrar / duplicar las maneja
+            // dialogs.js (formularios con data-confirm) con el modal del sistema.
         })();
     </script>
 @endpush

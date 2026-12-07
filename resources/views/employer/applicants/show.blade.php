@@ -36,7 +36,8 @@
                     <i class="bi bi-arrow-left"></i> Volver
                 </a>
                 @unless($closed)
-                    <form method="POST" action="{{ route('employer.applicants.reject', $applicant['id']) }}" data-confirm="¿Rechazar la postulación de {{ $applicant['name'] }}? El candidato será notificado.">
+                    <form method="POST" action="{{ route('employer.applicants.reject', $applicant['id']) }}" data-confirm="¿Rechazar la postulación de {{ $applicant['name'] }}? El candidato será notificado."
+                          data-confirm-title="Rechazar postulación" data-confirm-button="Rechazar" data-confirm-variant="danger" data-confirm-icon="bi-person-x-fill">
                         @csrf
                         <button class="btn-wn-danger" type="submit">
                             <i class="bi bi-x-circle"></i> Rechazar
@@ -154,11 +155,7 @@
 
 @push('scripts')
     <script>
-        // Confirmación del botón Rechazar.
-        document.querySelectorAll('form[data-confirm]').forEach((form) => {
-            form.addEventListener('submit', (e) => {
-                if (!window.confirm(form.dataset.confirm)) e.preventDefault();
-            });
-        });
+        // La confirmación del botón Rechazar la maneja dialogs.js
+        // (formulario con data-confirm) usando el modal del sistema.
     </script>
 @endpush

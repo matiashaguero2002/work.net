@@ -25,7 +25,11 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string ...$roles): mixed
     {
         if (! Auth::check()) {
-            return redirect()->route('login');
+            // Los paneles de administración no revelan el login público:
+            // un invitado que intenta entrar a /admin va al acceso oculto.
+            $destino = in_array('admin', $roles, true) ? 'admin.login' : 'login';
+
+            return redirect()->route($destino);
         }
 
         if ($roles !== [] && ! in_array(Auth::user()->rol, $roles, true)) {

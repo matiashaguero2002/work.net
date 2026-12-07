@@ -77,13 +77,8 @@ function initProfile() {
     });
 
     // ---------- Confirmaciones ----------
-    root.querySelectorAll('.wn-confirm-form').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-            if (!window.confirm('¿Seguro que querés eliminar esto? Esta acción no se puede deshacer.')) {
-                e.preventDefault();
-            }
-        });
-    });
+    // Los formularios .wn-confirm-form los maneja dialogs.js con el
+    // modal propio del sistema (window.wnConfirm).
 
     // ---------- Checkbox "actual": deshabilita fecha fin ----------
     root.querySelectorAll('[data-toggle-disable]').forEach((checkbox) => {
@@ -106,9 +101,17 @@ function initProfile() {
     const replaceBtn = root.querySelector('[data-cv-replace]');
 
     replaceBtn?.addEventListener('click', () => replaceFile?.click());
-    replaceFile?.addEventListener('change', () => {
+    replaceFile?.addEventListener('change', async () => {
         if (replaceFile.files.length > 0) {
-            if (!window.confirm('¿Reemplazás tu CV actual con el archivo elegido?')) {
+            const ok = await window.wnConfirm({
+                title: 'Reemplazar CV',
+                message: '¿Reemplazás tu CV actual con el archivo elegido?',
+                confirmText: 'Reemplazar',
+                cancelText: 'Cancelar',
+                variant: 'warning',
+                icon: 'bi-file-earmark-arrow-up-fill',
+            });
+            if (!ok) {
                 replaceFile.value = '';
                 return;
             }

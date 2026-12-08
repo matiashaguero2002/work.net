@@ -4,10 +4,7 @@ namespace App\Http\Controllers;
 
 abstract class Controller
 {
-    /**
-     * Registra un movimiento en la tabla de auditoría.
-     * Disponible en todos los controladores.
-     */
+
     protected function auditar(
         string $accion,
         string $tablaAfectada,

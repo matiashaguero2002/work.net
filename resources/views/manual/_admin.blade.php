@@ -1,6 +1,3 @@
-{{-- ============================================================
-     MANUAL — ROL ADMINISTRACIÓN
-     ============================================================ --}}
 <section class="wn-manual-panel"
          data-manual-panel="admin"
          id="manual-panel-admin"
@@ -8,7 +5,6 @@
          aria-labelledby="manual-tab-admin"
          @if($defaultRole !== 'admin') hidden @endif>
 
-    {{-- 01. PANEL --}}
     <section class="wn-manual-section" id="admin-inicio">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">01</span>
@@ -69,7 +65,6 @@
         </figure>
     </section>
 
-    {{-- 02. USUARIOS --}}
     <section class="wn-manual-section" id="admin-usuarios">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">02</span>
@@ -144,7 +139,6 @@
         </div>
     </section>
 
-    {{-- 03. DETALLE USUARIO --}}
     <section class="wn-manual-section" id="admin-usuario">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">03</span>
@@ -191,7 +185,6 @@
         </div>
     </section>
 
-    {{-- 04. OFERTAS --}}
     <section class="wn-manual-section" id="admin-ofertas">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">04</span>
@@ -239,7 +232,6 @@
         </div>
     </section>
 
-    {{-- 05. DETALLE OFERTA --}}
     <section class="wn-manual-section" id="admin-oferta">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">05</span>
@@ -287,7 +279,6 @@
         </div>
     </section>
 
-    {{-- 06. REPORTES --}}
     <section class="wn-manual-section" id="admin-reportes">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">06</span>
@@ -375,7 +366,6 @@
         </div>
     </section>
 
-    {{-- 07. MENÚ --}}
     <section class="wn-manual-section" id="admin-menu">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">07</span>
@@ -398,7 +388,6 @@
         </div>
     </section>
 
-    {{-- 08. FAQ --}}
     <section class="wn-manual-section wn-manual-faq" id="admin-faq">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step"><i class="bi bi-question-lg"></i></span>

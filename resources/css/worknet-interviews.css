@@ -1,15 +1,3 @@
-/* ============================================
-   WORK.NET — módulo entrevistas del candidato
-   (extraído de resources/views/prototypes/entrevistas.html)
-   Se excluyen :root, reset global y estilos del
-   navbar (viven en worknet.css y worknet-map.css).
-   ============================================ */
-
-/* Coexistencia: auth y mapa fijan el body (flex centrado /
-   overflow hidden); en la página de entrevistas se restaura
-   el layout con scroll normal.
-   Se usa :has() + clase de respaldo (la agrega interviews.js)
-   por si el navegador no soporta :has(). */
 body:has(.wn-interviews),
 body.wn-page-interviews {
     position: static;
@@ -27,8 +15,7 @@ html.wn-page-interviews {
     min-height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
-    /* La barra de scroll vertical de la página se oculta;
-       se sigue pudiendo desplazar con rueda, táctil y teclado. */
+
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -56,7 +43,6 @@ body.wn-page-interviews::-webkit-scrollbar {
     -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
 }
 
-/* MAIN */
 .wn-main {
     margin-left: calc(var(--wn-navbar-width) + 32px);
     margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -73,7 +59,6 @@ body.navbar-collapsed .wn-main {
     margin-left: calc(var(--wn-navbar-width-mini) + 32px);
 }
 
-/* HEADER */
 .wn-header {
     display: flex; justify-content: space-between; align-items: flex-start;
     gap: 16px; margin-bottom: 28px; padding-bottom: 20px;
@@ -86,7 +71,6 @@ body.navbar-collapsed .wn-main {
 .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
 .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 
-/* TABS */
 .wn-tabs {
     display: flex; gap: 4px; margin-bottom: 20px;
     border-bottom: 1px solid var(--wn-border);
@@ -116,7 +100,6 @@ body.navbar-collapsed .wn-main {
 }
 .wn-tab.active .count { background-color: var(--wn-accent); color: white; }
 
-/* ENTREVISTAS */
 .wn-interviews {
     display: flex; flex-direction: column; gap: 18px;
 }
@@ -139,7 +122,6 @@ body.navbar-collapsed .wn-main {
 .wn-interview-card.past { opacity: 0.65; }
 .wn-interview-card.cancelled { opacity: 0.5; }
 
-/* Columna fecha */
 .wn-date-block {
     background: linear-gradient(135deg, var(--wn-accent), #6E40C9);
     color: white;
@@ -175,7 +157,6 @@ body.navbar-collapsed .wn-main {
 .wn-date-block.past { background: var(--wn-bg-elevated); color: var(--wn-text-muted); }
 .wn-date-block.cancelled { background: rgba(218, 54, 51, 0.2); color: var(--wn-danger); }
 
-/* Columna info */
 .wn-interview-content { min-width: 0; }
 .wn-interview-header {
     display: flex;
@@ -274,7 +255,6 @@ body.navbar-collapsed .wn-main {
     letter-spacing: 0.5px;
 }
 
-/* Columna mapa */
 .wn-interview-map-col {
     display: flex;
     flex-direction: column;
@@ -376,7 +356,6 @@ body.navbar-collapsed .wn-main {
     color: var(--wn-danger) !important;
 }
 
-/* EMPTY STATE */
 .wn-empty {
     display: flex;
     flex-direction: column;
@@ -404,7 +383,6 @@ body.navbar-collapsed .wn-main {
     max-width: 380px;
 }
 
-/* RESPONSIVE */
 @media (max-width: 1100px) {
     .wn-interview-card {
         grid-template-columns: 70px 1fr;
@@ -459,14 +437,6 @@ body.navbar-collapsed .wn-main {
     .wn-main, .wn-interview-card { transition: none; }
 }
 
-/* ============================================
-   MODAL REAGENDAR / NEGOCIAR HORARIO
-   (resources/views/prototypes/modal - Reagendar.html)
-   Scope .wn-negotiate en el propio backdrop: evita chocar
-   con .wn-modal* de worknet-map.css (ofertas) y con los
-   modales scopeados de empleador/admin.
-   El padding-top 60px = 40px (body) + 20px (backdrop) del prototipo.
-   ============================================ */
 .wn-modal-backdrop.wn-negotiate {
     position: fixed;
     inset: 0;
@@ -496,7 +466,6 @@ body.navbar-collapsed .wn-main {
     animation: none;
 }
 
-/* Header del modal */
 .wn-negotiate .wn-modal-header {
     padding: 20px 24px;
     border-bottom: 1px solid var(--wn-border);
@@ -526,7 +495,6 @@ body.navbar-collapsed .wn-main {
 }
 .wn-negotiate .wn-modal-close:hover { background: none; color: var(--wn-text); transform: none; }
 
-/* Body del modal */
 .wn-negotiate .wn-modal-body {
     padding: 24px;
     display: flex;
@@ -537,7 +505,6 @@ body.navbar-collapsed .wn-main {
     min-height: 0;
 }
 
-/* Alerta de fecha actual */
 .wn-negotiate .wn-alert-info {
     background-color: rgba(31, 111, 235, 0.1);
     border: 1px solid rgba(31, 111, 235, 0.3);
@@ -551,7 +518,6 @@ body.navbar-collapsed .wn-main {
 .wn-negotiate .wn-alert-info p { margin: 0; font-size: 0.85rem; color: var(--wn-text-muted); }
 .wn-negotiate .wn-alert-info strong { color: var(--wn-text); }
 
-/* Formulario */
 .wn-negotiate .wn-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .wn-negotiate .wn-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--wn-text); margin-bottom: 6px; }
 .wn-negotiate .wn-input,
@@ -571,7 +537,6 @@ body.navbar-collapsed .wn-main {
 .wn-negotiate .wn-textarea:focus { outline: none; border-color: var(--wn-accent); box-shadow: none; }
 .wn-negotiate .wn-textarea { min-height: 0; }
 
-/* Historial de mensajes (RN-19) */
 .wn-negotiate .wn-chat-history {
     display: flex;
     flex-direction: column;
@@ -595,7 +560,6 @@ body.navbar-collapsed .wn-main {
     font-family: inherit;
 }
 
-/* Footer del modal */
 .wn-negotiate .wn-modal-footer {
     padding: 20px 24px;
     border-top: 1px solid var(--wn-border);
@@ -607,40 +571,30 @@ body.navbar-collapsed .wn-main {
 .wn-negotiate .wn-modal-footer .btn-wn-primary { flex: none; width: auto; padding: 10px 20px; font-size: 1rem; border-radius: 8px; font-weight: 600; }
 .wn-negotiate .wn-modal-footer .btn-wn-secondary { flex: none; width: auto; padding: 10px 20px; font-size: 1rem; border-radius: 8px; font-weight: 600; }
 
-/* ====== M�dulo candidato funcional ====== */
-/* El form de Cancelar es transparente dentro de la fila de acciones */
 .wn-interview-actions form { display: contents; }
 
-/* Estado negociando (amarillo) */
 .wn-status-negotiating {
     background-color: rgba(210, 153, 34, 0.15);
     color: var(--wn-warning);
 }
 
-/* Subt�tulos y marcas del modal Reagendar (antes con style inline) */
 .wn-modal-subtitle { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; }
 
-/* Timestamp de envío dentro de la burbuja (punto 4). */
 .wn-negotiate .wn-chat-time { display: block; font-size: 0.68rem; color: var(--wn-text-muted); margin-top: 6px; opacity: 0.85; }
 
-/* Recibo de lectura / estado (Visto ✓ / Aceptada / Rechazada). */
 .wn-negotiate .wn-chat-receipt { display: inline-flex; align-items: center; gap: 4px; font-size: 0.66rem; font-weight: 600; color: var(--wn-text-muted); background: none; margin-top: 8px; }
 
-/* Barra Aceptar / Rechazar propuesta. */
 .wn-negotiate .wn-chat-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 4px; }
 .wn-negotiate .wn-chat-actions .btn-wn-primary,
 .wn-negotiate .wn-chat-actions .btn-wn-secondary { width: auto; flex: none; padding: 9px 16px; font-size: 0.88rem; border-radius: 8px; }
 .wn-required { color: var(--wn-danger); }
 .wn-form-row.mb-none { margin-bottom: 0; }
 
-/* Historial din�mico del modal */
 .wn-chat-history[hidden] { display: none; }
 .wn-chat-history-items { display: flex; flex-direction: column; gap: 12px; }
 
-/* Filtro de tabs */
 .wn-interview-card[hidden] { display: none; }
 
-/* ====== Inputs gen�ricos para modales (perfil y entrevistas) ====== */
 .wn-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--wn-text); margin-bottom: 6px; }
 
 .wn-input,
@@ -670,8 +624,6 @@ body.navbar-collapsed .wn-main {
 .wn-input::placeholder,
 .wn-textarea::placeholder { color: var(--wn-text-muted); }
 
-/* Scrollbar del textarea / modal body con el tema Work.net
-   (antes: barra blanca nativa del navegador) */
 .wn-textarea { scrollbar-width: thin; scrollbar-color: #30363D var(--wn-bg-dark); }
 
 .wn-textarea::-webkit-scrollbar { width: 10px; }

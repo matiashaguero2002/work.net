@@ -5,21 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Work.net - Buscar ofertas</title>
 
-    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Leaflet -->
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Plus Jakarta Sans -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* ============================================
-           PALETA WORK.NET
-           ============================================ */
+
         :root {
             --wn-bg-dark:       #0D1117;
             --wn-bg-panel:      #161B22;
@@ -54,9 +51,6 @@
             overflow: hidden;
         }
 
-        /* ============================================
-           MAPA A PANTALLA COMPLETA
-           ============================================ */
         #map {
             position: fixed;
             inset: 0;
@@ -107,9 +101,6 @@
             color: var(--wn-accent) !important;
         }
 
-        /* ============================================
-           NAVBAR LATERAL
-           ============================================ */
         .wn-navbar {
             position: fixed;
             top: 16px;
@@ -156,7 +147,6 @@
             user-select: none;
         }
 
-        /* Cuando el navbar está colapsado, el logo es clickeable y se ilumina */
         .wn-navbar.collapsed .wn-navbar-brand-left {
             cursor: pointer;
             background-color: rgba(31, 111, 235, 0.15);
@@ -165,7 +155,6 @@
             animation: glowPulse 2s ease-in-out infinite;
         }
 
-        /* El ícono del logo también se ilumina */
         .wn-navbar.collapsed .wn-navbar-brand-left i {
             color: var(--wn-accent-hover);
             filter: drop-shadow(0 0 8px rgba(31, 111, 235, 0.8));
@@ -224,7 +213,6 @@
             color: var(--wn-text);
         }
 
-        /* Cuando está colapsado: ocultar textos y centrar logo */
         .wn-navbar.collapsed .wn-navbar-brand {
             justify-content: center;
             padding-bottom: 12px;
@@ -240,7 +228,6 @@
             display: none;
         }
 
-        /* Ocultar el botón toggle interno cuando está colapsado */
         .wn-navbar.collapsed .wn-navbar-toggle {
             display: none;
         }
@@ -353,10 +340,6 @@
             text-transform: capitalize;
         }
 
-        /* ============================================
-           PANEL DE FILTROS
-           (por defecto cerrado)
-           ============================================ */
         .wn-filters {
             position: fixed;
             top: 16px;
@@ -412,12 +395,10 @@
             transition: transform 0.3s ease;
         }
 
-        /* Por defecto (cerrado): flecha hacia abajo */
         .wn-filters .wn-filters-toggle {
             transform: rotate(0deg);
         }
 
-        /* Cuando está abierto: flecha hacia arriba */
         .wn-filters.open .wn-filters-toggle {
             transform: rotate(-180deg);
         }
@@ -643,9 +624,6 @@
             color: var(--wn-text) !important;
         }
 
-        /* ============================================
-           CONTADOR DE RESULTADOS
-           ============================================ */
         .wn-results-badge {
             position: fixed;
             bottom: 24px;
@@ -676,9 +654,6 @@
             font-weight: 700;
         }
 
-        /* ============================================
-           MARCADOR CON MINIATURA DE EMPRESA
-           ============================================ */
         .wn-marker-wrapper {
             position: relative;
             width: 48px;
@@ -763,9 +738,6 @@
             }
         }
 
-        /* ============================================
-           POPUP MINI
-           ============================================ */
         .leaflet-popup-content-wrapper {
             background-color: var(--wn-bg-panel) !important;
             color: var(--wn-text) !important;
@@ -946,9 +918,6 @@
             color: var(--wn-text) !important;
         }
 
-        /* ============================================
-           MODAL DE DETALLE COMPLETO
-           ============================================ */
         .wn-modal-overlay {
             position: fixed;
             inset: 0;
@@ -1236,9 +1205,6 @@
             font-size: 0.9rem;
         }
 
-        /* ============================================
-           RESPONSIVE
-           ============================================ */
         @media (max-width: 992px) {
             :root {
                 --wn-navbar-width: 72px;
@@ -1411,7 +1377,6 @@
             }
         }
 
-        /* Accesibilidad */
         @media (prefers-reduced-motion: reduce) {
             .wn-marker-pulse,
             .wn-navbar.collapsed .wn-navbar-brand-left {
@@ -1437,14 +1402,8 @@
 </head>
 <body>
 
-    <!-- ============================================
-         MAPA
-         ============================================ -->
     <div id="map"></div>
 
-    <!-- ============================================
-         NAVBAR LATERAL
-         ============================================ -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -1501,10 +1460,6 @@
         </div>
     </nav>
 
-    <!-- ============================================
-         PANEL DE FILTROS
-         (por defecto cerrado)
-         ============================================ -->
     <aside class="wn-filters" id="filtersPanel">
         <div class="wn-filters-header" id="filtersHeader">
             <div class="wn-filters-title">
@@ -1592,17 +1547,11 @@
         </div>
     </aside>
 
-    <!-- ============================================
-         CONTADOR DE RESULTADOS
-         ============================================ -->
     <div class="wn-results-badge" id="resultsBadge">
         <i class="bi bi-geo-alt-fill"></i>
         <span><strong id="resultsCount">7</strong> ofertas encontradas</span>
     </div>
 
-    <!-- ============================================
-         MODAL DE DETALLE COMPLETO
-         ============================================ -->
     <div class="wn-modal-overlay" id="offerModal" onclick="closeModal(event)">
         <div class="wn-modal" onclick="event.stopPropagation()">
             <div class="wn-modal-image-wrapper">
@@ -1703,14 +1652,9 @@
         </div>
     </div>
 
-    <!-- ============================================
-         SCRIPTS
-         ============================================ -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        // ============================================
-        // INICIALIZACIÓN DEL MAPA
-        // ============================================
+
         const map = L.map('map', {
             zoomControl: false,
             attributionControl: true
@@ -1724,9 +1668,6 @@
             maxZoom: 19
         }).addTo(map);
 
-        // ============================================
-        // MARCADOR CON MINIATURA
-        // ============================================
         function createMarker(offer) {
             const pulseHTML = offer.isPrimary
                 ? '<div class="wn-marker-pulse"></div>'
@@ -1754,9 +1695,6 @@
             });
         }
 
-        // ============================================
-        // HTML DEL POPUP MINI
-        // ============================================
         function createPopupHTML(offer) {
             const logoContent = offer.logoUrl
                 ? `<img src="${offer.logoUrl}" alt="${offer.company}" onerror="this.parentElement.textContent='${offer.companyInitials}'">`
@@ -1766,7 +1704,7 @@
                 <div class="wn-popup-mini">
                     <img src="${offer.image}" alt="${offer.company}" class="wn-popup-image" 
                          onerror="this.style.display='none'">
-                    
+
                     <div class="wn-popup-body">
                         <div class="wn-popup-header">
                             <div class="wn-popup-logo">${logoContent}</div>
@@ -1804,9 +1742,6 @@
             `;
         }
 
-        // ============================================
-        // DATOS DE OFERTAS
-        // ============================================
         const offers = [
             {
                 id: 1,
@@ -1944,9 +1879,6 @@
             }
         ];
 
-        // ============================================
-        // AGREGAR MARCADORES
-        // ============================================
         offers.forEach(offer => {
             const marker = L.marker(offer.coords, {
                 icon: createMarker(offer)
@@ -1963,9 +1895,6 @@
             marker.offerId = offer.id;
         });
 
-        // ============================================
-        // MODAL
-        // ============================================
         function openModal(offerId) {
             const offer = offers.find(o => o.id === offerId);
             if (!offer) return;
@@ -1993,7 +1922,7 @@
             document.getElementById('modalDescription').textContent = offer.fullDescription;
 
             const reqEl = document.getElementById('modalRequirements');
-            reqEl.innerHTML = offer.requirements.map(r => 
+            reqEl.innerHTML = offer.requirements.map(r =>
                 `<span class="wn-modal-tag"><i class="bi bi-check-circle-fill"></i> ${r}</span>`
             ).join('');
 
@@ -2024,23 +1953,16 @@
         window.openModal = openModal;
         window.closeModal = closeModal;
 
-        // ============================================
-        // TOGGLE DEL NAVBAR
-        // Flecha: colapsa cuando está abierto
-        // Logo iluminado: expande cuando está colapsado
-        // ============================================
         const navbar = document.getElementById('navbar');
         const navbarToggle = document.getElementById('navbarToggle');
         const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
 
-        // Colapsar desde la flecha
         navbarToggle.addEventListener('click', () => {
             navbar.classList.add('collapsed');
             document.body.classList.add('navbar-collapsed');
             setTimeout(updateResultsBadgePosition, 350);
         });
 
-        // Expandir desde el logo (solo cuando está colapsado)
         navbarBrandTrigger.addEventListener('click', () => {
             if (navbar.classList.contains('collapsed')) {
                 navbar.classList.remove('collapsed');
@@ -2049,10 +1971,6 @@
             }
         });
 
-        // ============================================
-        // TOGGLE DEL PANEL DE FILTROS
-        // (por defecto cerrado)
-        // ============================================
         const filtersPanel = document.getElementById('filtersPanel');
         const filtersHeader = document.getElementById('filtersHeader');
 
@@ -2062,9 +1980,6 @@
             setTimeout(updateResultsBadgePosition, 350);
         });
 
-        // ============================================
-        // RANGO DE DISTANCIA
-        // ============================================
         const distanceRange = document.getElementById('distanceRange');
         const distanceValue = document.getElementById('distanceValue');
         if (distanceRange && distanceValue) {
@@ -2073,9 +1988,6 @@
             });
         }
 
-        // ============================================
-        // CHIPS DE FILTROS
-        // ============================================
         document.querySelectorAll('.wn-filter-chip').forEach(chip => {
             chip.addEventListener('click', () => {
                 const input = chip.querySelector('input');
@@ -2091,9 +2003,6 @@
             }
         });
 
-        // ============================================
-        // CONTADOR DE RESULTADOS CON DETECCIÓN DE COLISIÓN
-        // ============================================
         const resultsBadge = document.getElementById('resultsBadge');
 
         function updateResultsBadgePosition() {
@@ -2125,9 +2034,6 @@
         window.addEventListener('resize', updateResultsBadgePosition);
         setTimeout(updateResultsBadgePosition, 100);
 
-        // ============================================
-        // RESPONSIVE DEL MAPA
-        // ============================================
         function adjustMapView() {
             if (window.innerWidth <= 768) {
                 map.setView([-27.3306, -55.8667], 13);
@@ -2137,9 +2043,6 @@
         window.addEventListener('resize', adjustMapView);
         adjustMapView();
 
-        // ============================================
-        // PREVENIR DOBLE-TAP ZOOM EN iOS
-        // ============================================
         let lastTouchEnd = 0;
         document.addEventListener('touchend', (e) => {
             const now = Date.now();

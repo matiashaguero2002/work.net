@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* === REUTILIZAR TODO EL CSS base del dashboard === */
+
         :root {
             --wn-bg-dark:       #0D1117;
             --wn-bg-panel:      #161B22;
@@ -36,7 +36,6 @@
         .wn-bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at top left, #0D1117 0%, #0A0D12 50%, #05070A 100%); pointer-events: none; }
         .wn-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(48,54,61,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(48,54,61,0.2) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); }
 
-        /* === NAVBAR === */
         .wn-navbar { position: fixed; top: 16px; left: 16px; bottom: 16px; width: var(--wn-navbar-width); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; z-index: 100; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         .wn-navbar.collapsed { width: var(--wn-navbar-width-mini); padding: 20px 8px; }
         .wn-navbar-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--wn-border); margin-bottom: 16px; }
@@ -85,23 +84,19 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* === MAIN === */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* === HEADER === */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; }
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* === Botones === */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 11px 22px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 11px 22px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-secondary:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text) !important; border-color: var(--wn-text-muted); }
 
-        /* === SECCIONES DEL FORMULARIO === */
         .wn-section { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--wn-border); }
         .wn-section:last-of-type { border-bottom: none; }
         .wn-section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
@@ -109,7 +104,6 @@
         .wn-section-title { font-size: 1.1rem; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
         .wn-section-subtitle { font-size: 0.8rem; color: var(--wn-text-muted); margin: 2px 0 0 0; }
 
-        /* === CAMPOS === */
         .wn-form-group { margin-bottom: 18px; }
         .wn-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--wn-text); margin-bottom: 6px; }
         .wn-label .required { color: var(--wn-danger); margin-left: 2px; }
@@ -128,7 +122,6 @@
         .wn-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .wn-form-row.three { grid-template-columns: 1fr 1fr 1fr; }
 
-        /* === Radio cards (modalidad) === */
         .wn-radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .wn-radio-card { position: relative; }
         .wn-radio-card input { position: absolute; opacity: 0; pointer-events: none; }
@@ -147,7 +140,6 @@
         }
         .wn-radio-card input:checked + label i { color: var(--wn-accent); }
 
-        /* === Chips (beneficios) === */
         .wn-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .wn-chip { position: relative; }
         .wn-chip input { position: absolute; opacity: 0; }
@@ -165,23 +157,19 @@
         }
         .wn-chip label i { font-size: 0.9rem; }
 
-        /* === Mapa de ubicación === */
         .wn-location-search { position: relative; margin-bottom: 12px; }
         .wn-location-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--wn-text-muted); pointer-events: none; font-size: 0.95rem; }
         .wn-location-search input { padding-left: 42px; }
         .wn-location-map { height: 280px; border-radius: 12px; border: 1px solid var(--wn-border); overflow: hidden; margin-bottom: 12px; }
         .wn-location-coords { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-        /* === Barra de progreso del formulario === */
         .wn-form-progress { display: flex; gap: 4px; margin-bottom: 24px; }
         .wn-form-progress-step { flex: 1; height: 4px; background-color: var(--wn-bg-elevated); border-radius: 2px; transition: background-color 0.3s ease; }
         .wn-form-progress-step.done { background-color: var(--wn-accent); }
 
-        /* === Acciones del formulario === */
         .wn-form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-form-actions-right { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* === Preview card === */
         .wn-preview-card {
             background-color: var(--wn-bg-dark);
             border: 1px solid var(--wn-border);
@@ -202,7 +190,6 @@
         }
         .wn-preview-label i { color: var(--wn-accent); }
 
-        /* === RESPONSIVE === */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -239,7 +226,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -289,10 +275,8 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
-        <!-- HEADER -->
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>Publicar nueva oferta</h1>
@@ -305,7 +289,6 @@
             </div>
         </header>
 
-        <!-- Barra de progreso -->
         <div class="wn-form-progress">
             <div class="wn-form-progress-step done"></div>
             <div class="wn-form-progress-step done"></div>
@@ -315,7 +298,6 @@
 
         <form>
 
-            <!-- SECCIÓN 1: Información del puesto -->
             <section class="wn-section">
                 <div class="wn-section-header">
                     <div class="wn-section-icon"><i class="bi bi-briefcase"></i></div>
@@ -361,7 +343,6 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 2: Modalidad y contratación -->
             <section class="wn-section">
                 <div class="wn-section-header">
                     <div class="wn-section-icon"><i class="bi bi-laptop"></i></div>
@@ -437,7 +418,6 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 3: Requisitos -->
             <section class="wn-section">
                 <div class="wn-section-header">
                     <div class="wn-section-icon"><i class="bi bi-list-check"></i></div>
@@ -469,7 +449,6 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 4: Ubicación -->
             <section class="wn-section">
                 <div class="wn-section-header">
                     <div class="wn-section-icon"><i class="bi bi-geo-alt"></i></div>
@@ -504,7 +483,6 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 5: Beneficios -->
             <section class="wn-section">
                 <div class="wn-section-header">
                     <div class="wn-section-icon"><i class="bi bi-star"></i></div>
@@ -546,7 +524,6 @@
                 </div>
             </section>
 
-            <!-- ACCIONES -->
             <div class="wn-form-actions">
                 <a href="mis-ofertas.html" class="btn-wn-secondary">
                     <i class="bi bi-x-lg"></i> Cancelar
@@ -605,7 +582,6 @@
             }
         });
 
-        // Mapa de ubicación
         const map = L.map('locationMap').setView([-27.3306, -55.8667], 15);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             subdomains: ['a', 'b', 'c'],

@@ -6,27 +6,9 @@ use App\Models\Candidato;
 use App\Models\Oferta;
 use Carbon\Carbon;
 
-/**
- * Recomendador de ofertas (opción A: scoring explicable en PHP puro).
- *
- * Arma las "señales" del candidato desde la BD (habilidades, Sobre mí,
- * experiencia, formación, idiomas) y puntúa cada oferta activa de 0 a 100.
- *
- * Fórmula (pesos máximos):
- *   40 · habilidades del catálogo (lvl Avanzado pesa más)
- *   25 · keywords de texto ("Sobre mí")
- *   15 · palabras de la experiencia (puesto/tareas)
- *   10 · palabras de la formación (títulos/cursos)
- *    5 · idiomas pedidos que el candidato tiene
- *   +5 · frescura (publicada en los últimos 7 días)
- *
- * Todas las señales se normalizan: minúsculas, sin acentos, stopwords,
- * singular simple y un diccionario de sinónimos (js↔javascript, bd↔sql,
- * laravel→php, etc.) para que los matches no dependan de cómo se escribió.
- */
 class OfertaRecomendador
 {
-    /** Pes máximo de cada componente. */
+
     private const MAX_HABILIDADES = 40;
     private const MAX_KEYWORDS = 25;
     private const MAX_EXPERIENCIA = 15;
@@ -34,7 +16,6 @@ class OfertaRecomendador
     private const MAX_IDIOMAS = 5;
     private const PUNTOS_FRESCURA = 5;
 
-    /** Token → token canónico: distintos modos de referirse a lo mismo. */
     private const SINONIMOS = [
         'js' => 'javascript', 'javascript' => 'javascript', 'typescript' => 'javascript',
         'ts' => 'javascript', 'react' => 'react', 'vue' => 'vue', 'angular' => 'angular',
@@ -62,18 +43,14 @@ class OfertaRecomendador
         'favor', 'pos', 'experiencia', 'perfil', 'necesario', 'deseado', 'jornada',
     ];
 
-    /**
-     * Señales del candidato desde la BD:
-     * null = sin datos suficientes (cold start, se usa el rango por fecha).
-     */
     public static function senales(Candidato $candidato): ?array
     {
         $senales = [
-            'skills' => [],      // token => ['label' => mostrado, 'peso' => 1|1.2|1.4]
+            'skills' => [],
             'tokensPerfil' => [],
             'tokensExp' => [],
             'tokensForm' => [],
-            'idiomas' => [],     // token => nombre mostrado
+            'idiomas' => [],
         ];
 
         foreach ($candidato->aptitudes()->get() as $aptitud) {
@@ -118,9 +95,6 @@ class OfertaRecomendador
         return $vacio ? null : $senales;
     }
 
-    /**
-     * Puntúa una oferta (0-100) y devuelve las razones legibles.
-     */
     public static function scoreOferta(array $senales, Oferta $oferta): array
     {
         $texto = collect([$oferta->titulo, $oferta->descripcion, $oferta->requisitos, $oferta->beneficios])
@@ -128,13 +102,11 @@ class OfertaRecomendador
             ->implode(' ');
         $tokens = static::tokens($texto);
 
-        // Mapa de todos los tokens para matching por presencia y sinónimos.
         $tokensSet = array_flip($tokens);
         $razones = [];
         $score = 0.0;
         $frescura = 0;
 
-        // 1) Habilidades (máx 40)
         $matched = [];
         foreach ($senales['skills'] as $token => $info) {
             if (isset($tokensSet[$token])) {
@@ -147,7 +119,6 @@ class OfertaRecomendador
             $razones[] = 'Coincide con tus habilidades: ' . implode(', ', array_slice($matched, 0, 4));
         }
 
-        // 2) Keywords del "Sobre mí" (máx 25)
         $matchedPerfil = [];
         foreach ($senales['tokensPerfil'] as $tk) {
             if (isset($tokensSet[$tk])) {
@@ -159,7 +130,6 @@ class OfertaRecomendador
             $razones[] = 'Menciona cosas que contás en tu "Sobre mí": ' . implode(', ', array_slice($matchedPerfil, 0, 4));
         }
 
-        // 3) Experiencia (máx 15)
         $matchedExp = [];
         foreach ($senales['tokensExp'] as $tk => $unused) {
             if (isset($tokensSet[$tk])) $matchedExp[] = $tk;
@@ -169,7 +139,6 @@ class OfertaRecomendador
             $razones[] = 'Se relaciona con tu experiencia: ' . implode(', ', array_slice($matchedExp, 0, 3));
         }
 
-        // 4) Formación (máx 10)
         $matchedForm = [];
         foreach ($senales['tokensForm'] as $tk => $unused) {
             if (isset($tokensSet[$tk])) $matchedForm[] = $tk;
@@ -179,7 +148,6 @@ class OfertaRecomendador
             $razones[] = 'Relacionado con tu formación: ' . implode(', ', array_slice($matchedForm, 0, 3));
         }
 
-        // 5) Idiomas (máx 5)
         $matchedIdiomas = [];
         foreach ($senales['idiomas'] as $token => $label) {
             if (isset($tokensSet[$token])) $matchedIdiomas[] = $label;
@@ -189,7 +157,6 @@ class OfertaRecomendador
             $razones[] = 'Pide ' . implode(' / ', $matchedIdiomas) . ' (lo tenés cargado)';
         }
 
-        // 6) Frescura
         if ($oferta->fecha_publicacion && Carbon::parse($oferta->fecha_publicacion) >= now()->subDays(7)) {
             $frescura = self::PUNTOS_FRESCURA;
         }
@@ -203,9 +170,6 @@ class OfertaRecomendador
         ];
     }
 
-    /**
-     * Texto → array de tokens canónicos (normalización).
-     */
     public static function tokens(string $texto): array
     {
         $texto = mb_strtolower($texto ?? '');
@@ -220,20 +184,18 @@ class OfertaRecomendador
             if (strlen($palabra) < 3 || ctype_digit($palabra)) continue;
             if (in_array($palabra, self::STOPWORDS, true)) continue;
 
-            // singular simple
             if (strlen($palabra) > 3 && str_ends_with($palabra, 's')) {
                 $palabra = substr($palabra, 0, -1);
             }
 
             $canon = self::SINONIMOS[$palabra] ?? $palabra;
             if ($canon === '') continue;
-            $out[$canon] = true; // garantiza uniq's de tokens
+            $out[$canon] = true;
         }
 
         return array_keys($out);
     }
 
-    /** Normaliza un término suelto (para nombres de habilidades). */
     private static function canonico(string $texto): string
     {
         $tk = static::tokens($texto);

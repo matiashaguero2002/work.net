@@ -16,7 +16,6 @@
             </div>
         </header>
 
-        {{-- STATS --}}
         <section class="wn-stats" aria-label="Resumen de usuarios">
             @foreach ($stats as $stat)
                 <div class="wn-stat-card">
@@ -29,7 +28,6 @@
             @endforeach
         </section>
 
-        {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
         <form method="GET" action="{{ route('admin.users.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de usuarios">
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
@@ -71,7 +69,6 @@
             </button>
         </form>
 
-        {{-- INFO + TABS --}}
         <div class="wn-results-info">
             <div class="wn-results-count">
                 <strong id="resultsCount">{{ $users->total() }}</strong> usuarios encontrados
@@ -86,7 +83,6 @@
             </div>
         </div>
 
-        {{-- TABLA --}}
         <div class="wn-table-wrap">
             <table class="wn-table" id="usersTable">
                 <thead>
@@ -150,14 +146,12 @@
             </table>
         </div>
 
-        {{-- EMPTY STATE --}}
         <div class="wn-empty" id="emptyState" @if ($users->count() > 0) style="display: none;" @endif>
             <div class="wn-empty-icon"><i class="bi bi-person-x"></i></div>
             <h3>No encontramos usuarios</h3>
             <p>Probá ajustar los filtros de búsqueda o el estado seleccionado.</p>
         </div>
 
-        {{-- PAGINACIÓN --}}
         @if ($users->total() > 0)
             <div class="wn-pagination">
                 <div class="wn-pagination-info">
@@ -196,7 +190,6 @@
 
     </main>
 
-    {{-- MODAL ACCIÓN --}}
     <div class="wn-modal-backdrop wn-page-admin" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -217,10 +210,8 @@
         </div>
     </div>
 
-    {{-- MODAL DE SANCIÓN (compartido con reportes) --}}
     @include('partials.wn-sanction-modal')
 
-    {{-- CONFIG PARA admin.js: filtros server-side + acciones de usuarios --}}
     <script>
     window.WN_SERVER_FILTERS = true;
     window.WN_ADMIN_USERS = {

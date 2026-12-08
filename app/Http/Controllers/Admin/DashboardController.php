@@ -8,20 +8,15 @@ use App\Models\Reporte;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Panel principal de administración.
- * Conectado a la BD PostgreSQL Work_net.
- */
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Resumen general (stats) - datos reales de la BD
+
         $usuariosTotales = Usuario::count();
         $ofertasActivas = Oferta::where('id_estado_oferta', 1)->count();
         $reportesPendientes = Reporte::where('estado', 'pendiente')->count();
 
-        // Users con estado 'pendiente' (registrados pero sin activar aún)
         $usuariosPendientes = Usuario::where('estado', 'pendiente')->count();
 
         $stats = [
@@ -31,15 +26,13 @@ class DashboardController extends Controller
             ['icon' => 'clock-history', 'modifier' => 'purple', 'value' => (string) $usuariosPendientes, 'label' => 'Usuarios pendientes'],
         ];
 
-        // Avisos del encabezado - datos reales
         $pendingUsers = $usuariosPendientes;
         $pendingReports = $reportesPendientes;
 
-        // Distribución por rol - usando datos reales de la BD
         $candidatos = Usuario::where('rol', 'candidato')->count();
         $empleadores = Usuario::where('rol', 'empleador')->count();
         $administradores = Usuario::where('rol', 'admin')->count();
-        $usuariosTotal = $usuariosTotales > 0 ? $usuariosTotales : 1; // evitar división por cero
+        $usuariosTotal = $usuariosTotales > 0 ? $usuariosTotales : 1;
 
         $roleDistribution = [
             ['key' => 'candidate', 'icon' => 'person-fill', 'label' => 'Candidatos', 'value' => (string) $candidatos, 'share' => number_format(($candidatos / $usuariosTotal) * 100, 1) . ' % del total'],
@@ -47,7 +40,6 @@ class DashboardController extends Controller
             ['key' => 'admin', 'icon' => 'shield-lock-fill', 'label' => 'Administradores', 'value' => (string) $administradores, 'share' => number_format(($administradores / $usuariosTotal) * 100, 1) . ' % del total'],
         ];
 
-        // Últimos usuarios registrados - reales de la BD
         $recentUsers = Usuario::orderBy('fecha_registro', 'desc')
             ->take(5)
             ->get()->map(function ($user) {
@@ -64,7 +56,6 @@ class DashboardController extends Controller
             })
             ->toArray();
 
-        // Actividad reciente - ofertas publicadas y reportes
         $ofertasRecientes = Oferta::where('id_estado_oferta', 1)
             ->orderBy('fecha_publicacion', 'desc')
             ->take(3)
@@ -99,12 +90,11 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Merge de actividad reciente (lo más reciente primero)
         $activity = array_merge(
             $ofertasRecientes->toArray(),
             $reportesRecientes->toArray()
         );
-        // Ordenar por tiempo (el más reciente primero)
+
         usort($activity, function ($a, $b) {
             $timeA = strtotime(str_replace('hace ', '', $a['time']));
             $timeB = strtotime(str_replace('hace ', '', $b['time']));

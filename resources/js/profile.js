@@ -1,12 +1,7 @@
-// ============================================
-// Perfil del candidato: modales, edición y CV
-// ============================================
-
 function initProfile() {
     const root = document.querySelector('.wn-page-profile');
     if (!root) return;
 
-    // ---------- Abrir / cerrar modales ----------
     root.querySelectorAll('[data-modal-open]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const modal = document.getElementById(btn.dataset.modalOpen);
@@ -15,7 +10,6 @@ function initProfile() {
             const form = modal.querySelector('form');
             const title = modal.querySelector('.wn-modal-title');
 
-            // Editar: rellenar con datos de la tarjeta y apuntar al update.
             if (btn.dataset.payload && form) {
                 const payload = JSON.parse(btn.dataset.payload);
                 form.reset();
@@ -31,7 +25,6 @@ function initProfile() {
                     }
                 });
 
-                // fecha_fin deshabilitada si es trabajo actual
                 syncActualCheckbox(form);
 
                 if (btn.dataset.actionUrl) {
@@ -41,7 +34,7 @@ function initProfile() {
                     title.textContent = 'Editar: ' + (payload._title || title.dataset.titleDefault);
                 }
             } else if (form) {
-                // Alta: reset y POST al store (recuperado de data-store-url del botón o action original)
+
                 form.reset();
                 syncActualCheckbox(form);
                 if (btn.dataset.storeUrl) {
@@ -76,11 +69,6 @@ function initProfile() {
         }
     });
 
-    // ---------- Confirmaciones ----------
-    // Los formularios .wn-confirm-form los maneja dialogs.js con el
-    // modal propio del sistema (window.wnConfirm).
-
-    // ---------- Checkbox "actual": deshabilita fecha fin ----------
     root.querySelectorAll('[data-toggle-disable]').forEach((checkbox) => {
         checkbox.addEventListener('change', () => syncActualCheckbox(checkbox.closest('form') || root));
     });
@@ -95,7 +83,6 @@ function initProfile() {
         });
     }
 
-    // ---------- CV ----------
     const replaceForm = root.querySelector('.wn-cv-card .wn-cv-upload-form');
     const replaceFile = replaceForm?.querySelector('.wn-cv-input-file');
     const replaceBtn = root.querySelector('[data-cv-replace]');

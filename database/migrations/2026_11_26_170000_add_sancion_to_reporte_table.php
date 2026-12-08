@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Sanción aplicada al resolver un reporte: tipo (temporal/permanente)
-     * y fecha de fin. Ambos nullable para no afectar reportes existentes.
-     */
+
     public function up(): void
     {
         Schema::table('reporte', function (Blueprint $table) {

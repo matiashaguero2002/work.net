@@ -1,14 +1,3 @@
-/* ============================================
-   WORK.NET — módulo auth (extraído VERBATIM de resources/views/prototypes/login.html)
-   Se excluyen :root y reset global (viven en worknet.css).
-   ============================================ */
-/* ============================================
-           PALETA WORK.NET
-           ============================================ */
-        
-
-        
-
         html, body {
             margin: 0;
             padding: 0;
@@ -31,9 +20,6 @@
             text-size-adjust: 100%;
         }
 
-        /* ============================================
-           FONDO MODERNO (grid + orbes + viñeta)
-           ============================================ */
         .wn-bg {
             position: fixed;
             inset: 0;
@@ -133,9 +119,6 @@
             pointer-events: none;
         }
 
-        /* ============================================
-           VISTAS (una visible a la vez)
-           ============================================ */
         .wn-view {
             position: fixed;
             inset: 0;
@@ -157,9 +140,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ============================================
-           MARCA SUPERIOR IZQUIERDA
-           ============================================ */
         .wn-brand {
             position: fixed;
             top: 28px;
@@ -192,16 +172,12 @@
             color: var(--wn-text);
         }
 
-        /* ============================================
-           LAYOUT DE AUTENTICACIÓN
-           (texto y card separados a los extremos en escritorio)
-           ============================================ */
         .wn-auth-layout {
             display: flex;
             width: 100%;
-            max-width: 1200px; /* Aumentado para dar más espacio */
+            max-width: 1200px;
             align-items: center;
-            justify-content: space-between; /* CAMBIO CLAVE: separa los elementos a los extremos */
+            justify-content: space-between;
             gap: clamp(24px, 4vw, 72px);
             padding: 0 clamp(16px, 3vw, 40px);
             margin: 0 auto;
@@ -209,10 +185,9 @@
             z-index: 1;
         }
 
-        /* Panel izquierdo: texto */
         .wn-auth-left {
             flex: 1 1 0;
-            min-width: 0;               /* CRÍTICO: permite que el flex se encoja */
+            min-width: 0;
             max-width: 480px;
             color: var(--wn-text);
             display: flex;
@@ -262,7 +237,6 @@
             flex-shrink: 0;
         }
 
-        /* Panel derecho: card */
         .wn-auth-right {
             flex: 0 0 auto;
             width: 100%;
@@ -293,7 +267,6 @@
             display: none;
         }
 
-        /* ===== TÍTULO GRANDE ===== */
         .wn-card-title {
             font-size: clamp(1.5rem, 2vw, 1.85rem);
             font-weight: 700;
@@ -308,9 +281,6 @@
             margin: 0 0 22px 0;
         }
 
-        /* ============================================
-           BOTONES DE SELECCIÓN DE ROL
-           ============================================ */
         .wn-role-options {
             display: flex;
             flex-direction: column;
@@ -385,9 +355,6 @@
             color: var(--wn-text-muted);
         }
 
-        /* ============================================
-           FORMULARIOS
-           ============================================ */
         .wn-form-group {
             margin-bottom: 16px;
         }
@@ -455,9 +422,6 @@
             gap: 12px;
         }
 
-        /* ============================================
-           BOTONES
-           ============================================ */
         .btn-wn-primary {
             width: 100%;
             background-color: var(--wn-accent);
@@ -519,9 +483,6 @@
             background-color: var(--wn-bg-panel);
         }
 
-        /* ============================================
-           LINKS Y TEXTOS AUXILIARES
-           ============================================ */
         .wn-link {
             color: var(--wn-accent);
             text-decoration: none;
@@ -568,9 +529,6 @@
             text-decoration: underline;
         }
 
-        /* ============================================
-           BACK BUTTON
-           ============================================ */
         .wn-back-btn {
             display: inline-flex;
             align-items: center;
@@ -593,9 +551,6 @@
             color: var(--wn-text);
         }
 
-        /* ============================================
-           DASHBOARD (destino post-login)
-           ============================================ */
         .wn-dashboard {
             display: flex;
             flex-direction: column;
@@ -635,9 +590,6 @@
             line-height: 1.6;
         }
 
-        /* ============================================
-           RESPONSIVE (TABLET)
-           ============================================ */
         @media (max-width: 992px) {
             .wn-auth-layout {
                 flex-direction: column;
@@ -705,7 +657,6 @@
                 font-size: clamp(1.5rem, 6vw, 1.85rem);
             }
 
-            /* Evitar zoom automático en iOS al enfocar inputs */
             .wn-input,
             .wn-select {
                 font-size: 16px;
@@ -716,9 +667,6 @@
             }
         }
 
-        /* ============================================
-           RESPONSIVE (MÓVIL)
-           ============================================ */
         @media (max-width: 480px) {
             .wn-view {
                 padding: 12px;
@@ -775,9 +723,6 @@
             }
         }
 
-        /* ============================================
-           ALTURAS REDUCIDAS (LANDSCAPE EN MÓVIL)
-           ============================================ */
         @media (max-height: 600px) {
             .wn-card {
                 max-height: calc(100dvh - 24px);
@@ -835,7 +780,6 @@
             }
         }
 
-        /* Landscape en móvil: ocultar nombre de marca para no pisar la card */
         @media (max-height: 600px) and (max-width: 992px) {
             .wn-brand-name {
                 display: none;
@@ -847,9 +791,6 @@
             }
         }
 
-        /* ============================================
-           ACCESIBILIDAD: REDUCIR MOVIMIENTO
-           ============================================ */
         @media (prefers-reduced-motion: reduce) {
             .wn-bg-grid,
             .wn-bg-orb {
@@ -873,9 +814,6 @@
             }
         }
 
-        /* ============================================
-           FALLBACK PARA NAVEGADORES SIN dvh
-           ============================================ */
         @supports not (height: 100dvh) {
             .wn-card {
                 max-height: calc(100vh - 48px);
@@ -897,9 +835,6 @@
             }
         }
 
-        /* ============================================
-           ACCESO ADMINISTRATIVO OCULTO
-           ============================================ */
         .wn-admin-login {
             position: relative;
             z-index: 2;
@@ -991,11 +926,6 @@
             }
         }
 
-        /* ============================================
-           FIX AUTOFILL (Chrome / Edge / Firefox) — RNF-08
-           Evita que el autocompletado imponga fondo claro
-           sobre los inputs oscuros de Work.net.
-           ============================================ */
         .wn-input:-webkit-autofill,
         .wn-input:-webkit-autofill:hover,
         .wn-input:-webkit-autofill:focus,
@@ -1011,4 +941,3 @@
             background-color: var(--wn-bg-elevated);
             box-shadow: 0 0 0 1000px var(--wn-bg-elevated) inset;
         }
-    

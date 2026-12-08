@@ -1,22 +1,8 @@
-/**
- * WORK.NET — Módulo Admin
- * Navbar, filtros, tabs rápidos, modales de acción y listados.
- *
- * Dos modos de filtrado:
- *  - server-side (window.WN_SERVER_FILTERS): el formulario GET viaja al
- *    controlador, así el listado y los conteos reflejan la BD.
- *  - client-side: filtra en cliente las filas ya renderizadas (respaldo).
- *
- * Las acciones (reportes, usuarios y ofertas) se envían al backend con
- * CSRF y recargan la página para volver a leer la base de datos.
- */
-
 document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     const navbarToggle = document.getElementById('navbarToggle');
     const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
 
-    /* ===== NAVBAR ===== */
     if (navbar && navbarToggle) {
         navbarToggle.addEventListener('click', () => {
             navbar.classList.add('collapsed');
@@ -31,10 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    // Nota: el dropdown de usuario (userInfoTrigger / userDropdown) lo
-    // maneja dashboard.js, que se carga globalmente vía app.js.
 
-    /* ===== FILTROS + TABS (genérico, según página) ===== */
     const list = document.getElementById('reportsList')
         || document.getElementById('offersGrid')
         || document.getElementById('usersTbody');
@@ -66,11 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const serverFilters = !!window.WN_SERVER_FILTERS;
     const filterForm = document.getElementById('adminFilters');
 
-    /* ===== FILTROS SERVER-SIDE =====
-       Los listados conectados a la BD declaran window.WN_SERVER_FILTERS y
-       envían el formulario GET al servidor, de modo que el resultado, los
-       conteos de las pestañas y la paginación siempre reflejan el estado
-       real de la base de datos (y no sólo la página cargada). */
     if (serverFilters && filterForm) {
         let submitTimer = null;
 
@@ -79,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
             filterForm.submit();
         };
 
-        // Búsqueda: se envía con debounce para no recargar por cada tecla.
         if (searchInput) {
             searchInput.addEventListener('input', () => {
                 clearTimeout(submitTimer);
@@ -93,12 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Selects: se envía apenas cambia la selección.
         filterForm.querySelectorAll('select').forEach((sel) => {
             sel.addEventListener('change', submitNow);
         });
 
-        // "Limpiar": vacía todos los campos y vuelve al listado completo.
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
                 clearTimeout(submitTimer);
@@ -108,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Pestañas rápidas: escriben su parámetro en el formulario y envían.
         tabs.forEach((tab) => {
             tab.addEventListener('click', () => {
                 const param = tab.dataset.param;
@@ -131,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 let match = true;
 
                 if (item.tagName === 'TR') {
-                    // Tabla de usuarios
+
                     const name = (d.name || '').toLowerCase();
                     const email = (d.email || '').toLowerCase();
                     if (q && !name.includes(q) && !email.includes(q)) match = false;
@@ -142,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (!matchesDate(d.date, selects.users.date.value)) match = false;
                     }
                 } else if (item.classList.contains('wn-offer-card')) {
-                    // Grid de ofertas
+
                     const title = (d.title || '').toLowerCase();
                     const company = (d.company || '').toLowerCase();
                     if (q && !title.includes(q) && !company.includes(q)) match = false;
@@ -153,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (!matchesDate(d.date, selects.offers.date.value)) match = false;
                     }
                 } else {
-                    // Reportes
+
                     const name = (d.name || '').toLowerCase();
                     const offer = (d.offer || '').toLowerCase();
                     if (q && !name.includes(q) && !offer.includes(q)) match = false;
@@ -203,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 activeTab = tab.dataset.tab;
                 tabs.forEach((t) => t.classList.remove('active'));
                 tab.classList.add('active');
-                // Si la página tiene select de estado, se anula para que mande el tab
+
                 if (selects.users.status) selects.users.status.value = '';
                 if (selects.offers.status) selects.offers.status.value = '';
                 if (selects.reports.status) selects.reports.status.value = '';
@@ -214,7 +188,6 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
     }
 
-    /* ===== MODAL DE SANCIÓN AL RESOLVER REPORTES ===== */
     let openSanctionModal = null;
     const sanctionModal = document.getElementById('sanctionModal');
     if (sanctionModal) {
@@ -325,7 +298,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* ===== MODAL DE ACCIÓN ===== */
     const actionModal = document.getElementById('actionModal');
     if (actionModal) {
         const actionModalTitle = document.getElementById('actionModalTitle');
@@ -337,15 +309,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let pendingAction = '';
 
         const actionConfig = {
-            // Usuarios
+
             suspend: { title: '¿Suspender usuario?', text: 'El usuario no podrá iniciar sesión ni postularse a ofertas mientras esté suspendido.', icon: 'bi-slash-circle-fill', color: 'danger' },
             approve: { title: '¿Aprobar usuario?', text: 'El usuario podrá usar todas las funciones de la plataforma.', icon: 'bi-check-circle-fill', color: 'success' },
             reject: { title: '¿Rechazar usuario?', text: 'El usuario no podrá acceder a la plataforma. Se le notificará por email.', icon: 'bi-x-circle-fill', color: 'danger' },
             reactivate: { title: '¿Reactivar usuario?', text: 'El usuario volverá a tener acceso completo a la plataforma.', icon: 'bi-check-circle-fill', color: 'success' },
             delete: { title: '¿Eliminar permanentemente?', text: 'Esta acción no se puede deshacer. Los datos del elemento seleccionado se perderán.', icon: 'bi-trash-fill', color: 'danger' },
-            // Ofertas
+
             pause: { title: '¿Pausar oferta?', text: 'La oferta quedará oculta para los postulantes hasta que el empleador la reactive.', icon: 'bi-pause-circle-fill', color: 'danger' },
-            // Reportes
+
             review: { title: '¿Marcar en revisión?', text: 'El reporte quedará marcado como "en revisión" para su posterior análisis.', icon: 'bi-search', color: 'info' },
             resolve: { title: '¿Resolver reporte?', text: 'El reporte quedará marcado como resuelto. Se notificará al usuario que lo envió.', icon: 'bi-check-circle-fill', color: 'success' },
             revert: { title: '¿Revertir sanción?', text: 'La cuenta del denunciado volverá a estar activa y la sanción se quitará del reporte.', icon: 'bi-arrow-counterclockwise', color: 'success' },
@@ -357,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingAction = action;
             let cfg = actionConfig[action];
             if (!cfg) return;
-            // Si el botón está dentro de una oferta, usar textos de oferta
+
             if (item && item.closest && item.closest('.wn-offer-card')) {
                 const offerConfig = {
                     pause: { title: '¿Pausar oferta?', text: 'La oferta dejará de aceptar postulaciones temporalmente.', icon: 'bi-pause-circle-fill', color: 'danger' },
@@ -389,7 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingAction = '';
         }
 
-        // Botones con data-action (fuera del modal)
         document.querySelectorAll('[data-action]').forEach((btn) => {
             if (actionModal.contains(btn)) return;
             btn.addEventListener('click', (e) => {
@@ -409,11 +380,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         actionModal.addEventListener('click', (e) => { if (e.target === actionModal) closeActionModal(); });
 
-        /**
-         * Envía una acción al servidor (POST/DELETE con CSRF) y recarga la
-         * página para que la vista vuelva a reflejar el estado de la BD.
-         * Devuelve false cuando la vista no tiene esa URL configurada.
-         */
         function runServerAction(cfg, item, action) {
             const id = item && item.dataset ? item.dataset.id : null;
             const template = cfg && cfg.urls ? cfg.urls[action] : null;
@@ -465,9 +431,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const inOffer = item.closest ? item.closest('.wn-offer-card') : null;
             const inRow = item.tagName === 'TR';
 
-            /* Cada pantalla admin declara su propia configuración (reportes,
-               usuarios u ofertas). Si varias pudieran responder a la acción,
-               se desambigua por el elemento del DOM sobre el que se hizo clic. */
             const accionServidor = action === 'revert'
                 ? (window.WN_ADMIN_USERS ? 'reactivate' : 'revertir')
                 : action;
@@ -485,13 +448,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 cfg = configs.includes(preferido) ? preferido : configs[0];
             }
 
-            // Acción → servidor (persiste en la BD y recarga la página)
             if (cfg && runServerAction(cfg, item, accionServidor)) return;
 
-            /* ---- Respaldo: la vista no declaró URLs, sólo se actualiza la
-               apariencia en pantalla (no se persiste en la BD). ---- */
-
-            // Reportes
             if (inReport) {
                 const badges = inReport.querySelector('.wn-report-badges');
                 const statusBadge = badges ? badges.querySelector('[data-role="status-badge"]') : null;
@@ -518,7 +476,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Usuarios (tabla)
             const row = item.closest ? item.closest('tr') : null;
             if (row) {
                 const badge = row.querySelector('.wn-status-badge');
@@ -540,7 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Ofertas (grid)
             if (inOffer) {
                 const statusMap = {
                     pause: ['paused', 'Pausada'],
@@ -563,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (searchInput && list) {
-                // Recontar tras los cambios
+
                 searchInput.dispatchEvent(new Event('input'));
             }
         });

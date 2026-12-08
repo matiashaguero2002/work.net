@@ -17,13 +17,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/**
- * Módulo "Mis ofertas" del empleador con datos REALES de la BD.
- * La ubicación de cada oferta es SIEMPRE la de la sede del
- * perfil de empresa (por regla de diseño del TFG).
- */
 class OfferController extends Controller
 {
+    private const AREA_INFORMATICA = 1;
+
     public function index(): View
     {
         $empleador = Auth::user()->empleador;
@@ -48,7 +45,7 @@ class OfferController extends Controller
             'closed' => $ofertas->where('id_estado_oferta', 3)->count(),
         ];
 
-        return view('employer.offers.index', compact('offers', 'stats'));
+        return view('empleador.offers.index', compact('offers', 'stats'));
     }
 
     public function show(int $id): View
@@ -92,7 +89,7 @@ class OfferController extends Controller
 
         $diasRestantes = null;
         if ($oferta->fecha_limite && (int) $oferta->id_estado_oferta === 1) {
-            // ceil: si faltan 7.08 días, quedan 8 días de margen (entero, sin decimales).
+
             $diasRestantes = max(0, (int) ceil(now()->diffInDays(Carbon::parse($oferta->fecha_limite), false)));
         }
 
@@ -130,12 +127,12 @@ class OfferController extends Controller
             'applicantsCount' => $postulaciones->count(),
         ];
 
-        return view('employer.offers.show', ['offer' => $ofertaArray, 'recentApplicants' => $recentApplicants, 'estadoOferta' => (int) $oferta->id_estado_oferta]);
+        return view('empleador.offers.show', ['offer' => $ofertaArray, 'recentApplicants' => $recentApplicants, 'estadoOferta' => (int) $oferta->id_estado_oferta]);
     }
 
     public function create(): View
     {
-        return view('employer.offers.create', ['ofertaSede' => $this->sedeDelEmpleador()]);
+        return view('empleador.offers.create', ['ofertaSede' => $this->sedeDelEmpleador()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -144,14 +141,12 @@ class OfferController extends Controller
 
         $validated = $this->validar($request);
 
-        // La ubicación es la de la sede registrada en Mi empresa.
         $sede = $this->sedeDelEmpleador();
         if (! $sede) {
             return redirect()->route('employer.company.profile')
                 ->withErrors(['sede' => 'Primero cargá la ubicación de tu sede en "Mi empresa".']);
         }
 
-        // La publicación solo se permite dentro del límite de Encarnación.
         if (! Encarnacion::contains($sede->ubicacion?->latitud, $sede->ubicacion?->longitud)) {
             return redirect()->route('employer.company.profile')
                 ->withErrors(['sede' => 'La ubicación de tu sede debe estar dentro del límite de la ciudad de Encarnación para publicar ofertas.']);
@@ -164,7 +159,7 @@ class OfferController extends Controller
                 'id_area' => $validated['area'],
                 'id_modalidad' => static::idModalidad($validated['modality']),
                 'id_tipo_contrato' => static::idContrato($validated['contract']),
-                'id_estado_oferta' => 1, // Activa
+                'id_estado_oferta' => 1,
                 'titulo' => $validated['title'],
                 'descripcion' => $validated['description'],
                 'requisitos' => static::textoRequisitos($validated),
@@ -211,7 +206,6 @@ class OfferController extends Controller
         $experiencia = optional($requisitos->firstWhere('id_tipo_req', 3))->descripcion ?? '';
         $formacion = optional($requisitos->firstWhere('id_tipo_req', 2))->descripcion ?? '';
 
-        // Nivel y jornada quedaron guardados como líneas del texto de requisitos.
         preg_match('/^Nivel:\s*(.+)$/m', $oferta->requisitos ?? '', $mNivel);
         preg_match('/^Jornada:\s*(.+)$/m', $oferta->requisitos ?? '', $mJornada);
 
@@ -236,7 +230,7 @@ class OfferController extends Controller
             'benefits' => array_map(fn ($b) => $this->slugBeneficio($b), $beneficios),
         ];
 
-        return view('employer.offers.edit', ['offer' => $offer, 'ofertaSede' => $this->sedeDelEmpleador()]);
+        return view('empleador.offers.edit', ['offer' => $offer, 'ofertaSede' => $this->sedeDelEmpleador()]);
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -249,8 +243,6 @@ class OfferController extends Controller
         $validated = $this->validar($request);
         $tituloAnterior = $oferta->titulo;
 
-        // La oferta mantiene la ubicación de la sede: debe seguir dentro
-        // del límite de Encarnación.
         if (! Encarnacion::contains($oferta->ubicacion?->latitud, $oferta->ubicacion?->longitud)) {
             return back()->withErrors([
                 'sede' => 'La ubicación de la oferta debe estar dentro del límite de la ciudad de Encarnación. Actualizá la sede en "Mi empresa".',
@@ -271,7 +263,6 @@ class OfferController extends Controller
             $oferta->fecha_limite = $validated['deadline'];
             $oferta->save();
 
-            // Reemplazo los requisitos y beneficios estructurados.
             RequisitoOferta::query()->where('id_oferta', $oferta->id_oferta)->delete();
             BeneficioOferta::query()->where('id_oferta', $oferta->id_oferta)->delete();
             static::guardarRequisitos($oferta->id_oferta, $validated);
@@ -288,10 +279,6 @@ class OfferController extends Controller
         return redirect()->route('employer.offers.show', $oferta->id_oferta)
             ->with('success', 'Oferta actualizada correctamente.');
     }
-
-    // ============================================
-    // Acciones de las tarjetas: pausar / reactivar / cerrar
-    // ============================================
 
     public function pause(int $id): RedirectResponse
     {
@@ -352,7 +339,7 @@ class OfferController extends Controller
                 'id_area' => $origen->id_area,
                 'id_modalidad' => $origen->id_modalidad,
                 'id_tipo_contrato' => $origen->id_tipo_contrato,
-                'id_estado_oferta' => 1, // La copia nace activa, editable a gusto.
+                'id_estado_oferta' => 1,
                 'titulo' => $origen->titulo . ' (copia)',
                 'descripcion' => $origen->descripcion,
                 'requisitos' => $origen->requisitos,
@@ -413,10 +400,6 @@ class OfferController extends Controller
         return redirect()->route('employer.offers.index')->with('success', 'Oferta eliminada.');
     }
 
-    // ============================================
-    // Helpers compartidos (también usados por el dashboard)
-    // ============================================
-
     public static function idModalidad(?string $slug): ?int
     {
         return match ($slug) {
@@ -460,7 +443,6 @@ class OfferController extends Controller
         };
     }
 
-    /** "Semi-Senior" → "semi-senior", "Lead / Tech Lead" → "lead". */
     public static function slugNivel(?string $nombre): string
     {
         $nombre = mb_strtolower(trim($nombre ?? ''));
@@ -474,7 +456,6 @@ class OfferController extends Controller
         };
     }
 
-    /** "Jornada completa" → "completa", "Horario flexible" → "flexible". */
     public static function slugJornada(?string $nombre): string
     {
         $nombre = mb_strtolower(trim($nombre ?? ''));
@@ -516,7 +497,7 @@ class OfferController extends Controller
 
     public static function initials(string $titulo): string
     {
-        // Dos iniciales ignorando artículos ("Desarrollador Laravel Senior" → DL).
+
         $palabras = preg_split('/\s+/', trim($titulo)) ?: [];
         $ignorar = ['de', 'la', 'el', 'y', 'en', 'del', 'a'];
         $iniciales = '';
@@ -567,7 +548,6 @@ class OfferController extends Controller
         return $fmt($oferta->remuneracion_min ?? $oferta->remuneracion_max);
     }
 
-    /** Oferta propia del empleador logueado (evita ver ofertas ajenas por URL). */
     public function ofertaPropia(int $id): ?Oferta
     {
         return Oferta::query()
@@ -584,7 +564,6 @@ class OfferController extends Controller
             ->first();
     }
 
-    /** Traduce la fila a las claves de la tarjeta del listado. */
     public function presentacionIndex(Oferta $oferta): array
     {
         $estado = (int) $oferta->id_estado_oferta;
@@ -615,17 +594,12 @@ class OfferController extends Controller
         ];
     }
 
-    // ============================================
-    // Validación y persistencia del formulario
-    // ============================================
-
     private function validar(Request $request): array
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:100'],
-            'area' => ['required', 'integer', 'exists:area_laboral,id_area'],
             'level' => ['nullable', 'string', 'max:20'],
-            'description' => ['required', 'string', 'min:50', 'max:5000'],
+            'description' => ['required', 'string', 'min:100', 'max:5000'],
             'modality' => ['required', 'in:presencial,remoto,hibrido'],
             'contract' => ['required', 'in:tiempo-completo,medio-tiempo,pasantia,contrato,freelance'],
             'schedule' => ['nullable', 'in:completa,parcial,flexible'],
@@ -641,7 +615,6 @@ class OfferController extends Controller
         ], [
             'title.required' => 'El título del puesto es obligatorio.',
             'title.max' => 'El título no puede superar :max caracteres.',
-            'area.required' => 'Elegí el área laboral.',
             'description.required' => 'La descripción del puesto es obligatoria.',
             'description.min' => 'Describí el puesto con al menos :min caracteres.',
             'modality.required' => 'Elegí la modalidad de trabajo.',
@@ -652,7 +625,7 @@ class OfferController extends Controller
             'skills.required' => 'Las habilidades técnicas son obligatorias.',
         ]);
 
-        // Slugs → etiquetas legibles.
+        $validated['area'] = self::AREA_INFORMATICA;
         $validated['nivelLabel'] = match ($validated['level'] ?? '') {
             'junior' => 'Junior', 'semi-senior' => 'Semi-Senior', 'senior' => 'Senior', 'lead' => 'Lead / Tech Lead',
             default => null,
@@ -727,7 +700,6 @@ class OfferController extends Controller
         }
     }
 
-    /** "Capacitaciones" → slug del checkbox del formulario. */
     private function slugBeneficio(string $label): string
     {
         return match (true) {

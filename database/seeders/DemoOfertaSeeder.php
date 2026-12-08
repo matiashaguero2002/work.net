@@ -6,27 +6,11 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * OFERTAS DEMO del mapa (RF-07 / RF-06).
- *
- * Contenido EXACTAMENTE igual a los mocks de MapController
- * (mismas 7 ofertas, mismos textos, mismas coordenadas) para que
- * el mapa siga mostrando lo mismo, pero persistido en la base de
- * datos Work_net (oferta, ubicacion, empleador, usuario, catálogos
- * y oferta_guardada).
- *
- * Es idempotente: se puede ejecutar varias veces sin duplicar
- * (usa firstOrCreate / exists() en cada paso).
- *
- * IMPORTANTE: no altera la ESTRUCTURA de la BD; solo inserta filas.
- */
 class DemoOfertaSeeder extends Seeder
 {
     public function run(): void
     {
-        // ============================================
-        // 1) CATÁLOGOS (id explícitos, usados por oferta)
-        // ============================================
+
         DB::table('area_laboral')->insertOrIgnore([
             ['id_area' => 1, 'nombre' => 'Informática / TI', 'descripcion' => 'Desarrollo, soporte, infraestructura y datos.', 'activo' => true],
             ['id_area' => 2, 'nombre' => 'Diseño', 'descripcion' => 'Diseño de producto, UX/UI y gráfico.', 'activo' => true],
@@ -54,10 +38,6 @@ class DemoOfertaSeeder extends Seeder
             ['id_estado_oferta' => 3, 'nombre' => 'Cerrada', 'descripcion' => 'Finalizó el proceso de selección.'],
         ]);
 
-        // ============================================
-        // 2) EMPRESAS DEMO (usuario + empleador)
-        //    Son las empresas de las 7 ofertas del mapa.
-        // ============================================
         $empresas = [
             'sanmiguel'   => ['Concesionaria San Miguel', '80012345-1'],
             'datacorp'    => ['DataCorp S.A.', '80012346-2'],
@@ -91,10 +71,6 @@ class DemoOfertaSeeder extends Seeder
             $empleadorPorOferta[$nombre] = $empleador->id_empleador;
         }
 
-        // ============================================
-        // 3) UBICACIONES + OFERTAS (ids 1..7 fijos para
-        //    que coincidan con los mocks del mapa)
-        // ============================================
         $ofertas = [
             [
                 'id_oferta' => 1,
@@ -111,8 +87,8 @@ class DemoOfertaSeeder extends Seeder
                 'coords' => [-27.3306, -55.8667],
                 'direccion' => 'Avda. Mcal. López 515',
                 'id_area' => 1,
-                'id_modalidad' => 1, // Presencial
-                'id_tipo_contrato' => 1, // Tiempo completo
+                'id_modalidad' => 1,
+                'id_tipo_contrato' => 1,
             ],
             [
                 'id_oferta' => 2,
@@ -129,7 +105,7 @@ class DemoOfertaSeeder extends Seeder
                 'coords' => [-27.3256, -55.8600],
                 'direccion' => 'Mariscal Estigarribia 321',
                 'id_area' => 1,
-                'id_modalidad' => 3, // Híbrido
+                'id_modalidad' => 3,
                 'id_tipo_contrato' => 1,
             ],
             [
@@ -148,7 +124,7 @@ class DemoOfertaSeeder extends Seeder
                 'direccion' => 'Cerro Corá 892',
                 'id_area' => 1,
                 'id_modalidad' => 1,
-                'id_tipo_contrato' => 2, // Medio tiempo
+                'id_tipo_contrato' => 2,
             ],
             [
                 'id_oferta' => 4,
@@ -159,14 +135,14 @@ class DemoOfertaSeeder extends Seeder
                 'forma_postulacion' => 'hola@creativestudio.com',
                 'remuneracion_min' => null,
                 'remuneracion_max' => null,
-                'mostrar_remuneracion' => false, // "A convenir"
+                'mostrar_remuneracion' => false,
                 'beneficios' => 'Trabajo 100% remoto, horario flexible, proyectos variados.',
                 'publicada' => '-3 days',
                 'coords' => [-27.3180, -55.8580],
                 'direccion' => 'Padre Kreusser 120',
-                'id_area' => 2, // Diseño
-                'id_modalidad' => 2, // Remoto
-                'id_tipo_contrato' => 5, // Freelance
+                'id_area' => 2,
+                'id_modalidad' => 2,
+                'id_tipo_contrato' => 5,
             ],
             [
                 'id_oferta' => 5,
@@ -226,7 +202,7 @@ class DemoOfertaSeeder extends Seeder
 
         foreach ($ofertas as $o) {
             if (DB::table('oferta')->where('id_oferta', $o['id_oferta'])->exists()) {
-                continue; // idempotente: nunca sobrescribir datos del usuario
+                continue;
             }
 
             $ubicacionId = DB::table('ubicacion')->insertGetId([
@@ -246,7 +222,7 @@ class DemoOfertaSeeder extends Seeder
                 'id_area' => $o['id_area'],
                 'id_modalidad' => $o['id_modalidad'],
                 'id_tipo_contrato' => $o['id_tipo_contrato'],
-                'id_estado_oferta' => 1, // Activa
+                'id_estado_oferta' => 1,
                 'titulo' => $o['titulo'],
                 'descripcion' => $o['descripcion'],
                 'requisitos' => $o['requisitos'],
@@ -261,11 +237,6 @@ class DemoOfertaSeeder extends Seeder
             ]);
         }
 
-        // ============================================
-        // 4) OFERTAS GUARDADAS DEMO para el candidato
-        //    "Matias Aguero" (el mismo set del mock
-        //    original de /candidato/guardadas).
-        // ============================================
         $matias = \App\Models\Usuario::where('email', 'matiasoycapo5@gmail.com')->first();
         if ($matias && $matias->candidato) {
             $idCandidato = $matias->candidato->id_candidato;

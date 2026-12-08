@@ -52,7 +52,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* ===== NAVBAR (idéntico al resto) ===== */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -169,7 +168,6 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* ===== MAIN ===== */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -183,7 +181,6 @@
         }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* ===== HEADER ===== */
         .wn-header {
             display: flex; justify-content: space-between; align-items: flex-start;
             gap: 16px; margin-bottom: 32px; padding-bottom: 24px;
@@ -194,7 +191,6 @@
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* ===== BOTONES ===== */
         .btn-wn-primary {
             background-color: var(--wn-accent); border: none; color: #ffffff !important;
             font-weight: 600; padding: 10px 20px; border-radius: 10px;
@@ -236,7 +232,6 @@
             border-color: var(--wn-danger);
         }
 
-        /* ===== STATS ===== */
         .wn-stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -265,7 +260,6 @@
         .wn-stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1; margin-bottom: 4px; letter-spacing: -0.5px; }
         .wn-stat-label { font-size: 0.75rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
 
-        /* ===== FILTROS ===== */
         .wn-filters {
             background-color: var(--wn-bg-dark);
             border: 1px solid var(--wn-border);
@@ -312,7 +306,6 @@
         }
         .wn-filter-clear:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 
-        /* ===== RESULTADOS BADGE ===== */
         .wn-results-info {
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
@@ -331,7 +324,6 @@
             font-family: inherit; cursor: pointer;
         }
 
-        /* ===== LISTA DE ENTREVISTAS ===== */
         .wn-interviews-list { display: flex; flex-direction: column; gap: 14px; }
 
         .wn-interview-card {
@@ -362,7 +354,6 @@
         .wn-interview-card.status-cancelled { opacity: 0.7; }
         .wn-interview-card.status-cancelled:hover { opacity: 1; }
 
-        /* Fecha grande a la izquierda */
         .wn-interview-date-block {
             width: 72px; height: 72px; border-radius: 14px;
             background-color: var(--wn-bg-elevated);
@@ -384,7 +375,6 @@
         }
         .wn-interview-date-block.today .month { color: rgba(255,255,255,0.85); }
 
-        /* Info central */
         .wn-interview-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
         .wn-interview-top {
             display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -422,7 +412,6 @@
         .wn-status-completed { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
         .wn-status-cancelled { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
 
-        /* Meta (fecha, hora, modalidad, ubicación) */
         .wn-interview-meta {
             display: flex; flex-wrap: wrap; gap: 8px 16px;
             font-size: 0.8rem; color: var(--wn-text-muted);
@@ -434,7 +423,6 @@
         .wn-interview-meta-item i { color: var(--wn-accent); font-size: 0.9rem; }
         .wn-interview-meta-item strong { color: var(--wn-text); font-weight: 600; }
 
-        /* Acciones a la derecha */
         .wn-interview-actions {
             display: flex; flex-direction: column; gap: 8px;
             align-items: stretch; flex-shrink: 0;
@@ -480,7 +468,6 @@
             background-color: #2ea043; color: #ffffff !important;
         }
 
-        /* ===== EMPTY STATE ===== */
         .wn-empty {
             background-color: var(--wn-bg-dark);
             border: 1px dashed var(--wn-border);
@@ -497,7 +484,6 @@
         .wn-empty h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
         .wn-empty p { color: var(--wn-text-muted); font-size: 0.85rem; margin: 0; max-width: 400px; }
 
-        /* ===== WIDGETS LATERALES ===== */
         .wn-widgets-grid {
             display: grid; grid-template-columns: 1fr 1fr;
             gap: 16px; margin-top: 32px;
@@ -541,7 +527,6 @@
         }
         .wn-interview-mini-meta i { color: var(--wn-accent); }
 
-        /* Resumen por modalidad */
         .wn-modality-summary { display: flex; flex-direction: column; gap: 12px; }
         .wn-modality-row {
             display: flex; align-items: center; justify-content: space-between;
@@ -574,7 +559,6 @@
         .wn-modality-bar-fill.presencial { background: linear-gradient(90deg, var(--wn-accent), var(--wn-accent-hover)); }
         .wn-modality-bar-fill.video { background: linear-gradient(90deg, var(--wn-purple), #8B5CF6); }
 
-        /* ===== MODAL ===== */
         .wn-modal-backdrop {
             position: fixed; inset: 0; z-index: 1000;
             background-color: rgba(0, 0, 0, 0.7);
@@ -607,7 +591,6 @@
         .wn-modal p { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0; line-height: 1.55; }
         .wn-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 1200px) {
             .wn-filters { grid-template-columns: 1fr 1fr 1fr; }
             .wn-filters .wn-filter-group:first-child { grid-column: 1 / -1; }
@@ -671,7 +654,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- ===== NAVBAR EMPLEADOR ===== -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -721,10 +703,8 @@
         </div>
     </nav>
 
-    <!-- ===== MAIN ===== -->
     <main class="wn-main">
 
-        <!-- HEADER -->
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>Entrevistas</h1>
@@ -740,7 +720,6 @@
             </div>
         </header>
 
-        <!-- STATS -->
         <section class="wn-stats" aria-label="Resumen de entrevistas">
             <div class="wn-stat-card">
                 <div class="wn-stat-icon warning"><i class="bi bi-hourglass-split"></i></div>
@@ -772,7 +751,6 @@
             </div>
         </section>
 
-        <!-- FILTROS -->
         <section class="wn-filters" aria-label="Filtros de entrevistas">
             <div class="wn-filter-group wn-filter-search">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
@@ -811,7 +789,6 @@
             </button>
         </section>
 
-        <!-- INFO RESULTADOS -->
         <div class="wn-results-info">
             <div class="wn-results-count">
                 <strong id="resultsCount">8</strong> entrevistas encontradas
@@ -826,10 +803,8 @@
             </div>
         </div>
 
-        <!-- LISTA DE ENTREVISTAS -->
         <section class="wn-interviews-list" id="interviewsList" aria-label="Listado de entrevistas">
 
-            <!-- Entrevista 1: Hoy, confirmada, presencial -->
             <article class="wn-interview-card status-confirmed" data-status="confirmed" data-modality="presencial" data-date="2026-10-15" data-name="Juan Pérez">
                 <div class="wn-interview-date-block today">
                     <span class="day">15</span>
@@ -874,7 +849,6 @@
                 </div>
             </article>
 
-            <!-- Entrevista 2: Hoy, pendiente, videollamada -->
             <article class="wn-interview-card status-pending" data-status="pending" data-modality="videollamada" data-date="2026-10-15" data-name="María González">
                 <div class="wn-interview-date-block today">
                     <span class="day">15</span>
@@ -919,7 +893,6 @@
                 </div>
             </article>
 
-            <!-- Entrevista 3: Próxima semana, confirmada, presencial -->
             <article class="wn-interview-card status-confirmed" data-status="confirmed" data-modality="presencial" data-date="2026-10-18" data-name="Carlos Ramírez">
                 <div class="wn-interview-date-block">
                     <span class="day">18</span>
@@ -964,7 +937,6 @@
                 </div>
             </article>
 
-            <!-- Entrevista 4: Próxima semana, pendiente, videollamada -->
             <article class="wn-interview-card status-pending" data-status="pending" data-modality="videollamada" data-date="2026-10-20" data-name="Lucía Benítez">
                 <div class="wn-interview-date-block">
                     <span class="day">20</span>
@@ -1009,7 +981,6 @@
                 </div>
             </article>
 
-            <!-- Entrevista 5: Completada, presencial -->
             <article class="wn-interview-card status-completed" data-status="completed" data-modality="presencial" data-date="2026-10-08" data-name="Pedro Acosta">
                 <div class="wn-interview-date-block">
                     <span class="day">08</span>
@@ -1051,7 +1022,6 @@
                 </div>
             </article>
 
-            <!-- Entrevista 6: Cancelada -->
             <article class="wn-interview-card status-cancelled" data-status="cancelled" data-modality="videollamada" data-date="2026-10-05" data-name="Sofía Méndez">
                 <div class="wn-interview-date-block">
                     <span class="day">05</span>
@@ -1095,7 +1065,6 @@
 
         </section>
 
-        <!-- EMPTY STATE (oculto por defecto, se muestra si no hay resultados) -->
         <div class="wn-empty" id="emptyState" style="display: none;">
             <div class="wn-empty-icon"><i class="bi bi-calendar-x"></i></div>
             <h3>No encontramos entrevistas</h3>
@@ -1105,10 +1074,8 @@
             </a>
         </div>
 
-        <!-- WIDGETS -->
         <div class="wn-widgets-grid">
 
-            <!-- Próximas entrevistas -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-calendar-event-fill"></i>
@@ -1146,7 +1113,6 @@
                 </a>
             </div>
 
-            <!-- Resumen por modalidad -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-pie-chart-fill"></i>
@@ -1190,7 +1156,6 @@
 
     </main>
 
-    <!-- ===== MODAL CANCELAR ===== -->
     <div class="wn-modal-backdrop" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon">
@@ -1214,7 +1179,7 @@
     </div>
 
     <script>
-        /* ===== NAVBAR ===== */
+
         const navbar = document.getElementById('navbar');
         const navbarToggle = document.getElementById('navbarToggle');
         const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
@@ -1250,7 +1215,6 @@
             }
         });
 
-        /* ===== FILTROS (mock) ===== */
         const filterSearch = document.getElementById('filterSearch');
         const filterStatus = document.getElementById('filterStatus');
         const filterModality = document.getElementById('filterModality');
@@ -1314,7 +1278,6 @@
             applyFilters();
         });
 
-        /* Ordenamiento (mock simple) */
         sortBy.addEventListener('change', () => {
             const mode = sortBy.value;
             const sorted = allCards.slice().sort((a, b) => {
@@ -1326,7 +1289,6 @@
             sorted.forEach(card => interviewsList.appendChild(card));
         });
 
-        /* ===== MODAL CANCELAR ===== */
         const cancelModal = document.getElementById('cancelModal');
         const cancelModalText = document.getElementById('cancelModalText');
         const cancelModalNo = document.getElementById('cancelModalNo');
@@ -1374,7 +1336,6 @@
             if (e.target === cancelModal) closeCancelModal();
         });
 
-        /* Init */
         applyFilters();
     </script>
 

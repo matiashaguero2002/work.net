@@ -15,10 +15,7 @@ use Illuminate\View\View;
 
 class AuthViewController extends Controller
 {
-    /**
-     * RN-01 / RN-02: según el rol del usuario autenticado,
-     * se redirige al panel correspondiente.
-     */
+
     private const DASHBOARD_BY_ROLE = [
         'candidato' => 'candidate.dashboard',
         'empleador' => 'employer.dashboard',
@@ -27,15 +24,13 @@ class AuthViewController extends Controller
 
     public function showLogin(): View
     {
-        // Siempre muestra el formulario: con sesión activa funciona
-        // como "cambiar de cuenta" (el POST re-autentica).
+
         return view('auth.login');
     }
 
     public function showRoleSelection(): View
     {
-        // Siempre muestra la selección: desde aquí vuelve el botón
-        // "Volver" de los logines, incluso con sesión activa.
+
         return view('auth.role');
     }
 
@@ -59,20 +54,12 @@ class AuthViewController extends Controller
         return view('auth.register-employer');
     }
 
-    public function showDashboardDemo(): View
-    {
-        return view('auth.dashboard-demo');
-    }
-
-    /**
-     * Autenticación: valida credenciales y redirige según el rol (RN-01, RN-02).
-     */
     public function login(Request $request): RedirectResponse
     {
         $request->validate([
             'email'    => 'required|string',
             'password' => 'required|string',
-            // El portal de origen del formulario (si viene de un login por rol)
+
             'portal'   => 'nullable|in:candidato,empleador',
         ], [
             'email.required'    => 'El correo electrónico es obligatorio.',
@@ -90,7 +77,6 @@ class AuthViewController extends Controller
 
         $user = Auth::user();
 
-        // Solo las cuentas activas pueden acceder
         if ($user->estado !== 'activo') {
             Auth::logout();
             $request->session()->invalidate();
@@ -101,8 +87,6 @@ class AuthViewController extends Controller
                 ->withInput($request->only('email'));
         }
 
-        // RN-02: cada portal solo acepta cuentas de su tipo
-        // (el login de empresa no admite candidatos y viceversa)
         if ($portal !== null && $user->rol !== $portal) {
             Auth::logout();
             $request->session()->invalidate();
@@ -117,10 +101,8 @@ class AuthViewController extends Controller
                 ->withInput($request->only('email'));
         }
 
-        // Regenerar el ID de sesión (protección contra session fixation)
         $request->session()->regenerate();
 
-        // Registrar el último acceso
         $user->forceFill(['ultimo_acceso' => now()])->save();
 
         $dashboard = self::DASHBOARD_BY_ROLE[$user->rol] ?? 'admin.dashboard';
@@ -128,12 +110,6 @@ class AuthViewController extends Controller
         return redirect()->intended(route($dashboard));
     }
 
-    /**
-     * Cierre de sesión: destruye la sesión y regenera el token CSRF.
-     */
-    /**
-     * Registro de candidato: crea usuario + perfil y entra automáticamente (RN-01).
-     */
     public function registerCandidate(Request $request): RedirectResponse
     {
         $request->validate([
@@ -170,16 +146,12 @@ class AuthViewController extends Controller
             return $usuario;
         });
 
-        // Autologin + redirigir al panel correspondiente
         Auth::login($usuario);
         $request->session()->regenerate();
 
         return redirect()->route('candidate.dashboard');
     }
 
-    /**
-     * Registro de empleador: crea usuario + empresa y entra automáticamente (RN-01).
-     */
     public function registerEmployer(Request $request): RedirectResponse
     {
         $request->validate([
@@ -216,13 +188,12 @@ class AuthViewController extends Controller
                 'nombre_empresa' => $request->nombre_empresa,
                 'ruc'            => $request->ruc,
                 'ubicacion'      => $request->input('ubicacion'),
-                // La sede geolocalizada se termina de configurar en "Mi empresa".
+
             ]);
 
             return $usuario;
         });
 
-        // Autologin + redirigir al panel correspondiente
         Auth::login($usuario);
         $request->session()->regenerate();
 
@@ -231,7 +202,7 @@ class AuthViewController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        // Un administrador vuelve al login oculto; el resto, al público.
+
         $eraAdmin = Auth::check() && Auth::user()->rol === 'admin';
 
         Auth::logout();

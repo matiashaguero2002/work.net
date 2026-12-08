@@ -1,16 +1,5 @@
 <?php
 
-/**
- * Límite de la ciudad de Encarnación.
- *
- * El polígono (simplificado del límite administrativo de OpenStreetMap)
- * se usa como única área válida para:
- *   - el área de búsqueda del mapa de ofertas;
- *   - la ubicación de la sede desde la que se publican las ofertas.
- *
- * El mismo arreglo se expone al frontend mediante `data-city-boundary`
- * para que Leaflet dibuje el límite y bloquee los puntos externos.
- */
 return [
     'name' => 'Encarnación',
     'center' => [
@@ -18,10 +7,9 @@ return [
         'lng' => -55.8667,
     ],
     'zoom' => 14,
-    // Contornos municipales: cada anillo es una lista de pares
-    // [latitud, longitud] (el principal y el exclave del sur).
+
     'boundary' => [
-        // Contorno principal.
+
         [
         [-27.214037, -56.020445],
         [-27.228627, -56.011592],
@@ -95,7 +83,7 @@ return [
         [-27.189477, -55.993161],
         [-27.214037, -56.020445],
         ],
-        // Exclave municipal al sur de la ciudad.
+
         [
             [-27.415857, -55.83121],
             [-27.419035, -55.828232],

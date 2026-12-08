@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Registro de intentos de acceso al login administrativo oculto.
-     * Guarda fecha/hora, IP, correo intentado y si el acceso fue exitoso.
-     */
+
     public function up(): void
     {
         Schema::create('intentos_login_admin', function (Blueprint $table) {

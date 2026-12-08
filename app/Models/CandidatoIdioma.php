@@ -9,7 +9,6 @@ class CandidatoIdioma extends Model
 {
     use HasFactory;
 
-    // Tabla pivote con PK compuesta (id_candidato + id_idioma)
     protected $table = 'candidato_idioma';
 
     public $timestamps = false;

@@ -1,7 +1,3 @@
-// ============================================
-// Perfil de empresa (empleador): modales, logo y compartir
-// ============================================
-
 import {
     setBoundary,
     hasBoundary,
@@ -14,7 +10,6 @@ function initCompany() {
     const root = document.querySelector('.wn-page-company');
     if (!root) return;
 
-    // ---------- Abrir / cerrar modales ----------
     root.querySelectorAll('[data-modal-open]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const modal = document.getElementById(btn.dataset.modalOpen);
@@ -47,10 +42,6 @@ function initCompany() {
         }
     });
 
-    // ---------- Selector de ubicación de la sede ----------
-    // Búsqueda de dirección (Nominatim, sin paquetes) + mapa con
-    // marcador arrastrable. La sede debe caer dentro del límite de
-    // Encarnación (mismo contorno que el mapa de ofertas).
     let uMap = null;
     let uMarker = null;
     let uLastValid = null;
@@ -67,8 +58,6 @@ function initCompany() {
         if (lngInput) lngInput.value = lng.toFixed(6);
     };
 
-    // Contorno municipal disponible desde el arranque (aunque el mapa
-    // todavía no se haya inicializado).
     try {
         const mapEl = document.getElementById('u-map');
         setBoundary(mapEl && mapEl.dataset.cityBoundary ? JSON.parse(mapEl.dataset.cityBoundary) : []);
@@ -103,7 +92,7 @@ function initCompany() {
                 if (ciudad) document.getElementById('u-ciudad').value = ciudad;
                 if (prov) document.getElementById('u-prov').value = prov;
             })
-            .catch(() => { /* Sin conexión: quedan las coordenadas manualmente. */ });
+            .catch(() => {   });
     };
 
     const ensureUbicacionMap = () => {
@@ -144,7 +133,6 @@ function initCompany() {
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: ['a', 'b', 'c'], maxZoom: 19 }).addTo(uMap);
         uMarker = L.marker([lat, lng], { draggable: true }).addTo(uMap);
 
-        // Aplica una posición solo si está dentro del límite municipal.
         const setPos = (pos) => {
             if (hasBoundary() && !isWithinEncarnacion(pos.lat, pos.lng)) {
                 showLocationWarning('La dirección elegida está fuera del límite de Encarnación. Elegí un punto dentro de la ciudad.');
@@ -170,7 +158,6 @@ function initCompany() {
         });
     };
 
-    // Al abrir el modal de ubicación, inicializa el mapa.
     root.querySelectorAll('[data-modal-open]').forEach((btn) => {
         btn.addEventListener('click', () => {
             if (btn.dataset.modalOpen === 'modal-ubicacion') {
@@ -179,7 +166,6 @@ function initCompany() {
         });
     });
 
-    // Búsqueda de direcciones (Nominatim) con mini listado.
     const uSearch = document.getElementById('u-search');
     const uResults = document.getElementById('u-search-results');
     let searchTimer = null;
@@ -234,7 +220,6 @@ function initCompany() {
                                 }
                                 hideLocationWarning();
 
-                                // Dirección / ciudad / provincia desde el resultado.
                                 const addr = item.address || {};
                                 const dir = [addr.road, addr.house_number].filter(Boolean).join(' ');
                                 const ciudad = addr.city || addr.town || addr.village || addr.municipality || '';
@@ -263,7 +248,6 @@ function initCompany() {
         });
     }
 
-    // ---------- Validación final: la sede debe estar dentro de Encarnación ----------
     const uForm = document.querySelector('#modal-ubicacion form');
     if (uForm) {
         uForm.addEventListener('submit', (e) => {
@@ -276,14 +260,6 @@ function initCompany() {
         });
     }
 
-    // ---------- Confirmaciones ----------
-    // Los formularios .wn-confirm-form los maneja dialogs.js con el
-    // modal propio del sistema (window.wnConfirm).
-
-    // ---------- Optimizar imágenes grandes antes de subir ----------
-    // El servidor acepta hasta 2 MB y las fotos de banner suelen superarlo.
-    // Se redimensionan y comprimen en el navegador para que la subida
-    // funcione sin tocar los límites de PHP.
     const comprimirImagen = (file, maxW, maxH) => new Promise((resolve) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -303,7 +279,6 @@ function initCompany() {
                 return;
             }
 
-            // Fondo blanco para conservar el aspecto de las PNG con transparencia.
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, ancho, alto);
             ctx.drawImage(img, 0, 0, ancho, alto);
@@ -335,7 +310,7 @@ function initCompany() {
 
         form.addEventListener('submit', (e) => {
             const file = input.files && input.files[0];
-            // Los archivos que ya entran en el límite se envían tal cual.
+
             if (!file || file.size <= 1.8 * 1024 * 1024) return;
 
             e.preventDefault();
@@ -345,7 +320,7 @@ function initCompany() {
                     dt.items.add(comprimida);
                     input.files = dt.files;
                 }
-                // submit() nativo: evita reentrar en este mismo listener.
+
                 HTMLFormElement.prototype.submit.call(form);
             });
         });
@@ -354,7 +329,6 @@ function initCompany() {
     optimizarFormulario('#modal-banner form[action*="/banner"]', 1920, 1080);
     optimizarFormulario('#modal-logo form[action*="/logo"]', 512, 512);
 
-    // ---------- Compartir (copia el enlace del perfil público) ----------
     root.querySelectorAll('[data-share-url]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const url = btn.dataset.shareUrl;

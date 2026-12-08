@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Banner de fondo elegido por la empresa; se usa en su perfil y
-     * como imagen de sus ofertas en el mapa.
-     */
+
     public function up(): void
     {
         Schema::table('empleador', function (Blueprint $table) {

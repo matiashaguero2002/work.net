@@ -9,11 +9,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/**
- * Notificaciones del EMPLEADOR con datos REALES de la BD
- * (mismos endpoints AJAX que el candidato: marcar leída,
- * marcar todas y eliminar).
- */
 class NotificationController extends Controller
 {
     public function index(): View
@@ -37,10 +32,9 @@ class NotificationController extends Controller
             ['key' => 'semana', 'label' => 'Esta semana'],
         ];
 
-        return view('employer.notifications.index', compact('notifications', 'unreadCount', 'totalCount', 'groups'));
+        return view('empleador.notifications.index', compact('notifications', 'unreadCount', 'totalCount', 'groups'));
     }
 
-    /** Marca una notificación como leída (POST, AJAX). */
     public function markRead(int $idNotificacion): JsonResponse
     {
         $rows = Notificacion::query()
@@ -55,7 +49,6 @@ class NotificationController extends Controller
         return response()->json(['ok' => true, 'unreadCount' => $this->countSinLeer()]);
     }
 
-    /** Marca todas como leídas (POST, AJAX). */
     public function markAllRead(): JsonResponse
     {
         Notificacion::query()
@@ -66,7 +59,6 @@ class NotificationController extends Controller
         return response()->json(['ok' => true, 'unreadCount' => 0]);
     }
 
-    /** Elimina una notificación (DELETE, AJAX). */
     public function destroy(int $idNotificacion): JsonResponse
     {
         $rows = Notificacion::query()
@@ -81,11 +73,6 @@ class NotificationController extends Controller
         return response()->json(['ok' => true, 'unreadCount' => $this->countSinLeer()]);
     }
 
-    // ============================================
-    // Privados
-    // ============================================
-
-    /** Contador de sin leer (polling del badge de la barra lateral). */
     public function sinLeer(): JsonResponse
     {
         return response()->json(['ok' => true, 'unread' => $this->countSinLeer()]);
@@ -99,7 +86,6 @@ class NotificationController extends Controller
             ->count();
     }
 
-    /** Fila de BD -> formato de la tarjeta del prototipo del empleador. */
     private function presentacion(Notificacion $n): array
     {
         $fecha = Carbon::parse($n->fecha ?? now());
@@ -110,14 +96,13 @@ class NotificationController extends Controller
             ? 'hoy'
             : ($fecha->format('Y-m-d') === $ayer ? 'ayer' : 'semana');
 
-        // Icono según la referencia real de la notificación.
         $ref = $n->tipo_referencia ?? '';
         $titulo = mb_strtolower($n->titulo ?? '');
 
         if ($ref === 'entrevista') {
             [$iconClass, $icon] = ['interview', 'calendar-check-fill'];
         } elseif ($ref === 'oferta') {
-            // Vencimiento/cierre → advertencia; el resto → oferta.
+
             if (str_contains($titulo, 'vence') || str_contains($titulo, 'vencer')) {
                 [$iconClass, $icon] = ['warning', 'exclamation-triangle-fill'];
             } elseif (str_contains($titulo, 'cerrad')) {

@@ -1,17 +1,5 @@
-/* ============================================================
-   WORK.NET — Ajustes de móvil
-   (SOLO reglas dentro de media queries: la versión de escritorio
-   queda intacta; este archivo se importa al final para ganar
-   la cascada sobre los ajustes responsive previos)
-   ============================================================ */
-
-/* ============================================================
-   ≤ 992px — Navbar lateral → dock inferior de la app
-   (incluye el rango al que cae la ventana al abrir F12)
-   ============================================================ */
 @media (max-width: 992px) {
 
-    /* ---------- NAVBAR → DOCK INFERIOR ---------- */
     .wn-navbar {
         top: auto;
         left: 0;
@@ -31,13 +19,11 @@
         width: 100%;
     }
 
-    /* El logo/marca desaparece: el dock es solo navegación */
     .wn-navbar-brand,
     .wn-navbar-toggle {
         display: none;
     }
 
-    /* Menú horizontal con icono + etiqueta chica */
     .wn-navbar-menu {
         display: flex;
         flex-direction: row;
@@ -70,7 +56,6 @@
         width: auto;
     }
 
-    /* Badge de notificaciones: punto sobre el icono */
     .wn-navbar-menu .badge {
         position: absolute;
         top: 2px;
@@ -80,7 +65,6 @@
         font-size: 0.56rem;
     }
 
-    /* Los items ocupan todo el ancho disponible del dock */
     .wn-navbar-menu li {
         display: flex;
     }
@@ -88,13 +72,10 @@
         flex: 1;
     }
 
-    /* Perfil: el hint de progreso es flex sin wrap y sus <strong>
-       (cada uno un flex item) desbordaban la pantalla */
     .wn-profile-progress-hint {
         display: block;
     }
 
-    /* Usuario: solo el avatar; el dropdown se abre hacia arriba */
     .wn-navbar-footer {
         display: flex;
         align-items: center;
@@ -119,7 +100,6 @@
         margin: 0;
     }
 
-    /* ---------- CONTENIDO GENERAL ---------- */
     .wn-main {
         margin: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px));
         margin-left: 10px;
@@ -132,7 +112,6 @@
         margin-right: 10px;
     }
 
-    /* ---------- MAPA (Buscar) ---------- */
     .wn-filters,
     body.navbar-collapsed .wn-filters {
         top: auto;
@@ -142,14 +121,12 @@
         width: auto;
     }
 
-    /* Cerrado: el cuerpo y los botones NO ocupan altura
-       (el max-height: 50vh del prototipo pisaba el estado cerrado) */
     .wn-filters:not(.open) .wn-filters-body,
     .wn-filters:not(.open) .wn-filters-actions {
         max-height: 0;
         opacity: 0;
     }
-    /* Abierto: hoja inferior compacta y con scroll */
+
     .wn-filters.open .wn-filters-body {
         max-height: 48vh;
     }
@@ -175,10 +152,6 @@
         bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* ---------- MODALES (perfil / entrevistas / módulos) ----------
-       El ancho lo controla el backdrop (padding 10px) y el modal
-       pasa a width:100%: calc(100vw-…) desbordaba porque 100vw no
-       descuenta el padding del backdrop (recorte en pantalla). */
     .wn-page-profile .wn-modal-backdrop,
     .wn-page-employer .wn-modal-backdrop,
     .wn-page-admin .wn-modal-backdrop {
@@ -204,9 +177,6 @@
     }
 }
 
-/* ============================================================
-   ≤ 480px — dock solo con iconos y más aire
-   ============================================================ */
 @media (max-width: 480px) {
 
     .wn-navbar-menu a span {
@@ -231,9 +201,6 @@
         margin-right: 8px;
     }
 
-    /* Dashboard: los tracks 1fr respetan el min-content de las
-       tarjetas y desbordaban la pantalla; minmax(0,1fr) los obliga
-       a encoger y la etiqueta pasa a dos líneas */
     .wn-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -241,7 +208,6 @@
         white-space: normal;
     }
 
-    /* Perfil: el bloque del CV tenía min-width 200px fijo */
     .wn-cv-info {
         min-width: 0;
     }

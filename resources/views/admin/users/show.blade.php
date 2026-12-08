@@ -30,7 +30,6 @@
             </div>
         </header>
 
-        {{-- HERO DEL USUARIO --}}
         <section class="wn-user-hero">
             <div class="wn-user-hero-avatar">{{ $user['initials'] }}</div>
             <div class="wn-user-hero-info">
@@ -49,7 +48,6 @@
             </div>
         </section>
 
-        {{-- STATS DEL USUARIO --}}
         <section class="wn-info-card" style="margin-bottom: 24px;">
             <div class="wn-info-card-header">
                 <i class="bi bi-bar-chart-fill"></i>
@@ -65,10 +63,8 @@
             </div>
         </section>
 
-        {{-- INFO GRID --}}
         <div class="wn-info-grid">
 
-            {{-- Datos personales --}}
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-person-fill"></i>
@@ -82,7 +78,6 @@
                 @endforeach
             </div>
 
-            {{-- Información de cuenta --}}
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-shield-check"></i>
@@ -97,10 +92,8 @@
             </div>
         </div>
 
-        {{-- ACTIVIDAD + OFERTAS (layout 2 columnas) --}}
         <div class="wn-info-grid">
 
-            {{-- Actividad del usuario --}}
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-activity"></i>
@@ -131,7 +124,6 @@
                 </div>
             </div>
 
-            {{-- Últimas postulaciones --}}
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-file-earmark-text-fill"></i>
@@ -154,7 +146,6 @@
             </div>
         </div>
 
-        {{-- ZONA PELIGROSA --}}
         <div class="wn-danger-zone">
             <div class="wn-danger-zone-header">
                 <i class="bi bi-exclamation-triangle-fill"></i>
@@ -170,7 +161,6 @@
 
     </main>
 
-    {{-- MODAL ACCIÓN --}}
     <div class="wn-modal-backdrop wn-page-admin" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -191,10 +181,8 @@
         </div>
     </div>
 
-    {{-- MODAL DE SANCIÓN (compartido con reportes) --}}
     @include('partials.wn-sanction-modal')
 
-    {{-- CONFIG PARA admin.js (acciones de usuario) --}}
     <script>
     window.WN_ADMIN_USERS = {
         urls: {

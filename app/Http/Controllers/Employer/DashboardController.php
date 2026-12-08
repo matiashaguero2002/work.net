@@ -11,25 +11,16 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/**
- * Dashboard del empleador con datos REALES de la BD:
- * estadísticas, ofertas recientes, postulaciones recientes
- * (con match del recomendador), progreso del perfil de
- * empresa y próximas entrevistas.
- */
 class DashboardController extends Controller
 {
     public function index(): View
     {
         $empleador = Auth::user()->empleador;
 
-        // Builder "virgen" para subqueries de ids (otro queda contaminado
-        // con orderBy/limit tras el ->get() de ofertas recientes).
         $ofertasIds = Oferta::query()->where('id_empleador', $empleador->id_empleador);
 
         $ofertasQuery = Oferta::query()->where('id_empleador', $empleador->id_empleador);
 
-        // ---------- Stats ----------
         $activas = (clone $ofertasQuery)->where('id_estado_oferta', 1)->count();
         $pausadas = (clone $ofertasQuery)->where('id_estado_oferta', 2)->count();
         $postulaciones = Postulacion::query()
@@ -49,7 +40,6 @@ class DashboardController extends Controller
             ['icon' => 'pause-circle-fill', 'modifier' => 'warning', 'value' => $pausadas, 'label' => 'Pausadas'],
         ];
 
-        // ---------- Ofertas recientes (últimas 3) ----------
         $ofertas = $ofertasQuery
             ->with(['ubicacion', 'modalidad', 'tipoContrato'])
             ->withCount('postulaciones')
@@ -62,7 +52,6 @@ class DashboardController extends Controller
                 ->locale('es')->diffForHumans(),
         ])->values()->all();
 
-        // ---------- Postulaciones recientes (últimas 4, con match real) ----------
         $senalesCache = [];
         $recentApplications = Postulacion::query()
             ->whereIn('id_oferta', (clone $ofertasIds)->select('id_oferta'))
@@ -91,10 +80,8 @@ class DashboardController extends Controller
                 ];
             })->values()->all();
 
-        // ---------- Progreso del perfil de empresa (helper real) ----------
         $companyProgress = CompanyController::progresoEmpresa($empleador);
 
-        // ---------- Próximas entrevistas (widget) ----------
         $upcomingInterviews = Entrevista::query()
             ->whereIn('id_postulacion', Postulacion::query()
                 ->whereIn('id_oferta', (clone $ofertasIds)->select('id_oferta'))
@@ -112,7 +99,7 @@ class DashboardController extends Controller
                 'timeIcon' => mb_strtolower($e->modalidad ?? '') === 'videollamada' ? 'camera-video' : 'clock',
             ])->values()->all();
 
-        return view('employer.dashboard', compact(
+        return view('empleador.dashboard', compact(
             'stats',
             'recentOffers',
             'recentApplications',

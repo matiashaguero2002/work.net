@@ -15,13 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
-/**
- * Módulo "Postulantes" del empleador con datos REALES:
- * postulacion -> candidato -> usuario (+ aptitudes, experiencia,
- * títulos, idiomas y CV). El % de match usa el recomendador real.
- *
- * El {id} de las rutas es el ID DE LA POSTULACIÓN (no del candidato).
- */
 class ApplicantController extends Controller
 {
     public function index(): View
@@ -30,10 +23,9 @@ class ApplicantController extends Controller
 
         $query = Postulacion::query()
             ->whereHas('oferta', fn ($q) => $q->where('id_empleador', $empleador->id_empleador))
-            ->where('id_estado_post', '!=', 5) // Las retiradas no se listan
+            ->where('id_estado_post', '!=', 5)
             ->with(['oferta.ubicacion', 'candidato.usuario', 'candidato.aptitudes']);
 
-        // Filtro por oferta (botón "Postulantes" de una tarjeta concreta).
         $idOfertaFiltro = (int) request('oferta', 0);
         if ($idOfertaFiltro > 0) {
             $query->where('id_oferta', $idOfertaFiltro);
@@ -55,7 +47,6 @@ class ApplicantController extends Controller
                 ? \App\Services\OfertaRecomendador::scoreOferta($senalesCache[$candidato->id_candidato], $oferta)['score']
                 : 0;
 
-            // Años de experiencia (desde la experiencia más antigua).
             $anios = '';
             $expAntigua = $candidato->experiencias()->orderBy('fecha_inicio')->first();
             if ($expAntigua?->fecha_inicio) {
@@ -105,7 +96,7 @@ class ApplicantController extends Controller
             'rejected' => $applicants->where('status', 'rejected')->count(),
         ];
 
-        return view('employer.applicants.index', compact('applicants', 'stats', 'idOfertaFiltro'));
+        return view('empleador.applicants.index', compact('applicants', 'stats', 'idOfertaFiltro'));
     }
 
     public function show(int $id): View
@@ -115,8 +106,6 @@ class ApplicantController extends Controller
             abort(404);
         }
 
-        // Abrir el perfil desde "Ver perfil" es el primer contacto real del
-        // empleador con la candidatura: pasa de Registrada a En revisión.
         $this->marcarEnRevision($postulacion);
 
         $candidato = $postulacion->candidato()->with(['usuario', 'experiencias', 'titulos', 'aptitudes'])->first();
@@ -132,8 +121,6 @@ class ApplicantController extends Controller
             $cvTamano = $this->tamanoLegible(Storage::disk('public')->size($candidato->cv));
         }
 
-        // Una postulación rechazada o retirada está cerrada: no se muestran
-        // acciones que puedan reabrirla.
         $closed = in_array((int) $postulacion->id_estado_post, [4, 5], true);
 
         $applicant = [
@@ -174,10 +161,9 @@ class ApplicantController extends Controller
             'perfil' => $candidato->perfil,
         ];
 
-        return view('employer.applicants.show', compact('applicant', 'closed'));
+        return view('empleador.applicants.show', compact('applicant', 'closed'));
     }
 
-    /** Rechaza la postulación (botón "Rechazar" del detalle). */
     public function reject(int $id): RedirectResponse
     {
         $postulacion = $this->postulacionPropia($id);
@@ -190,7 +176,7 @@ class ApplicantController extends Controller
         }
 
         $estadoAnterior = (int) $postulacion->id_estado_post;
-        $postulacion->id_estado_post = 4; // Rechazada
+        $postulacion->id_estado_post = 4;
         $postulacion->save();
 
         $this->registrarHistorial($postulacion, 4, 'Postulación rechazada por el empleador.');
@@ -204,7 +190,6 @@ class ApplicantController extends Controller
         return redirect()->route('employer.applicants.index')->with('success', 'Postulación rechazada. El candidato fue notificado.');
     }
 
-    /** Descarga el CV del postulante (solo si postuló a una oferta propia). */
     public function cv(int $id)
     {
         $postulacion = $this->postulacionPropia($id);
@@ -217,10 +202,6 @@ class ApplicantController extends Controller
         return Storage::disk('public')->download($cv);
     }
 
-    // ============================================
-    // Privados
-    // ============================================
-
     private function postulacionPropia(int $idPostulacion): ?Postulacion
     {
         return Postulacion::query()
@@ -230,10 +211,6 @@ class ApplicantController extends Controller
             ->first();
     }
 
-    /**
-     * Abrir el perfil es el primer contacto del empleador con la candidatura:
-     * una postulación recién registrada pasa a "En revisión" una sola vez.
-     */
     private function marcarEnRevision(Postulacion $postulacion): void
     {
         if ((int) $postulacion->id_estado_post !== 1) {
@@ -279,7 +256,7 @@ class ApplicantController extends Controller
 
         Notificacion::query()->create([
             'id_usuario' => $idUsuario,
-            'id_tipo_notif' => 1, // Postulación
+            'id_tipo_notif' => 1,
             'titulo' => $titulo,
             'mensaje' => $mensaje,
             'url_destino' => '/candidato/postulaciones',

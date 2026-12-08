@@ -12,15 +12,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/**
- * Supervisión de ofertas (admin).
- * Conectado a la BD PostgreSQL Work_net.
- */
 class OfferController extends Controller
 {
     public function index(Request $request): View
     {
-        // Filtros server-side (el listado siempre refleja la BD)
+
         $q = trim((string) $request->query('q', ''));
         $estadoFiltro = (string) $request->query('estado', '');
         $categoriaFiltro = (int) $request->query('categoria', 0);
@@ -34,7 +30,6 @@ class OfferController extends Controller
             $fechaFiltro = '';
         }
 
-        // Consulta base: todas las ofertas de la plataforma
         $query = Oferta::query();
 
         if ($q !== '') {
@@ -45,7 +40,6 @@ class OfferController extends Controller
             });
         }
 
-        // "Reportadas": ofertas con al menos un reporte en la tabla `reporte`
         if ($estadoFiltro === 'reported') {
             $query->whereHas('reportes');
         } elseif ($estadoFiltro !== '') {
@@ -62,7 +56,6 @@ class OfferController extends Controller
             $query->where('oferta.fecha_publicacion', '>=', $desde);
         }
 
-        // Cargar ofertas con relaciones (objeto paginador original)
         $offersRaw = $query
             ->with(['empleador.usuario', 'areaLaboral', 'modalidad', 'tipoContrato', 'ubicacion', 'reportes'])
             ->orderByDesc('oferta.fecha_publicacion')
@@ -70,7 +63,6 @@ class OfferController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // Mapear ofertas Eloquent a arreglos para la vista (compatibilidad con sintaxis $offer['...'])
         $offersMapped = $offersRaw->getCollection()->map(function ($oferta) {
             $empleador = $oferta->empleador;
             $area = $oferta->areaLaboral;
@@ -80,14 +72,12 @@ class OfferController extends Controller
 
             $initials = $empleador ? mb_substr($empleador->nombre_empresa ?? 'US', 0, 2) : 'US';
 
-            // Mapear estados de oferta
             $statusMap = [1 => 'active', 2 => 'paused', 3 => 'closed'];
             $statusLabelMap = [1 => 'Activa', 2 => 'Pausada', 3 => 'Cerrada'];
             $estadoKey = $oferta->id_estado_oferta ?? 1;
             $status = $statusMap[$estadoKey] ?? 'active';
             $statusLabel = $statusLabelMap[$estadoKey] ?? 'Activa';
 
-            // Badges para la tarjeta
             $badges = [];
             if ($ubicacion) {
                 $badges[] = ['icon' => 'geo-alt-fill', 'text' => $ubicacion->ciudad ?? 'Encarnación'];
@@ -99,14 +89,12 @@ class OfferController extends Controller
                 $badges[] = ['icon' => 'clock', 'text' => $contrato->nombre ?? 'Tiempo completo'];
             }
 
-            // Contar postulaciones activas (no retiradas)
             $applicants = Postulacion::where('id_oferta', $oferta->id_oferta)
                 ->where('id_estado_post', '!=', 5)
                 ->count();
 
             $views = $oferta->visualizaciones ?? 0;
 
-            // Acciones disponibles según estado
             $actions = [];
             if ($estadoKey === 1) {
                 $actions[] = 'pause';
@@ -120,7 +108,6 @@ class OfferController extends Controller
                 $actions[] = 'delete';
             }
 
-            // Reportes reales de esta oferta (tabla `reporte.id_oferta`)
             $reportesCount = $oferta->reportes->count();
             $reportesPendientes = $oferta->reportes
                 ->whereIn('estado', ['pendiente', 'en_revision'])
@@ -155,7 +142,6 @@ class OfferController extends Controller
             ];
         })->all();
 
-        // Reconstruir paginador con arreglos mapeados
         $offers = new LengthAwarePaginator(
             $offersMapped,
             $offersRaw->total(),
@@ -164,7 +150,6 @@ class OfferController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        // Estadísticas globales reales de la BD
         $totalOfertas = Oferta::count();
         $ofertasActivas = Oferta::where('id_estado_oferta', 1)->count();
         $ofertasPausadas = Oferta::where('id_estado_oferta', 2)->count();
@@ -180,7 +165,6 @@ class OfferController extends Controller
             ['icon' => 'archive-fill', 'modifier' => 'purple', 'value' => (string) $ofertasCerradas, 'label' => 'Cerradas'],
         ];
 
-        // Distribución por categoría (áreas laborales)
         $areas = DB::table('area_laboral')
             ->select('id_area', 'nombre')
             ->get()
@@ -195,7 +179,6 @@ class OfferController extends Controller
             }
         }
 
-        // Valores disponibles para los filtros
         $estadosDisponibles = $mapaEstados;
         $categoriasDisponibles = $areas;
         $conteos = [
@@ -222,14 +205,13 @@ class OfferController extends Controller
 
     public function show($id): \Illuminate\View\View
     {
-        // Traer oferta real de la BD con relaciones
+
         $oferta = Oferta::with(['empleador.usuario', 'areaLaboral', 'modalidad', 'tipoContrato', 'requisitos', 'beneficios', 'ubicacion'])
             ->findOrFail($id);
 
         $empleador = $oferta->empleador;
         $ubicacion = $oferta->ubicacion;
 
-        // Métricas reales
         $postulantes = Postulacion::where('id_oferta', $oferta->id_oferta)
             ->where('id_estado_post', '!=', 5)
             ->count();
@@ -238,7 +220,6 @@ class OfferController extends Controller
             ? (int) now()->diffInDays(\Carbon\Carbon::parse($oferta->fecha_publicacion))
             : 0;
 
-        // Reportes reales de esta oferta (tabla `reporte.id_oferta`)
         $reportes = $oferta->reportes()
             ->with(['usuario', 'adminResolucion'])
             ->orderByDesc('fecha_creacion')
@@ -273,7 +254,6 @@ class OfferController extends Controller
 
         $reportesActivos = $reportes->whereIn('estado', ['pendiente', 'en_revision'])->count();
 
-        // Objeto $offer que espera la vista show.blade.php
         $estadoKey = $oferta->id_estado_oferta ?? 1;
         $statusLabelMap = [1 => 'Activa', 2 => 'Pausada', 3 => 'Cerrada'];
         $statusSlugMap = [1 => 'active', 2 => 'paused', 3 => 'closed'];
@@ -301,7 +281,6 @@ class OfferController extends Controller
             ],
         ];
 
-        // Descripción en HTML seguro (escapamos y convertimos saltos de línea)
         $descripcionTexto = trim($oferta->descripcion ?? '');
         $requisitosTexto = $oferta->requisitos ?? '';
         $html = '<p>' . nl2br(e($descripcionTexto)) . '</p>';
@@ -310,7 +289,6 @@ class OfferController extends Controller
         }
         $description = $html;
 
-        // Información de la oferta
         $offerInfo = [
             ['label' => 'ID de oferta', 'value' => '#O-'.$oferta->id_oferta],
             ['label' => 'Categoría', 'value' => $oferta->areaLaboral?->nombre ?? 'Sin categoría'],
@@ -330,7 +308,6 @@ class OfferController extends Controller
                 : 'Hace poco'],
         ];
 
-        // Empleador
         $employerInfo = [
             ['label' => 'Empresa', 'value' => $empleador?->nombre_empresa ?? 'Sin empresa'],
             ['label' => 'Email', 'value' => $empleador?->usuario?->email ?? 'Sin email'],
@@ -339,7 +316,6 @@ class OfferController extends Controller
             ['label' => 'Estado', 'value' => $empleador?->usuario?->estado ?? 'activo', 'style' => in_array($empleador?->usuario?->estado ?? 'activo', ['activo', null]) ? 'color: var(--wn-success)' : 'color: var(--wn-danger)'],
         ];
 
-        // Enlace a la vista pública de la oferta (el mapa acepta ?offer=)
         $urlPublica = route('map.index') . '?offer=' . $oferta->id_oferta;
 
         return view('admin.offers.show', [
@@ -363,7 +339,7 @@ class OfferController extends Controller
             return response()->json(['ok' => false, 'message' => 'Solo ofertas activas se pueden pausar.'], 422);
         }
 
-        $oferta->id_estado_oferta = 2; // Pausada
+        $oferta->id_estado_oferta = 2;
         $oferta->save();
         $this->auditar('pausar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 1], ['estado' => 2]);
 
@@ -384,7 +360,7 @@ class OfferController extends Controller
             return response()->json(['ok' => false, 'message' => 'Solo ofertas pausadas se pueden reactivar.'], 422);
         }
 
-        $oferta->id_estado_oferta = 1; // Activa
+        $oferta->id_estado_oferta = 1;
         $oferta->save();
         $this->auditar('reactivar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => 2], ['estado' => 1]);
 
@@ -406,7 +382,6 @@ class OfferController extends Controller
             'id_empleador' => (int) $oferta->id_empleador,
         ], null);
 
-        // Eliminar registros dependientes para no romper la integridad referencial
         DB::table('requisito_oferta')->where('id_oferta', $id)->delete();
         DB::table('beneficio_oferta')->where('id_oferta', $id)->delete();
         DB::table('postulacion')->where('id_oferta', $id)->delete();
@@ -429,7 +404,7 @@ class OfferController extends Controller
         }
 
         $estadoAnterior = (int) $oferta->id_estado_oferta;
-        $oferta->id_estado_oferta = 3; // Cerrada
+        $oferta->id_estado_oferta = 3;
         $oferta->fecha_cierre = now();
         $oferta->save();
         $this->auditar('cerrar_oferta', 'oferta', (int) $oferta->id_oferta, ['estado' => $estadoAnterior], ['estado' => 3]);

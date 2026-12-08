@@ -74,8 +74,6 @@
     </div>
 </aside>
 
-{{-- Ubicación manual: alternativa al GPS del dispositivo. Al activarlo,
-     el usuario hace clic (o arrastra el marcador) en cualquier punto del mapa. --}}
 <button class="wn-manual-locate" type="button" id="manualLocationToggle"
         aria-pressed="false"
         aria-label="Elegir mi ubicación en el mapa"

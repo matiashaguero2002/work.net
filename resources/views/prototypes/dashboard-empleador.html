@@ -53,7 +53,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -135,7 +134,6 @@
             font-size: 0.6rem; padding: 2px 5px;
         }
 
-        /* Footer con dropdown */
         .wn-navbar-footer { padding-top: 16px; border-top: 1px solid var(--wn-border); position: relative; }
         .wn-user-info {
             display: flex; align-items: center; gap: 10px;
@@ -193,7 +191,6 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -210,7 +207,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER */
         .wn-header {
             display: flex; justify-content: space-between; align-items: flex-start;
             gap: 16px; margin-bottom: 32px; padding-bottom: 24px;
@@ -224,7 +220,6 @@
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* Botones */
         .btn-wn-primary {
             background-color: var(--wn-accent);
             border: none; color: #ffffff !important;
@@ -260,7 +255,6 @@
             border-color: var(--wn-text-muted);
         }
 
-        /* STATS */
         .wn-stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -298,7 +292,6 @@
             font-weight: 500;
         }
 
-        /* SECCIONES */
         .wn-section { margin-bottom: 32px; }
         .wn-section:last-child { margin-bottom: 0; }
         .wn-section-header {
@@ -318,7 +311,6 @@
         }
         .wn-link:hover { color: var(--wn-accent-hover); text-decoration: underline; }
 
-        /* Cards de oferta */
         .wn-offers-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -413,7 +405,6 @@
             color: var(--wn-text) !important;
         }
 
-        /* Postulaciones list */
         .wn-applications {
             display: flex; flex-direction: column; gap: 10px;
         }
@@ -453,7 +444,6 @@
         }
         .wn-app-meta i { color: var(--wn-accent); }
 
-        /* Widgets */
         .wn-widgets-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -474,7 +464,6 @@
         }
         .wn-widget-header i { color: var(--wn-accent); font-size: 1.1rem; }
 
-        /* Perfil de empresa completitud */
         .wn-profile-progress { display: flex; flex-direction: column; gap: 12px; }
         .wn-progress-info {
             display: flex; justify-content: space-between; align-items: center;
@@ -504,7 +493,6 @@
         .wn-profile-checklist li.done i { color: var(--wn-success); }
         .wn-profile-checklist li.pending i { color: var(--wn-text-muted); opacity: 0.5; }
 
-        /* Entrevistas */
         .wn-interview-item {
             display: flex; gap: 12px; padding: 12px;
             background-color: var(--wn-bg-elevated);
@@ -533,7 +521,6 @@
         }
         .wn-interview-meta i { color: var(--wn-accent); }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -589,7 +576,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR EMPLEADOR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -639,10 +625,8 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
-        <!-- HEADER -->
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>¡Hola, Tech Solutions!</h1>
@@ -658,7 +642,6 @@
             </div>
         </header>
 
-        <!-- STATS -->
         <section class="wn-stats">
             <div class="wn-stat-card">
                 <div class="wn-stat-icon success"><i class="bi bi-briefcase-fill"></i></div>
@@ -690,7 +673,6 @@
             </div>
         </section>
 
-        <!-- MIS OFERTAS RECIENTES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -703,7 +685,7 @@
             </div>
 
             <div class="wn-offers-grid">
-                <!-- Oferta 1 -->
+
                 <article class="wn-offer-card">
                     <span class="wn-offer-status active">Activa</span>
                     <div class="wn-offer-card-header">
@@ -738,7 +720,6 @@
                     </div>
                 </article>
 
-                <!-- Oferta 2 -->
                 <article class="wn-offer-card">
                     <span class="wn-offer-status active">Activa</span>
                     <div class="wn-offer-card-header">
@@ -773,7 +754,6 @@
                     </div>
                 </article>
 
-                <!-- Oferta 3 -->
                 <article class="wn-offer-card">
                     <span class="wn-offer-status paused">Pausada</span>
                     <div class="wn-offer-card-header">
@@ -810,7 +790,6 @@
             </div>
         </section>
 
-        <!-- POSTULACIONES RECIENTES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -869,9 +848,8 @@
             </div>
         </section>
 
-        <!-- WIDGETS -->
         <div class="wn-widgets-grid">
-            <!-- Completitud del perfil de empresa -->
+
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-building-gear"></i>
@@ -901,7 +879,6 @@
                 </a>
             </div>
 
-            <!-- Próximas entrevistas -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-calendar-event"></i>

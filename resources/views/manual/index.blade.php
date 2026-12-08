@@ -19,7 +19,6 @@
 
     <main class="wn-main wn-page-manual">
 
-        {{-- HERO --}}
         <header class="wn-manual-hero">
             <div class="wn-manual-hero-icon"><i class="bi bi-life-preserver"></i></div>
             <div class="wn-manual-hero-copy">
@@ -39,7 +38,6 @@
             </div>
         </header>
 
-        {{-- PESTAÑAS POR ROL --}}
         <div class="wn-manual-rolebar" role="tablist" aria-label="Elegí el rol del manual">
             <button type="button"
                     class="wn-manual-role-tab {{ $defaultRole === 'candidato' ? 'active' : '' }}"
@@ -84,7 +82,6 @@
             </button>
         </div>
 
-        {{-- LAYOUT: ÍNDICE + CONTENIDO --}}
         <div class="wn-manual-layout">
 
             <aside class="wn-manual-toc">
@@ -150,7 +147,6 @@
         </footer>
     </main>
 
-    {{-- LIGHTBOX PARA AMPLIAR CAPTURAS --}}
     <div class="wn-manual-lightbox" id="manualLightbox" role="dialog" aria-modal="true" aria-label="Captura ampliada" aria-hidden="true">
         <button type="button" class="wn-manual-lightbox-close" id="manualLightboxClose" aria-label="Cerrar captura">
             <i class="bi bi-x-lg"></i>
@@ -220,7 +216,6 @@
                 tab.addEventListener('click', () => activateRole(tab.dataset.manualTab, true));
             });
 
-            // Navegación suave dentro del índice.
             document.querySelectorAll('.wn-manual-toc-nav a').forEach((link) => {
                 link.addEventListener('click', (event) => {
                     const target = document.querySelector(link.getAttribute('href'));
@@ -241,7 +236,6 @@
                 });
             }, { passive: true });
 
-            // Lightbox de capturas.
             const lightbox = document.getElementById('manualLightbox');
             const lightboxImg = document.getElementById('manualLightboxImg');
             const lightboxCaption = document.getElementById('manualLightboxCaption');
@@ -282,7 +276,6 @@
                 if (event.key === 'Escape' && lightbox.classList.contains('show')) closeLightbox();
             });
 
-            // Estado inicial.
             activateRole(defaultRole, false);
             window.addEventListener('load', setActiveTocLink);
         })();

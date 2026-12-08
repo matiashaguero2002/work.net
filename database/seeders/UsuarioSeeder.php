@@ -11,12 +11,10 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioSeeder extends Seeder
 {
-    /**
-     * Usuarios de prueba para el módulo de autenticación.
-     */
+
     public function run(): void
     {
-        // Administrador
+
         Usuario::updateOrCreate(
             ['email' => 'admin@test.com'],
             [
@@ -28,7 +26,6 @@ class UsuarioSeeder extends Seeder
             ]
         );
 
-        // Candidato
         $candidato = Usuario::updateOrCreate(
             ['email' => 'candidato@test.com'],
             [
@@ -48,7 +45,6 @@ class UsuarioSeeder extends Seeder
             ]
         );
 
-        // Empleador
         $empleador = Usuario::updateOrCreate(
             ['email' => 'empresa@test.com'],
             [
@@ -71,7 +67,6 @@ class UsuarioSeeder extends Seeder
             ]
         );
 
-        // Sede principal de Tech Solutions (para el perfil de empresa y las entrevistas presenciales).
         if (! $empleador->sedes()->exists()) {
             $ubicacion = \App\Models\Ubicacion::create([
                 'direccion' => 'Av. Irrazábal 1234',

@@ -5,12 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Los catálogos se cargaron con IDs explícitos y sus secuencias quedaron
-     * detrás del MAX(id). Cualquier INSERT sin ID (por ejemplo, dar de alta
-     * un idioma nuevo) chocaba con la PK. Sincronizamos TODAS las secuencias
-     * de la BD para que eso no vuelva a pasar en ninguna tabla.
-     */
+
     public function up(): void
     {
         $secuencias = DB::select("
@@ -46,6 +41,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // No reversible: solo realinea secuencias con los IDs existentes.
+
     }
 };

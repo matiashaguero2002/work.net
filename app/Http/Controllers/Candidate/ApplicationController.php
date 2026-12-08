@@ -18,14 +18,7 @@ use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
-    /**
-     * Muestra las postulaciones del candidato con datos REALES
-     * de la base de datos (postulacion -> oferta -> empleador).
-     * El estado actual (id_estado_post) es la columna "verdad".
-     *
-     * NOTA: los iconos se guardan SIN el prefijo "bi-"
-     * (el Blade antepone "bi bi-").
-     */
+
     public function index(): View
     {
         $postulaciones = $this->postulacionesDelCandidato()->get();
@@ -38,21 +31,14 @@ class ApplicationController extends Controller
 
             $applications[] = $app;
             $stats['total']++;
-            // La clave de stats es distinta del status de la tarjeta
-            // ('review' -> 'in_review').
+
             $statsKey = $app['status'] === 'review' ? 'in_review' : $app['status'];
             $stats[$statsKey] = ($stats[$statsKey] ?? 0) + 1;
         }
 
-        return view('candidate.applications', compact('applications', 'stats'));
+        return view('candidato.applications', compact('applications', 'stats'));
     }
 
-    /**
-     * Postula al candidato a una oferta (POST).
-     * - AJAX (modal del mapa / botón Guardar): responde JSON.
-     * - Formulario (página Guardadas): redirige hacia atrás.
-     * Crea historial_estado y una notificación "Postulación enviada".
-     */
     public function store(Request $request, int $idOferta): JsonResponse|RedirectResponse
     {
         $candidato = auth()->user()?->candidato;
@@ -74,7 +60,6 @@ class ApplicationController extends Controller
             return back()->withErrors(['postulacion' => 'La oferta no existe.']);
         }
 
-        // Ya postulado (y no retirada = sigue activa) → no duplicar.
         $existente = Postulacion::query()
             ->where('id_candidato', $candidato->id_candidato)
             ->where('id_oferta', $oferta->id_oferta)
@@ -93,7 +78,7 @@ class ApplicationController extends Controller
         $postulacion = Postulacion::query()->create([
             'id_candidato' => $candidato->id_candidato,
             'id_oferta' => $oferta->id_oferta,
-            // Explícito: evita el desfase de zona horaria del NOW() de Postgres.
+
             'fecha_postulacion' => now(),
             'id_estado_post' => $estado?->id_estado_post ?? 1,
         ]);
@@ -107,13 +92,13 @@ class ApplicationController extends Controller
         $empresa = $oferta->empleador->nombre_empresa ?? 'la empresa';
         Notificacion::query()->create([
             'id_usuario' => auth()->id(),
-            'id_tipo_notif' => 1, // Postulación
+            'id_tipo_notif' => 1,
             'titulo' => 'Postulación enviada',
             'mensaje' => 'Te postulaste exitosamente a ' . $oferta->titulo . ' en ' . $empresa . '.',
             'url_destino' => '/candidato/postulaciones',
             'tipo_referencia' => 'postulacion',
             'id_referencia' => $postulacion->id_postulacion,
-            // Explícito (mismo motivo que fecha_postulacion).
+
             'fecha' => now(),
             'leida' => false,
         ]);
@@ -125,11 +110,6 @@ class ApplicationController extends Controller
         return back()->with('success', '¡Postulación enviada correctamente!');
     }
 
-    /**
-     * Retira una postulación concreta (Mis postulaciones).
-     * No borra la fila: queda como estado "Retirada"
-     * (trazabilidad en historial_estado, RN del diseño).
-     */
     public function destroy(Request $request, int $idPostulacion): JsonResponse|RedirectResponse
     {
         $postulacion = $this->retirar($idPostulacion);
@@ -145,10 +125,6 @@ class ApplicationController extends Controller
         return $this->respuestaRetiro($request, 'Postulación retirada correctamente.');
     }
 
-    /**
-     * Retira la postulación del candidato a una oferta (por id de oferta).
-     * Usado por: botón "Retirar" de Guardadas y del modal/popup del mapa.
-     */
     public function destroyByOffer(Request $request, int $idOferta): JsonResponse|RedirectResponse
     {
         $candidato = auth()->user()?->candidato;
@@ -171,10 +147,6 @@ class ApplicationController extends Controller
         return $this->respuestaRetiro($request, 'Postulación retirada correctamente.');
     }
 
-    // ============================================
-    // Privados
-    // ============================================
-
     private function postulacionesDelCandidato()
     {
         $candidato = auth()->user()?->candidato;
@@ -185,7 +157,6 @@ class ApplicationController extends Controller
             ->with(['oferta.empleador', 'oferta.ubicacion', 'oferta.modalidad', 'oferta.tipoContrato', 'entrevistas']);
     }
 
-    /** Cambia el estado a "Retirada" + historial + notificación. */
     private function retirar(int $idPostulacion): ?Postulacion
     {
         $candidato = auth()->user()?->candidato;
@@ -200,7 +171,7 @@ class ApplicationController extends Controller
         }
 
         $estadoAnterior = (int) $postulacion->id_estado_post;
-        $postulacion->id_estado_post = 5; // Retirada
+        $postulacion->id_estado_post = 5;
         $postulacion->save();
 
         $this->registrarHistorial($postulacion, 5, 'Postulación retirada por el candidato.');
@@ -240,17 +211,13 @@ class ApplicationController extends Controller
         HistorialEstado::query()->create([
             'id_postulacion' => $postulacion->id_postulacion,
             'id_estado_post' => $idEstado,
-            // Explícito: NOW() de Postgres desalinea con Carbon (UTC).
+
             'fecha_cambio' => now(),
             'comentario' => $comentario,
             'id_usuario_cambio' => auth()->id(),
         ]);
     }
 
-    /**
-     * Traduce una fila de postulacion al formato de la tarjeta
-     * (mismas claves que usa el prototipo).
-     */
     private function buildApplication(Postulacion $postulacion): array
     {
         $oferta = $postulacion->oferta;
@@ -258,9 +225,6 @@ class ApplicationController extends Controller
 
         $applied = Carbon::parse($postulacion->fecha_postulacion ?? now());
 
-        // Mapa id_estado_post -> presentacion (clases del CSS).
-        // El 3 es un estado histórico ("Aceptada"): ya no se genera y se
-        // muestra como Entrevista, igual que el 6.
         $presentacion = match ((int) $postulacion->id_estado_post) {
             2 => ['status' => 'review', 'label' => 'En revisión', 'icon' => 'hourglass-split'],
             6, 3 => ['status' => 'interview', 'label' => 'Entrevista', 'icon' => 'calendar-event'],
@@ -272,7 +236,6 @@ class ApplicationController extends Controller
         $estado = (int) $postulacion->id_estado_post;
         $empresaNombre = $empresa?->nombre_empresa ?? '—';
 
-        // Logo de la empresa (con fallback a iniciales si no hay o no existe el archivo).
         $companyLogo = null;
         if ($empresa?->logo && Storage::disk('public')->exists($empresa->logo)) {
             $companyLogo = asset('storage/' . $empresa->logo);
@@ -290,7 +253,7 @@ class ApplicationController extends Controller
         $timeline = $this->buildTimeline($estado);
 
         $actions = [];
-        // Ver oferta → deep-link al mapa con la ubicación real.
+
         if ($oferta?->ubicacion) {
             $actions[] = [
                 'kind' => 'primary', 'tag' => 'a', 'icon' => 'map',
@@ -303,15 +266,15 @@ class ApplicationController extends Controller
                 ]),
             ];
         }
-        // Ver entrevistas solo si esta postulación tiene alguna.
+
         if ($postulacion->entrevistas->isNotEmpty()) {
             $actions[] = ['kind' => 'secondary', 'tag' => 'a', 'icon' => 'calendar-event', 'label' => 'Ver entrevista', 'href' => 'interviews'];
         }
-        // Ver empresa con datos reales de la BD.
+
         if ($empresa) {
             $actions[] = ['kind' => 'secondary', 'tag' => 'a', 'icon' => 'building', 'label' => 'Ver empresa', 'href' => 'company:' . $empresa->id_empleador];
         }
-        // Se puede retirar mientras el proceso no esté cerrado.
+
         if (in_array($estado, [1, 2, 3, 6], true)) {
             $actions[] = ['kind' => 'danger', 'tag' => 'button', 'icon' => 'x-circle', 'label' => 'Retirar', 'href' => null];
         }
@@ -334,33 +297,32 @@ class ApplicationController extends Controller
         ];
     }
 
-    /** Pasos del timeline según el estado actual (clases done/current/rejected). */
     private function buildTimeline(int $estado): array
     {
         $chequear = fn (string $label) => ['label' => $label, 'state' => 'done', 'icon' => 'check'];
         $pendiente = fn (string $label, string $icon = 'circle') => ['label' => $label, 'state' => '', 'icon' => $icon];
 
         return match ($estado) {
-            4 => [ // Rechazada: resultado final negativo
+            4 => [
                 $chequear('Registrada'),
                 $chequear('En revisión'),
                 ['label' => 'Rechazada', 'state' => 'rejected', 'icon' => 'x'],
             ],
-            5 => [ // Retirada por el candidato
+            5 => [
                 $chequear('Registrada'),
                 ['label' => 'Retirada', 'state' => 'rejected', 'icon' => 'x'],
             ],
-            6, 3 => [ // Entrevista: resultado final positivo (3 es legado)
+            6, 3 => [
                 $chequear('Registrada'),
                 $chequear('En revisión'),
                 ['label' => 'Entrevista', 'state' => 'current', 'icon' => 'calendar-event'],
             ],
-            2 => [ // En revisión
+            2 => [
                 $chequear('Registrada'),
                 ['label' => 'En revisión', 'state' => 'current', 'icon' => 'hourglass-split'],
                 $pendiente('Resultado'),
             ],
-            default => [ // Registrada
+            default => [
                 ['label' => 'Registrada', 'state' => 'current', 'icon' => 'send'],
                 $pendiente('En revisión'),
                 $pendiente('Resultado'),

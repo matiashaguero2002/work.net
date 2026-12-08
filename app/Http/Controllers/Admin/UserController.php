@@ -11,24 +11,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/**
- * Gestión de usuarios (admin).
- * Conectado a la base de datos PostgreSQL Work_net.
- */
 class UserController extends Controller
 {
-    /** Roles y estados admitidos por los filtros del listado. */
+
     private const ROLES = ['candidato', 'empleador', 'admin'];
     private const ESTADOS = ['activo', 'pendiente', 'suspendido'];
     private const RANGOS_FECHA = ['today' => 0, 'week' => 7, 'month' => 31];
 
-    /**
-     * Listado de usuarios con filtros server-side (búsqueda, rol, estado y
-     * fecha de registro) y estadísticas reales de la base de datos.
-     */
     public function index(Request $request): View
     {
-        // Las suspensiones temporales vencidas se reactivan automáticamente.
+
         $this->expirarSanciones();
 
         $q = trim((string) $request->query('q', ''));
@@ -46,7 +38,6 @@ class UserController extends Controller
             $fecha = '';
         }
 
-        // Consulta base con la empresa (para poder buscar por nombre de empresa)
         $query = Usuario::query()
             ->leftJoin('empleador', 'empleador.id_usuario', '=', 'usuario.id_usuario')
             ->select('usuario.*');
@@ -79,7 +70,6 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Mapear objetos Eloquent a arreglos para compatibilidad con la vista
         $users = $usersRaw->getCollection()->map(function ($user) {
             $initials = mb_substr($user->nombre ?? 'US', 0, 2);
             $roleLabels = ['candidato' => 'Candidato', 'empleador' => 'Empleador', 'admin' => 'Administrador'];
@@ -125,7 +115,6 @@ class UserController extends Controller
             ];
         })->all();
 
-        // Reconstruir el paginador con los arreglos mapeados
         $users = new LengthAwarePaginator(
             $users,
             $usersRaw->total(),
@@ -134,7 +123,6 @@ class UserController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        // Conteos reales por estado (se usan en las tarjetas y en las pestañas)
         $conteos = Usuario::query()
             ->select('estado', DB::raw('COUNT(*) as total'))
             ->groupBy('estado')
@@ -152,7 +140,6 @@ class UserController extends Controller
             ['icon' => 'x-circle-fill', 'modifier' => 'danger', 'value' => (string) $usuariosSuspendidos, 'label' => 'Suspendidos'],
         ];
 
-        // Distribución por rol (datos reales)
         $porRol = Usuario::query()
             ->select('rol', DB::raw('COUNT(*) as total'))
             ->groupBy('rol')
@@ -184,10 +171,9 @@ class UserController extends Controller
 
     public function show($id): View
     {
-        // Traer usuario real de la BD
+
         $usuario = Usuario::with(['candidato', 'empleador'])->findOrFail($id);
 
-        // Arreglo de presentación que espera la vista (misma forma que el listado)
         $roleLabels = ['candidato' => 'Candidato', 'empleador' => 'Empleador', 'admin' => 'Administrador'];
         $statusLabels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];
         $statusIcons = ['activo' => 'check-circle-fill', 'pendiente' => 'hourglass-split', 'suspendido' => 'x-circle-fill'];
@@ -212,7 +198,6 @@ class UserController extends Controller
             'sanctionActive' => (bool) $sancionActiva,
         ];
 
-        // Datos personales
         $personalRows = [
             ['label' => 'Nombre completo', 'value' => $usuario->nombre ?? 'Sin nombre'],
             ['label' => 'Email', 'value' => $usuario->email],
@@ -223,7 +208,6 @@ class UserController extends Controller
             ['label' => 'Último acceso', 'value' => $usuario->ultimo_acceso ? (string) \Carbon\Carbon::parse($usuario->ultimo_acceso)->locale('es')->diffForHumans() : 'Nunca'],
         ];
 
-        // Información de cuenta
         $accountRows = [
             ['label' => 'ID de usuario', 'value' => '#' . str_pad((string) $usuario->id_usuario, 6, '0', STR_PAD_LEFT)],
             ['label' => 'Rol', 'value' => ucfirst((string) $usuario->rol)],
@@ -236,7 +220,6 @@ class UserController extends Controller
 
         $idCandidato = $usuario->candidato?->id_candidato;
 
-        // Estadísticas del usuario (postulaciones, guardadas, entrevistas)
         $userStats = [
             ['value' => (string) ($idCandidato
                 ? DB::table('postulacion')->where('id_candidato', $idCandidato)->where('id_estado_post', '!=', 5)->count()
@@ -253,7 +236,6 @@ class UserController extends Controller
                 : 0), 'label' => 'Entrevistas'],
         ];
 
-        // Actividad reciente del usuario (postulaciones)
         $activity = $idCandidato
             ? DB::table('postulacion as p')
                 ->join('oferta as o', 'p.id_oferta', '=', 'o.id_oferta')
@@ -282,7 +264,6 @@ class UserController extends Controller
                 ->all()
             : [];
 
-        // Últimas postulaciones vistas en el sistema
         $applications = $idCandidato
             ? DB::table('postulacion as p')
                 ->join('oferta as o', 'p.id_oferta', '=', 'o.id_oferta')
@@ -329,9 +310,6 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Suspender un usuario, con suspension temporal (días) o ban permanente.
-     */
     public function suspender(Request $request, $id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
@@ -379,9 +357,6 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Reactivar un usuario suspendido y limpiar cualquier sanción activa.
-     */
     public function reactivar($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
@@ -409,9 +384,6 @@ class UserController extends Controller
         return $this->ok('Usuario reactivado correctamente.', 'activo');
     }
 
-    /**
-     * Reactiva automáticamente las cuentas con suspensiones vencidas.
-     */
     private function expirarSanciones(): void
     {
         Usuario::where('sancion_tipo', 'temporal')
@@ -427,9 +399,6 @@ class UserController extends Controller
             });
     }
 
-    /**
-     * Aprobar un usuario pendiente de verificación.
-     */
     public function aprobar($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
@@ -451,9 +420,6 @@ class UserController extends Controller
         return $this->ok('Usuario aprobado correctamente.', 'activo');
     }
 
-    /**
-     * Rechazar un usuario pendiente: queda suspendido (sin acceso).
-     */
     public function rechazar($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
@@ -475,12 +441,6 @@ class UserController extends Controller
         return $this->ok('Usuario rechazado. No podrá acceder a la plataforma.', 'suspendido');
     }
 
-    /**
-     * Eliminar un usuario junto con todos sus datos dependientes.
-     *
-     * Se ejecuta en una transacción y en orden inverso a las claves
-     * foráneas para no violar la integridad referencial de PostgreSQL.
-     */
     public function destroy($id): JsonResponse
     {
         $usuario = Usuario::findOrFail($id);
@@ -496,7 +456,6 @@ class UserController extends Controller
             }
         }
 
-        // Auditar la eliminación antes de borrar los datos dependientes.
         $this->auditar('eliminar_usuario', 'usuario', (int) $usuario->id_usuario, [
             'nombre' => $usuario->nombre,
             'email' => $usuario->email,
@@ -507,7 +466,6 @@ class UserController extends Controller
         DB::transaction(function () use ($usuario) {
             $idUsuario = $usuario->id_usuario;
 
-            // 1) Registros que apuntan directamente al usuario
             DB::table('reporte')
                 ->where('id_usuario', $idUsuario)
                 ->orWhere('id_admin_resolucion', $idUsuario)
@@ -515,7 +473,6 @@ class UserController extends Controller
             DB::table('notificacion')->where('id_usuario', $idUsuario)->delete();
             DB::table('historial_estado')->where('id_usuario_cambio', $idUsuario)->delete();
 
-            // 2) Datos del candidato
             $candidato = DB::table('candidato')->where('id_usuario', $idUsuario)->first();
             if ($candidato) {
                 $idCandidato = $candidato->id_candidato;
@@ -536,7 +493,6 @@ class UserController extends Controller
                 DB::table('candidato')->where('id_candidato', $idCandidato)->delete();
             }
 
-            // 3) Datos del empleador (ofertas, sedes y todo lo que cuelga)
             $empleador = DB::table('empleador')->where('id_usuario', $idUsuario)->first();
             if ($empleador) {
                 $idEmpleador = $empleador->id_empleador;
@@ -554,7 +510,6 @@ class UserController extends Controller
                     DB::table('requisito_oferta')->whereIn('id_oferta', $idsOfertas)->delete();
                     DB::table('beneficio_oferta')->whereIn('id_oferta', $idsOfertas)->delete();
 
-                    // Los reportes de estas ofertas quedan sin vinculación
                     DB::table('reporte')->whereIn('id_oferta', $idsOfertas)->update(['id_oferta' => null]);
 
                     DB::table('oferta')->whereIn('id_oferta', $idsOfertas)->delete();
@@ -563,7 +518,6 @@ class UserController extends Controller
                 $idsSedes = DB::table('sede')->where('id_empleador', $idEmpleador)->pluck('id_ubicacion')->filter();
                 DB::table('sede')->where('id_empleador', $idEmpleador)->delete();
 
-                // Ubicaciones que ya no usa ninguna sede ni oferta
                 if ($idsSedes->isNotEmpty()) {
                     DB::table('ubicacion')
                         ->whereIn('id_ubicacion', $idsSedes)
@@ -579,7 +533,6 @@ class UserController extends Controller
                 DB::table('empleador')->where('id_empleador', $idEmpleador)->delete();
             }
 
-            // 4) El usuario al final
             $usuario->delete();
         });
 
@@ -589,9 +542,6 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * Respuesta estándar de cambio de estado.
-     */
     private function ok(string $mensaje, string $estado): JsonResponse
     {
         $labels = ['activo' => 'Activo', 'pendiente' => 'Pendiente', 'suspendido' => 'Suspendido'];

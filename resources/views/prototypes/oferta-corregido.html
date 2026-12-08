@@ -41,7 +41,6 @@
         .wn-bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at top left, #0D1117 0%, #0A0D12 50%, #05070A 100%); pointer-events: none; }
         .wn-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(48,54,61,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(48,54,61,0.2) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); }
 
-        /* NAVBAR */
         .wn-navbar { position: fixed; top: 16px; left: 16px; bottom: 16px; width: var(--wn-navbar-width); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; z-index: 100; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         .wn-navbar.collapsed { width: var(--wn-navbar-width-mini); padding: 20px 8px; }
         .wn-navbar-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--wn-border); margin-bottom: 16px; }
@@ -90,24 +89,20 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* HEADER */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; }
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* Botones */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-secondary:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text) !important; border-color: var(--wn-text-muted); }
 
-        /* TABS */
         .wn-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--wn-border); overflow-x: auto; }
         .wn-tab { background: none; border: none; color: var(--wn-text-muted); font-family: inherit; font-size: 0.85rem; font-weight: 500; padding: 10px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
         .wn-tab:hover { color: var(--wn-text); }
@@ -115,7 +110,6 @@
         .wn-tab .count { background-color: var(--wn-bg-elevated); color: var(--wn-text-muted); font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
         .wn-tab.active .count { background-color: var(--wn-accent); color: white; }
 
-        /* TOOLBAR */
         .wn-toolbar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
         .wn-search-input { flex: 1; min-width: 240px; position: relative; }
         .wn-search-input i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--wn-text-muted); font-size: 0.95rem; pointer-events: none; }
@@ -125,7 +119,6 @@
         .wn-sort-select { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); color: var(--wn-text); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; font-family: inherit; cursor: pointer; min-width: 180px; }
         .wn-sort-select:focus { outline: none; border-color: var(--wn-accent); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15); }
 
-        /* GRID DE OFERTAS */
         .wn-offers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
         .wn-offer-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: all 0.2s ease; position: relative; }
         .wn-offer-card:hover { border-color: var(--wn-accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(31, 111, 235, 0.15); }
@@ -133,7 +126,6 @@
         .wn-offer-logo { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--wn-accent), var(--wn-purple)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1rem; flex-shrink: 0; overflow: hidden; }
         .wn-offer-info { min-width: 0; flex: 1; }
 
-        /* ✅ TÍTULO CLICKEABLE */
         .wn-offer-title-link {
             text-decoration: none;
             color: inherit;
@@ -158,7 +150,6 @@
         .wn-offer-stat i { color: var(--wn-accent); font-size: 0.85rem; }
         .wn-offer-stat strong { color: var(--wn-text); font-weight: 700; }
 
-        /* ACCIONES */
         .wn-offer-actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: nowrap; align-items: stretch; }
 
         .wn-offer-action {
@@ -170,7 +161,6 @@
             white-space: nowrap; flex-shrink: 0;
         }
 
-        /* Botón con texto: ocupa el espacio disponible */
         .wn-offer-action.primary {
             background-color: var(--wn-accent);
             color: #ffffff !important;
@@ -182,7 +172,6 @@
             color: #ffffff !important;
         }
 
-        /* Botones de solo icono: cuadrados y compactos */
         .wn-offer-action.icon-only {
             width: 36px;
             height: 36px;
@@ -223,13 +212,11 @@
             border-color: var(--wn-danger);
         }
 
-        /* EMPTY STATE */
         .wn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 24px; text-align: center; color: var(--wn-text-muted); }
         .wn-empty i { font-size: 3.5rem; opacity: 0.3; margin-bottom: 16px; color: var(--wn-accent); }
         .wn-empty h3 { font-size: 1.1rem; font-weight: 600; color: var(--wn-text); margin: 0 0 6px 0; }
         .wn-empty p { font-size: 0.85rem; margin: 0 0 20px 0; max-width: 380px; }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -271,7 +258,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -321,7 +307,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -359,7 +344,6 @@
 
         <div class="wn-offers-grid">
 
-            <!-- Oferta 1 -->
             <article class="wn-offer-card">
                 <span class="wn-offer-status active">Activa</span>
                 <div class="wn-offer-card-header">
@@ -400,7 +384,6 @@
                 </div>
             </article>
 
-            <!-- Oferta 2 -->
             <article class="wn-offer-card">
                 <span class="wn-offer-status active">Activa</span>
                 <div class="wn-offer-card-header">
@@ -441,7 +424,6 @@
                 </div>
             </article>
 
-            <!-- Oferta 3 -->
             <article class="wn-offer-card">
                 <span class="wn-offer-status paused">Pausada</span>
                 <div class="wn-offer-card-header">
@@ -479,7 +461,6 @@
                 </div>
             </article>
 
-            <!-- Oferta 4 -->
             <article class="wn-offer-card">
                 <span class="wn-offer-status active">Activa</span>
                 <div class="wn-offer-card-header">
@@ -520,7 +501,6 @@
                 </div>
             </article>
 
-            <!-- Oferta 5 - Cerrada -->
             <article class="wn-offer-card">
                 <span class="wn-offer-status closed">Cerrada</span>
                 <div class="wn-offer-card-header">
@@ -595,7 +575,6 @@
             }
         });
 
-        // Tabs
         document.querySelectorAll('.wn-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.wn-tab').forEach(t => t.classList.remove('active'));

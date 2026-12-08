@@ -16,7 +16,6 @@
             </div>
         </header>
 
-        {{-- STATS --}}
         <section class="wn-stats" aria-label="Resumen general">
             @foreach ($stats as $stat)
                 <div class="wn-stat-card">
@@ -29,7 +28,6 @@
             @endforeach
         </section>
 
-        {{-- DISTRIBUCIÓN POR ROL --}}
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -51,10 +49,8 @@
             </div>
         </section>
 
-        {{-- WIDGETS: ÚLTIMOS USUARIOS + ACTIVIDAD --}}
         <div class="wn-widgets-grid">
 
-            {{-- Últimos usuarios registrados --}}
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-person-plus-fill"></i>
@@ -95,7 +91,6 @@
                 </a>
             </div>
 
-            {{-- Actividad reciente --}}
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-activity"></i>

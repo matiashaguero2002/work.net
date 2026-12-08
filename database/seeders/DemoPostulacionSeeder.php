@@ -7,21 +7,11 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * DATOS DEMO del ciclo completo del candidato:
- * postulaciones (+ historial de estados), entrevistas y
- * notificaciones — coherentes con las 7 ofertas del
- * DemoOfertaSeeder (ids 1-7).
- *
- * Idempotente y NO altera la estructura de la BD.
- */
 class DemoPostulacionSeeder extends Seeder
 {
     public function run(): void
     {
-        // ============================================
-        // 1) CATÁLOGOS
-        // ============================================
+
         DB::table('estado_postulacion')->insertOrIgnore([
             ['id_estado_post' => 1, 'nombre' => 'Registrada'],
             ['id_estado_post' => 2, 'nombre' => 'En revisión'],
@@ -37,7 +27,6 @@ class DemoPostulacionSeeder extends Seeder
             ['id_tipo_notif' => 3, 'nombre' => 'Oferta'],
         ]);
 
-        // Catálogos del perfil: niveles de idioma e idiomas.
         DB::table('nivel_idioma')->insertOrIgnore([
             ['id_nivel' => 1, 'nombre' => 'Básico', 'orden' => 1],
             ['id_nivel' => 2, 'nombre' => 'Intermedio', 'orden' => 2],
@@ -55,20 +44,17 @@ class DemoPostulacionSeeder extends Seeder
             ['id_idioma' => 7, 'nombre' => 'Italiano', 'codigo_iso' => 'ita'],
         ]);
 
-        // Habilidades demo para el candidato de pruebas (Juan, candidato #2):
-        // le dan señales al recomendador de ofertas del dashboard.
-        // (Matias #4 queda con su perfil real, sin tocar.)
         if (DB::table('candidato')->where('id_candidato', 2)->where('id_usuario', 4)->exists()) {
             $aptitudesDemo = [
                 ['PHP', 'Intermedio'],
                 ['SQL', 'Avanzado'],
                 ['JavaScript', 'Intermedio'],
                 ['Git', 'Básico'],
-                ['Inglés', null], // null = en realidad es un idioma, no una aptitud
+                ['Inglés', null],
             ];
             foreach ($aptitudesDemo as [$nombre, $nivel]) {
                 if ($nivel === null) {
-                    // el idioma se linkea via candidato_idioma
+
                     $idIdioma = DB::table('idioma')->whereRaw('LOWER(nombre) = LOWER(?)', [$nombre])->value('id_idioma');
                     if ($idIdioma) {
                         DB::table('candidato_idioma')->insertOrIgnore([
@@ -92,51 +78,44 @@ class DemoPostulacionSeeder extends Seeder
             }
         }
 
-        // ============================================
-        // 2) POSTULACIONES DEMO
-        //    Matias Aguero = candidato #4 (cuenta del usuario)
-        //    Juan Pérez (candidato #2) también recibe algunas
-        //    para que su panel no esté vacío.
-        //    key: id_oferta => [idEstado, fecha, entrevista?, retirada]
-        // ============================================
         $demo = [
             4 => [
                 [
-                    'id_oferta' => 2, 'id_estado_post' => 3, 'fecha' => '-8 days', // Aceptada
+                    'id_oferta' => 2, 'id_estado_post' => 3, 'fecha' => '-8 days',
                     'entrevista' => true, 'entrevistaPasada' => true, 'entrevistaProxima' => true,
                 ],
                 [
-                    'id_oferta' => 5, 'id_estado_post' => 2, 'fecha' => '-5 days', // En revisión
+                    'id_oferta' => 5, 'id_estado_post' => 2, 'fecha' => '-5 days',
                 ],
                 [
-                    'id_oferta' => 1, 'id_estado_post' => 1, 'fecha' => '-2 hours', // Registrada
+                    'id_oferta' => 1, 'id_estado_post' => 1, 'fecha' => '-2 hours',
                 ],
                 [
-                    'id_oferta' => 3, 'id_estado_post' => 4, 'fecha' => '-12 days', // Rechazada
+                    'id_oferta' => 3, 'id_estado_post' => 4, 'fecha' => '-12 days',
                     'entrevista' => true, 'entrevistaPasada' => true,
                 ],
                 [
-                    'id_oferta' => 6, 'id_estado_post' => 5, 'fecha' => '-6 days', // Retirada por el candidato
+                    'id_oferta' => 6, 'id_estado_post' => 5, 'fecha' => '-6 days',
                     'retirada' => '-5 days',
                 ],
             ],
             2 => [
                 [
-                    'id_oferta' => 2, 'id_estado_post' => 3, 'fecha' => '-8 days', // Aceptada
+                    'id_oferta' => 2, 'id_estado_post' => 3, 'fecha' => '-8 days',
                     'entrevista' => true, 'entrevistaPasada' => true, 'entrevistaProxima' => true,
                 ],
                 [
-                    'id_oferta' => 5, 'id_estado_post' => 2, 'fecha' => '-5 days', // En revisión
+                    'id_oferta' => 5, 'id_estado_post' => 2, 'fecha' => '-5 days',
                 ],
                 [
-                    'id_oferta' => 1, 'id_estado_post' => 1, 'fecha' => '-2 hours', // Registrada
+                    'id_oferta' => 1, 'id_estado_post' => 1, 'fecha' => '-2 hours',
                 ],
                 [
-                    'id_oferta' => 3, 'id_estado_post' => 4, 'fecha' => '-12 days', // Rechazada
+                    'id_oferta' => 3, 'id_estado_post' => 4, 'fecha' => '-12 days',
                     'entrevista' => true, 'entrevistaPasada' => true,
                 ],
                 [
-                    'id_oferta' => 6, 'id_estado_post' => 5, 'fecha' => '-6 days', // Retirada
+                    'id_oferta' => 6, 'id_estado_post' => 5, 'fecha' => '-6 days',
                     'retirada' => '-5 days',
                 ],
             ],
@@ -161,11 +140,10 @@ class DemoPostulacionSeeder extends Seeder
                     'fecha_postulacion' => $fechaFormat($p['fecha']),
                 ], 'id_postulacion');
 
-                // Historial: Registrada -> ... -> estado actual
                 $camino = match ($p['id_estado_post']) {
                     1 => [1],
                     2 => [1, 2],
-                    3 => [1, 2, 6, 3], // incluye paso por Entrevista
+                    3 => [1, 2, 6, 3],
                     4 => [1, 2, 4],
                     5 => [1, 5],
                     default => [1],
@@ -188,9 +166,6 @@ class DemoPostulacionSeeder extends Seeder
                     ]);
                 }
 
-                // ============================================
-                // 3) ENTREVISTAS DEMO (si corresponde)
-                // ============================================
                 if (! empty($p['entrevista'])) {
                     $fechaEntrevista = ! empty($p['entrevistaPasada'])
                         ? now()->add('-9 days')->setTime(10, 0)
@@ -210,7 +185,6 @@ class DemoPostulacionSeeder extends Seeder
                     ]);
                 }
 
-                // Entrevista PRÓXIMA adicional (demo de cancelar / negociar).
                 if (! empty($p['entrevistaProxima'])) {
                     $existeProxima = DB::table('entrevista')
                         ->where('id_postulacion', $idPostulacion)
@@ -232,10 +206,6 @@ class DemoPostulacionSeeder extends Seeder
             }
         }
 
-        // ============================================
-        // 3b) Asegurar entrevista PRÓXIMA demo (cancelar/negociar)
-        //     para postulaciones que ya existían (idempotencia).
-        // ============================================
         foreach ($demo as $idCandidato => $postulaciones) {
             foreach ($postulaciones as $p) {
                 if (empty($p['entrevistaProxima'])) {
@@ -271,10 +241,6 @@ class DemoPostulacionSeeder extends Seeder
             }
         }
 
-        // ============================================
-        // 4) NOTIFICACIONES DEMO para Matias Aguero (usr #8)
-        //    espejo del prototipo (hoy / ayer / anteriores).
-        // ============================================
         $tipos = [
             ['titulo' => 'Nueva entrevista programada', 'mensaje' => 'DataCorp S.A. te convocó a una entrevista técnica. Podés ver los detalles en "Mis entrevistas".', 'tipo' => 2, 'url' => '/entrevistas', 'ref' => ['entrevista', null]],
             ['titulo' => '¡Buenas noticias!', 'mensaje' => 'Tu postulación a Analista de Sistemas en DataCorp S.A. fue Aceptada. El equipo de RRHH se pondrá en contacto pronto.', 'tipo' => 1, 'url' => '/candidato/postulaciones', 'ref' => ['postulacion', null]],
@@ -283,7 +249,7 @@ class DemoPostulacionSeeder extends Seeder
             ['titulo' => 'Nuevas ofertas para vos', 'mensaje' => 'Encontramos ofertas nuevas que coinciden con tu perfil. Mirá el mapa para verlas todas.', 'tipo' => 3, 'url' => '/mapa', 'ref' => ['oferta', null]],
         ];
 
-        $leidas = [3 => true]; // la 4ª ya está leída (como el prototipo)
+        $leidas = [3 => true];
         $fechas = ['15 minutes ago', '3 hours ago', '-6 hours', '-1 day', '-2 days'];
 
         foreach (array_keys($demo) as $idCandidato) {

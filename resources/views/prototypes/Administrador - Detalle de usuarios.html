@@ -24,7 +24,6 @@
         .wn-bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at top left, #0D1117 0%, #0A0D12 50%, #05070A 100%); pointer-events: none; }
         .wn-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(48,54,61,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(48,54,61,0.2) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); }
 
-        /* NAVBAR (igual) */
         .wn-navbar { position: fixed; top: 16px; left: 16px; bottom: 16px; width: var(--wn-navbar-width); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; z-index: 100; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         .wn-navbar.collapsed { width: var(--wn-navbar-width-mini); padding: 20px 8px; }
         .wn-navbar-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--wn-border); margin-bottom: 16px; }
@@ -73,18 +72,15 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* HEADER */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
         .wn-header-left h1 .wn-admin-badge { font-size: 0.65rem; padding: 3px 8px; background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* Botones */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
@@ -92,7 +88,6 @@
         .btn-wn-danger { background-color: transparent; border: 1px solid rgba(218, 54, 51, 0.4); color: var(--wn-danger) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger) !important; border-color: var(--wn-danger); }
 
-        /* Hero del usuario */
         .wn-user-hero { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 24px; display: flex; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
         .wn-user-hero-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--wn-accent), var(--wn-purple)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.75rem; flex-shrink: 0; }
         .wn-user-hero-info { flex: 1; min-width: 200px; }
@@ -108,7 +103,6 @@
         .wn-status-badge.suspendido { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
         .wn-status-badge.pendiente { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-        /* Info grid */
         .wn-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
         .wn-info-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; }
         .wn-info-card-header { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid var(--wn-border); margin-bottom: 14px; }
@@ -119,7 +113,6 @@
         .wn-info-value { color: var(--wn-text); font-weight: 500; text-align: right; word-break: break-word; }
         .wn-info-value.empty { color: var(--wn-text-muted); font-style: italic; font-weight: 400; }
 
-        /* Actividad del usuario */
         .wn-activity { display: flex; flex-direction: column; gap: 10px; }
         .wn-activity-item { display: flex; gap: 12px; padding: 12px; background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 10px; align-items: flex-start; }
         .wn-activity-icon { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(31, 111, 235, 0.12); color: var(--wn-accent); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
@@ -130,13 +123,11 @@
         .wn-activity-text strong { color: var(--wn-text); font-weight: 600; }
         .wn-activity-time { font-size: 0.72rem; color: var(--wn-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
 
-        /* Stats del usuario */
         .wn-user-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
         .wn-user-stat { background-color: var(--wn-bg-elevated); border: 1px solid var(--wn-border); border-radius: 10px; padding: 14px; text-align: center; }
         .wn-user-stat-value { font-size: 1.35rem; font-weight: 700; color: var(--wn-text); line-height: 1; margin-bottom: 4px; }
         .wn-user-stat-label { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* Sección de ofertas (si es empleador) */
         .wn-offers-list { display: flex; flex-direction: column; gap: 8px; }
         .wn-offer-mini { display: flex; align-items: center; gap: 12px; padding: 12px; background-color: var(--wn-bg-elevated); border-radius: 10px; text-decoration: none; color: inherit; transition: background-color 0.2s ease; }
         .wn-offer-mini:hover { background-color: var(--wn-border); color: inherit; }
@@ -148,12 +139,10 @@
         .wn-offer-mini-status.active { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
         .wn-offer-mini-status.paused { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-        /* Acciones peligrosas */
         .wn-danger-zone { background-color: rgba(218, 54, 51, 0.05); border: 1px solid rgba(218, 54, 51, 0.3); border-radius: 14px; padding: 20px; margin-top: 24px; }
         .wn-danger-zone-header { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; color: var(--wn-danger); padding-bottom: 12px; border-bottom: 1px solid rgba(218, 54, 51, 0.2); margin-bottom: 14px; }
         .wn-danger-zone p { font-size: 0.82rem; color: var(--wn-text-muted); margin: 0 0 14px 0; line-height: 1.5; }
 
-        /* Modal */
         .wn-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; }
         .wn-modal-backdrop.show { display: flex; }
         .wn-modal { background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 28px; max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 18px; animation: modalIn 0.2s ease; }
@@ -163,7 +152,6 @@
         .wn-modal p { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0; line-height: 1.55; }
         .wn-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -202,7 +190,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR ADMIN -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -242,7 +229,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -257,7 +243,6 @@
             </div>
         </header>
 
-        <!-- HERO DEL USUARIO -->
         <section class="wn-user-hero">
             <div class="wn-user-hero-avatar">JP</div>
             <div class="wn-user-hero-info">
@@ -278,7 +263,6 @@
             </div>
         </section>
 
-        <!-- STATS DEL USUARIO -->
         <section class="wn-info-card" style="margin-bottom: 24px;">
             <div class="wn-info-card-header">
                 <i class="bi bi-bar-chart-fill"></i>
@@ -304,10 +288,8 @@
             </div>
         </section>
 
-        <!-- INFO GRID -->
         <div class="wn-info-grid">
 
-            <!-- Datos personales -->
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-person-fill"></i>
@@ -343,7 +325,6 @@
                 </div>
             </div>
 
-            <!-- Información de cuenta -->
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-shield-check"></i>
@@ -380,10 +361,8 @@
             </div>
         </div>
 
-        <!-- ACTIVIDAD + OFERTAS (layout 2 columnas) -->
         <div class="wn-info-grid">
 
-            <!-- Actividad del usuario -->
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-activity"></i>
@@ -428,7 +407,6 @@
                 </div>
             </div>
 
-            <!-- Últimas postulaciones (si es candidato) -->
             <div class="wn-info-card">
                 <div class="wn-info-card-header">
                     <i class="bi bi-file-earmark-text-fill"></i>
@@ -463,7 +441,6 @@
             </div>
         </div>
 
-        <!-- ZONA PELIGROSA -->
         <div class="wn-danger-zone">
             <div class="wn-danger-zone-header">
                 <i class="bi bi-exclamation-triangle-fill"></i>
@@ -479,7 +456,6 @@
 
     </main>
 
-    <!-- MODAL ACCIÓN -->
     <div class="wn-modal-backdrop" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -513,7 +489,6 @@
         document.addEventListener('click', (e) => { if (!userInfoTrigger.contains(e.target) && !userDropdown.contains(e.target)) { userInfoTrigger.classList.remove('open'); userDropdown.classList.remove('show'); } });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { userInfoTrigger.classList.remove('open'); userDropdown.classList.remove('show'); closeActionModal(); } });
 
-        /* ===== MODAL ACCIONES ===== */
         const actionModal = document.getElementById('actionModal');
         const actionModalTitle = document.getElementById('actionModalTitle');
         const actionModalText = document.getElementById('actionModalText');

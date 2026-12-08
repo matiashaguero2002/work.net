@@ -13,19 +13,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/**
- * Moderación de reportes (admin).
- *
- * Conectado a la base de datos PostgreSQL Work_net: el listado, las
- * estadísticas y las acciones (marcar en revisión, resolver, desestimar)
- * se leen y escriben en la tabla `reporte`.
- */
 class ReportController extends Controller
 {
-    /**
-     * Estados posibles de un reporte (valores almacenados en la columna
-     * `reporte.estado`) con su presentación en la vista.
-     */
+
     private const ESTADOS = [
         'pendiente' => ['key' => 'pending', 'label' => 'Pendiente', 'icon' => 'hourglass-split', 'badge' => 'warning'],
         'en_revision' => ['key' => 'review', 'label' => 'En revisión', 'icon' => 'search', 'badge' => 'info'],
@@ -33,9 +23,6 @@ class ReportController extends Controller
         'descartado' => ['key' => 'archived', 'label' => 'Archivado', 'icon' => 'archive-fill', 'badge' => 'purple'],
     ];
 
-    /**
-     * Tipos de reporte que puede enviar un usuario (RF-17).
-     */
     private const TIPOS = [
         'fraud' => 'Estafa o fraude',
         'inappropriate' => 'Contenido inapropiado',
@@ -44,11 +31,6 @@ class ReportController extends Controller
         'other' => 'Otro',
     ];
 
-    /**
-     * Severidad derivada del tipo de reporte: clasificación interna que
-     * usa el panel para priorizar la revisión (mismo criterio que el
-     * prototipo Administrador - Reportes.html).
-     */
     private const SEVERIDADES = [
         'fraud' => ['key' => 'high', 'label' => 'Alta', 'icon' => 'exclamation-triangle-fill'],
         'misleading' => ['key' => 'high', 'label' => 'Alta', 'icon' => 'exclamation-triangle-fill'],
@@ -57,9 +39,6 @@ class ReportController extends Controller
         'other' => ['key' => 'low', 'label' => 'Baja', 'icon' => 'info-circle-fill'],
     ];
 
-    /**
-     * Listado de reportes con filtros server-side y estadísticas reales.
-     */
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
@@ -73,8 +52,6 @@ class ReportController extends Controller
             $tipo = '';
         }
 
-        // Las sanciones temporales vencidas reactivan la cuenta y su tarjeta
-        // deja de mostrarse (el reporte permanece en BD como historial).
         $this->expirarSanciones();
 
         $query = Reporte::query()
@@ -126,7 +103,6 @@ class ReportController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        // Estadísticas reales (siempre sobre el total, sin filtros aplicados)
         $conteos = Reporte::query()
             ->select('estado', DB::raw('COUNT(*) as total'))
             ->where(function ($inner) {
@@ -159,18 +135,11 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Marca un reporte como "en revisión".
-     */
     public function revisar(int $id): JsonResponse
     {
         return $this->cambiarEstado($id, 'en_revision', 'Reporte marcado como en revisión.', 'revisar_reporte');
     }
 
-    /**
-     * Resuelve el reporte y, si corresponde, sanciona a la cuenta del
-     * denunciado (empleador titular de la oferta reportada).
-     */
     public function resolver(Request $request, int $id): JsonResponse
     {
         $datos = $request->validate([
@@ -221,18 +190,11 @@ class ReportController extends Controller
         );
     }
 
-    /**
-     * Desestima / archiva un reporte sin acción adicional.
-     */
     public function descartar(int $id): JsonResponse
     {
         return $this->cambiarEstado($id, 'descartado', 'Reporte desestimado y archivado.', 'descartar_reporte');
     }
 
-    /**
-     * Revierte una sanción activa: reactiva la cuenta y limpia la sanción
-     * del reporte para que su tarjeta siga visible como resuelta.
-     */
     public function revertir(int $id): JsonResponse
     {
         $reporte = Reporte::with('oferta.empleador.usuario')->find($id);
@@ -280,11 +242,6 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Reactiva las cuentas con suspensiones temporales vencidas. No limpia
-     * la sanción del reporte: eso permite ocultar su tarjeta del listado
-     * sin borrar el historial en la BD.
-     */
     private function expirarSanciones(): void
     {
         $vencidas = Reporte::with('oferta.empleador.usuario')
@@ -302,9 +259,6 @@ class ReportController extends Controller
         }
     }
 
-    /**
-     * Cambia el estado de un reporte y registra quién lo hizo y cuándo.
-     */
     private function cambiarEstado(
         int $id,
         string $nuevoEstado,
@@ -332,7 +286,6 @@ class ReportController extends Controller
         $estadoAnterior = $reporte->estado;
         $reporte->estado = $nuevoEstado;
 
-        // \"En revisión\" es un estado intermedio: todavía no hay resolución.
         if (in_array($nuevoEstado, ['resuelto', 'descartado'], true)) {
             $reporte->id_admin_resolucion = Auth::id();
             $reporte->fecha_resolucion = now();
@@ -362,9 +315,6 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Convierte un reporte en el arreglo que espera la vista.
-     */
     private function mapReport(Reporte $reporte): array
     {
         $usuario = $reporte->usuario;
@@ -383,13 +333,11 @@ class ReportController extends Controller
             ? strtoupper(preg_replace('/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/u', '', mb_substr($nombre, 0, 2)))
             : 'AN';
 
-        // Sanción aplicada al resolver (null si no hubo o fue revertida)
         $sancionTipo = $reporte->sancion_tipo;
         $sancionHasta = $reporte->sancion_hasta;
         $sancionActiva = $sancionTipo === 'permanente'
             || ($sancionTipo === 'temporal' && $sancionHasta && $sancionHasta->isFuture());
 
-        // Acciones disponibles según el estado actual del reporte
         $actions = [];
         if ($estadoKey === 'pendiente') {
             $actions = ['review', 'resolve', 'dismiss'];

@@ -14,10 +14,7 @@ use Illuminate\View\View;
 
 class InterviewController extends Controller
 {
-    /**
-     * Muestra las entrevistas del candidato con datos REALES:
-     * entrevista -> postulacion (del candidato) -> oferta -> empleador/ubicacion.
-     */
+
     public function index(): View
     {
         $interviews = $this->entrevistasDelCandidato()->get();
@@ -28,14 +25,13 @@ class InterviewController extends Controller
             $data[$this->bucketDe($entrevista)][] = $this->buildInterview($entrevista);
         }
 
-        // Orden: próximas por fecha ascendente; pasadas/canceladas descendente.
         $asc = fn ($a, $b) => strcmp($a['date'], $b['date']);
         $desc = fn ($a, $b) => strcmp($b['date'], $a['date']);
         usort($data['upcoming'], $asc);
         usort($data['past'], $desc);
         usort($data['cancelled'], $desc);
 
-        return view('candidate.interviews', [
+        return view('candidato.interviews', [
             'interviews' => array_merge($data['upcoming'], $data['past'], $data['cancelled']),
             'upcomingCount' => count($data['upcoming']),
             'pastCount' => count($data['past']),
@@ -43,10 +39,6 @@ class InterviewController extends Controller
         ]);
     }
 
-    /**
-     * Cancela una entrevista (POST, AJAX). Pasa a estado "cancelada"
-     * y notifica al empleador. Solo si estaba pendiente/negociando.
-     */
     public function cancel(int $idEntrevista): JsonResponse
     {
         $entrevista = $this->entrevistaPropia($idEntrevista);
@@ -73,12 +65,6 @@ class InterviewController extends Controller
         return response()->json(['ok' => true, 'message' => 'Entrevista cancelada.']);
     }
 
-    /**
-     * Negociar horario (post del modal Reagendar):
-     * registra la propuesta del candidato en las notas de la entrevista,
-     * pasa a estado "negociando" (RN-19) y notifica al empleador.
-     * La fecha/hora original se mantiene hasta que el empleador acepte.
-     */
     public function negotiate(\Illuminate\Http\Request $request, int $idEntrevista): JsonResponse
     {
         $entrevista = $this->entrevistaPropia($idEntrevista);
@@ -91,8 +77,6 @@ class InterviewController extends Controller
             return response()->json(['ok' => false, 'message' => 'Esta entrevista ya no se puede reagendar.'], 422);
         }
 
-        // No se puede encadenar otra propuesta mientras la última
-        // (propia) sigue esperando respuesta del empleador.
         if (PropuestaEntrevista::propuestaPendiente($entrevista->notas, PropuestaEntrevista::CANDIDATO)) {
             return response()->json(['ok' => false, 'message' => 'Ya enviaste una propuesta; esperá la respuesta del empleador antes de enviar otra.'], 422);
         }
@@ -105,7 +89,6 @@ class InterviewController extends Controller
 
         $propuesta = \Carbon\Carbon::parse($validated['fecha'])->locale('es')->translatedFormat('d/m/Y') . ' a las ' . $validated['hora'] . ' hs';
 
-        // Timestamp de envío (punto 4): queda registrado en la propia línea.
         $enviado = ' (enviado ' . now()->locale('es')->translatedFormat('d/m/Y H:i') . ')';
 
         $notas = trim($entrevista->notas ?? '');
@@ -132,9 +115,6 @@ class InterviewController extends Controller
         return response()->json(['ok' => true, 'message' => 'Propuesta enviada. El empleador la revisará y te responderá.']);
     }
 
-    /**
-     * Aceptar / Rechazar la última propuesta del EMPLEADOR (chat RN-19).
-     */
     public function responderPropuesta(\Illuminate\Http\Request $request, int $idEntrevista): JsonResponse
     {
         $entrevista = $this->entrevistaPropia($idEntrevista);
@@ -169,10 +149,6 @@ class InterviewController extends Controller
         return response()->json(['ok' => $resultado['ok'], 'message' => $resultado['message']], $resultado['ok'] ? 200 : 422);
     }
 
-    /**
-     * Recibo de lectura (punto 4): marca la última propuesta del empleador
-     * como vista cuando el candidato abre el chat. Idempotente.
-     */
     public function visto(int $idEntrevista): JsonResponse
     {
         $entrevista = $this->entrevistaPropia($idEntrevista);
@@ -189,10 +165,6 @@ class InterviewController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    // ============================================
-    // Privados
-    // ============================================
-
     private function entrevistasDelCandidato()
     {
         $candidato = Auth::user()?->candidato;
@@ -202,7 +174,6 @@ class InterviewController extends Controller
             ->with(['postulacion.oferta.empleador', 'postulacion.oferta.ubicacion']);
     }
 
-    /** Entrevista que pertenece a una postulación del candidato actual. */
     private function entrevistaPropia(int $idEntrevista): ?Entrevista
     {
         $candidato = Auth::user()?->candidato;
@@ -223,7 +194,7 @@ class InterviewController extends Controller
 
         Notificacion::query()->create([
             'id_usuario' => $empleador->id_usuario,
-            'id_tipo_notif' => 2, // Entrevista
+            'id_tipo_notif' => 2,
             'titulo' => $titulo,
             'mensaje' => $mensaje,
             'url_destino' => $urlDestino ?: '/empleador/entrevistas',
@@ -234,7 +205,6 @@ class InterviewController extends Controller
         ]);
     }
 
-    /** Bucket por estado: próximas / realizadas / canceladas (fuente: BD). */
     private function bucketDe(Entrevista $entrevista): string
     {
         if ($entrevista->estado === 'cancelada') {
@@ -246,10 +216,9 @@ class InterviewController extends Controller
             return 'past';
         }
 
-        return 'upcoming'; // pendiente o negociando, a futuro
+        return 'upcoming';
     }
 
-    /** Traduce la entrevista al formato de la tarjeta del prototipo. */
     private function buildInterview(Entrevista $entrevista): array
     {
         $oferta = $entrevista->postulacion->oferta;

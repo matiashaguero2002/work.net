@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Sanción aplicada directamente a una cuenta desde el panel admin.
-     * Ambos campos nullable para no afectar usuarios existentes.
-     */
+
     public function up(): void
     {
         Schema::table('usuario', function (Blueprint $table) {

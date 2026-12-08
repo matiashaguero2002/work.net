@@ -11,26 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * DATOS DEMO del módulo EMPLEADOR para Tech Solutions
- * (cuenta TechSolutions@gmail.com del usuario; fallback: empresa@test.com).
- *
- * Contiene las ofertas del prototipo, los postulantes demo
- * (usuarios + candidatos reales con perfil completo), sus
- * postulaciones (+ historial), las entrevistas y las
- * notificaciones del empleador.
- *
- * Idempotente y NO altera la estructura de la BD: solo inserta filas.
- */
 class EmployerDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // ============================================
-        // 0) SINCRONIZAR sequences de Postgres
-        //    (los seeders demo insertaron filas con id explícito,
-        //     así que las sequences de serial quedaron atrasadas).
-        // ============================================
+
         $tablasSerial = [
             'oferta' => 'id_oferta',
             'usuario' => 'id_usuario',
@@ -58,9 +43,6 @@ class EmployerDemoSeeder extends Seeder
             }
         }
 
-        // ============================================
-        // 0bis) CATÁLOGOS que faltaban (solo filas)
-        // ============================================
         DB::table('tipo_requisito')->insertOrIgnore([
             ['id_tipo_req' => 1, 'nombre' => 'Habilidad técnica'],
             ['id_tipo_req' => 2, 'nombre' => 'Formación académica'],
@@ -68,11 +50,6 @@ class EmployerDemoSeeder extends Seeder
             ['id_tipo_req' => 4, 'nombre' => 'Otro'],
         ]);
 
-        // ============================================
-        // 1) EMPRESA: Tech Solutions S.A. + su sede
-        // ============================================
-        // La cuenta demo prioriza el usuario real "TechSolutions"
-        // (TechSolutions@gmail.com); si no existe, usa la de prueba.
         $usuarioEmpresa = Usuario::query()->whereIn('email', ['TechSolutions@gmail.com', 'empresa@test.com'])
             ->orderByRaw("case when email = 'TechSolutions@gmail.com' then 0 else 1 end")
             ->first();
@@ -89,7 +66,6 @@ class EmployerDemoSeeder extends Seeder
             return;
         }
 
-        // La sede la crea UsuarioSeeder; si no existe, la creamos acá (mismo criterio).
         $sede = Sede::query()->where('id_empleador', $empleador->id_empleador)->orderBy('id_sede')->first();
         if (! $sede) {
             $idUbicacion = DB::table('ubicacion')->insertGetId([
@@ -115,15 +91,11 @@ class EmployerDemoSeeder extends Seeder
 
         $idUbicacionSede = $sede->id_ubicacion;
 
-        // ============================================
-        // 2) OFERTAS del prototipo (bajo Tech Solutions)
-        //    Sin id fijo: idempotente por título.
-        // ============================================
         $ofertasDemo = [
             [
                 'titulo' => 'Desarrollador Laravel Senior',
-                'estado' => 1, // Activa
-                'area' => 1, 'modalidad' => 3, 'contrato' => 1, // Híbrido, Tiempo completo
+                'estado' => 1,
+                'area' => 1, 'modalidad' => 3, 'contrato' => 1,
                 'descripcion' => 'Estamos buscando un Desarrollador Laravel Senior para liderar el desarrollo de nuestras aplicaciones web internas. La persona seleccionada será responsable del diseño de arquitectura, la implementación de nuevas funcionalidades, la integración con APIs de terceros, la optimización del rendimiento y la mentoría de desarrolladores junior.',
                 'experiencia' => '5+ años en desarrollo backend con PHP y Laravel. Experiencia comprobable en proyectos de mediana a gran escala.',
                 'formacion' => 'Licenciatura en Análisis de Sistemas, Ingeniería Informática o similar.',
@@ -138,7 +110,7 @@ class EmployerDemoSeeder extends Seeder
             [
                 'titulo' => 'Analista de Sistemas',
                 'estado' => 1,
-                'area' => 1, 'modalidad' => 1, 'contrato' => 1, // Presencial, Tiempo completo
+                'area' => 1, 'modalidad' => 1, 'contrato' => 1,
                 'descripcion' => 'Buscamos un Analista de Sistemas para liderar el relevamiento de requerimientos con el cliente, la documentación funcional y técnica de nuestros proyectos, y el seguimiento del desarrollo junto al equipo de programación. Es un rol clave entre el negocio y la tecnología.',
                 'experiencia' => '3+ años en análisis de sistemas o análisis funcional en proyectos de software.',
                 'formacion' => 'Licenciatura en Análisis de Sistemas, Ingeniería Informática o similar.',
@@ -152,15 +124,15 @@ class EmployerDemoSeeder extends Seeder
             ],
             [
                 'titulo' => 'Diseñador UX/UI',
-                'estado' => 2, // Pausada
-                'area' => 2, 'modalidad' => 2, 'contrato' => 5, // Remoto, Freelance
+                'estado' => 2,
+                'area' => 2, 'modalidad' => 2, 'contrato' => 5,
                 'descripcion' => 'Buscamos un Diseñador UX/UI para crear experiencias digitales memorables: investigación con usuarios, wireframes, prototipos de alta fidelidad y diseño de interfaces para nuestras plataformas web y móviles.',
                 'experiencia' => '2+ años diseñando productos digitales. Portafolio con casos de UX/UI.',
                 'formacion' => 'Diseño Gráfico, Diseño Digital o afines (no excluyente).',
                 'nivel' => 'semi-senior', 'jornada' => 'flexible',
                 'skills' => ['Figma', 'Adobe XD', 'Design Thinking', 'Prototipado', 'User Research'],
                 'softSkills' => ['Creatividad', 'Atención al detalle'],
-                'remMin' => null, 'remMax' => null, 'mostrarRem' => false, // A convenir
+                'remMin' => null, 'remMax' => null, 'mostrarRem' => false,
                 'beneficios' => [['Trabajo 100% remoto'], ['Horario flexible'], ['Proyectos variados']],
                 'publicada' => '-12 days', 'limite' => '+20 days', 'cierre' => null,
                 'vacantes' => 1, 'vistas' => 98,
@@ -168,7 +140,7 @@ class EmployerDemoSeeder extends Seeder
             [
                 'titulo' => 'Desarrollador Full Stack',
                 'estado' => 1,
-                'area' => 1, 'modalidad' => 2, 'contrato' => 1, // Remoto, Tiempo completo
+                'area' => 1, 'modalidad' => 2, 'contrato' => 1,
                 'descripcion' => 'Buscamos un Desarrollador Full Stack para construir de punta a punta las funcionalidades de nuestras plataformas: backend en PHP con Laravel, frontend en JavaScript y bases de datos relacionales. Trabajás en un equipo chico, con autonomía y código en producción desde el primer mes.',
                 'experiencia' => '2+ años en desarrollo web full stack (backend y frontend).',
                 'formacion' => 'Estudiante avanzado o graduado de carreras de sistemas.',
@@ -182,8 +154,8 @@ class EmployerDemoSeeder extends Seeder
             ],
             [
                 'titulo' => 'Administrador de Base de Datos',
-                'estado' => 3, // Cerrada
-                'area' => 1, 'modalidad' => 1, 'contrato' => 1, // Presencial, Tiempo completo
+                'estado' => 3,
+                'area' => 1, 'modalidad' => 1, 'contrato' => 1,
                 'descripcion' => 'Buscamos un Administrador de Base de Datos con experiencia en PostgreSQL para gestionar la infraestructura de datos crítica de la empresa: réplicas, backups, tuning de consultas y alta disponibilidad.',
                 'experiencia' => '4+ años administrando bases de datos PostgreSQL en producción.',
                 'formacion' => 'Licenciatura en Sistemas o afines.',
@@ -207,10 +179,9 @@ class EmployerDemoSeeder extends Seeder
 
             if ($existente) {
                 $ofertasPorTitulo[$o['titulo']] = $existente;
-                continue; // idempotente: nunca sobrescribir datos del usuario
+                continue;
             }
 
-            // Texto de requisitos (lo que ven los candidatos en el mapa/empresa).
             $textoRequisitos = "Nivel: {$o['nivel']}\nJornada: {$o['jornada']}\n"
                 . 'Experiencia: ' . $o['experiencia'] . "\n"
                 . 'Formación: ' . $o['formacion'] . "\n"
@@ -220,7 +191,7 @@ class EmployerDemoSeeder extends Seeder
 
             $idOferta = DB::table('oferta')->insertGetId([
                 'id_empleador' => $empleador->id_empleador,
-                'id_ubicacion' => $idUbicacionSede, // La dirección SIEMPRE es la de la sede del perfil
+                'id_ubicacion' => $idUbicacionSede,
                 'id_area' => $o['area'],
                 'id_modalidad' => $o['modalidad'],
                 'id_tipo_contrato' => $o['contrato'],
@@ -240,7 +211,6 @@ class EmployerDemoSeeder extends Seeder
                 'visualizaciones' => $o['vistas'],
             ], 'id_oferta');
 
-            // Requisitos estructurados (chips del detalle / prefill de edición).
             foreach ($o['skills'] as $skill) {
                 DB::table('requisito_oferta')->insert([
                     'id_oferta' => $idOferta, 'id_tipo_req' => 1,
@@ -267,10 +237,6 @@ class EmployerDemoSeeder extends Seeder
             $ofertasPorTitulo[$o['titulo']] = Oferta::query()->find($idOferta);
         }
 
-        // ============================================
-        // 3) POSTULANTES DEMO (usuario + candidato + perfil)
-        //    Emails @demo.worknet, contraseña demo1234.
-        // ============================================
         $demoCandidatos = [
             [
                 'nombre' => 'María González',
@@ -379,8 +345,6 @@ class EmployerDemoSeeder extends Seeder
                 ], 'id_candidato');
             }
 
-            // CV de demo para María (se copia el PDF de ejemplo que ya
-            // existe en storage; no se toca la estructura de la BD).
             if ($c['email'] === 'maria.gonzalez@demo.worknet') {
                 $cvActual = DB::table('candidato')->where('id_candidato', $idCandidato)->value('cv');
                 if (! $cvActual) {
@@ -398,7 +362,6 @@ class EmployerDemoSeeder extends Seeder
                 }
             }
 
-            // Experiencias
             foreach ($c['experiencias'] as $exp) {
                 $existe = DB::table('experiencia')
                     ->where('id_candidato', $idCandidato)->where('puesto', $exp['puesto'])
@@ -416,7 +379,6 @@ class EmployerDemoSeeder extends Seeder
                 ]);
             }
 
-            // Títulos
             foreach ($c['titulos'] as $tit) {
                 $existe = DB::table('titulo')
                     ->where('id_candidato', $idCandidato)->where('nombre', $tit['nombre'])->exists();
@@ -432,7 +394,6 @@ class EmployerDemoSeeder extends Seeder
                 ]);
             }
 
-            // Aptitudes
             foreach ($c['aptitudes'] as [$nombreApt, $nivel]) {
                 $idAptitud = DB::table('aptitud')->whereRaw('LOWER(nombre) = LOWER(?)', [$nombreApt])->value('id_aptitud');
                 if (! $idAptitud) {
@@ -445,7 +406,6 @@ class EmployerDemoSeeder extends Seeder
                 ]);
             }
 
-            // Idiomas
             foreach ($c['idiomas'] as [$nombreIdioma, $idNivel]) {
                 $idIdioma = DB::table('idioma')->whereRaw('LOWER(nombre) = LOWER(?)', [$nombreIdioma])->value('id_idioma');
                 if ($idIdioma) {
@@ -458,8 +418,6 @@ class EmployerDemoSeeder extends Seeder
             $candidatosPorNombre[$c['nombre']] = $idCandidato;
         }
 
-        // Juan Pérez (cuenta de pruebas del TFG) también postula a la oferta
-        // Laravel Senior, como en el prototipo.
         $usuarioJuan = Usuario::query()->where('email', 'candidato@test.com')->first();
         if ($usuarioJuan) {
             $idJuan = DB::table('candidato')->where('id_usuario', $usuarioJuan->id_usuario)->value('id_candidato');
@@ -468,16 +426,13 @@ class EmployerDemoSeeder extends Seeder
             }
         }
 
-        // ============================================
-        // 4) POSTULACIONES (+ historial)
-        // ============================================
         $postulacionesDemo = [
-            // [candidato, oferta, id_estado_post, fecha]
-            ['Juan Pérez', 'Desarrollador Laravel Senior', 2, '-2 hours'],   // En revisión
-            ['María González', 'Desarrollador Laravel Senior', 3, '-4 hours'], // Aceptada
-            ['Pedro Almirón', 'Desarrollador Laravel Senior', 4, '-3 days'],  // Rechazada
-            ['Carlos Ramírez', 'Analista de Sistemas', 1, '-6 hours'],        // Registrada
-            ['Lucía Benítez', 'Analista de Sistemas', 2, '-1 day'],           // En revisión
+
+            ['Juan Pérez', 'Desarrollador Laravel Senior', 2, '-2 hours'],
+            ['María González', 'Desarrollador Laravel Senior', 3, '-4 hours'],
+            ['Pedro Almirón', 'Desarrollador Laravel Senior', 4, '-3 days'],
+            ['Carlos Ramírez', 'Analista de Sistemas', 1, '-6 hours'],
+            ['Lucía Benítez', 'Analista de Sistemas', 2, '-1 day'],
         ];
 
         $postulacionesCreadas = [];
@@ -519,12 +474,8 @@ class EmployerDemoSeeder extends Seeder
             $postulacionesCreadas["$nombre|$tituloOferta"] = $idPostulacion;
         }
 
-        // ============================================
-        // 5) ENTREVISTAS (fecha y hora relativas a HOY)
-        //    Presencial = en la sede de Tech Solutions.
-        // ============================================
         $entrevistasDemo = [
-            // [candidato, oferta, fecha_hora relativa, duración, modalidad, enlace, estado]
+
             ['Juan Pérez', 'Desarrollador Laravel Senior', 'tomorrow 10:00', 60, 'Presencial', null, 'pendiente'],
             ['María González', 'Desarrollador Laravel Senior', 'tomorrow 15:30', 60, 'Videollamada', 'https://meet.google.com/abc-defg-hij', 'pendiente'],
             ['Carlos Ramírez', 'Analista de Sistemas', '+3 days 09:00', 45, 'Presencial', null, 'pendiente'],
@@ -550,7 +501,6 @@ class EmployerDemoSeeder extends Seeder
                 'fecha_creacion' => now(),
             ]);
 
-            // La postulación pasa a "Entrevista" (6) al convocar.
             DB::table('postulacion')->where('id_postulacion', $idPostulacion)->update(['id_estado_post' => 6]);
             DB::table('historial_estado')->insert([
                 'id_postulacion' => $idPostulacion,
@@ -560,10 +510,6 @@ class EmployerDemoSeeder extends Seeder
             ]);
         }
 
-        // ============================================
-        // 6) NOTIFICACIONES del empleador
-        //    (las del prototipo, como filas reales)
-        // ============================================
         $notificaciones = [
             ['tipo' => 1, 'titulo' => 'Nueva postulación recibida', 'mensaje' => 'María González se postuló a Desarrollador Laravel Senior.', 'ref' => 'postulacion', 'hace' => '-2 hours', 'leida' => false, 'url' => '/empleador/postulantes'],
             ['tipo' => 1, 'titulo' => 'Nueva postulación recibida', 'mensaje' => 'Carlos Ramírez se postuló a Analista de Sistemas.', 'ref' => 'postulacion', 'hace' => '-6 hours', 'leida' => false, 'url' => '/empleador/postulantes'],

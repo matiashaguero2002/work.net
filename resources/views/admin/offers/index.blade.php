@@ -22,7 +22,6 @@
             </div>
         </header>
 
-        {{-- STATS --}}
         <section class="wn-stats" aria-label="Resumen de ofertas">
             @foreach ($stats as $stat)
                 <div class="wn-stat-card">
@@ -35,7 +34,6 @@
             @endforeach
         </section>
 
-        {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
         <form method="GET" action="{{ route('admin.offers.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de ofertas">
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
@@ -80,7 +78,6 @@
             </button>
         </form>
 
-        {{-- INFO + TABS --}}
         <div class="wn-results-info">
             <div class="wn-results-count">
                 <strong id="resultsCount">{{ $offers->total() }}</strong> ofertas encontradas
@@ -97,7 +94,6 @@
             </div>
         </div>
 
-        {{-- GRID DE OFERTAS --}}
         <section class="wn-offers-grid" id="offersGrid" aria-label="Listado de ofertas">
             @foreach ($offers as $offer)
                 <article class="wn-offer-card status-{{ $offer['status'] }}" data-status="{{ $offer['status'] }}" data-category="{{ $offer['category'] }}" data-date="{{ $offer['date'] }}" data-title="{{ $offer['title'] }}" data-company="{{ $offer['company'] }}">
@@ -141,7 +137,6 @@
             @endforeach
         </section>
 
-        {{-- EMPTY STATE --}}
         @if ($offers->count() === 0)
             <div class="wn-empty" id="emptyState">
                 <div class="wn-empty-icon"><i class="bi bi-briefcase"></i></div>
@@ -150,7 +145,6 @@
             </div>
         @endif
 
-        {{-- PAGINACIÓN --}}
         @if ($offers->total() > 0)
             <div class="wn-pagination">
                 <div class="wn-pagination-info">
@@ -189,7 +183,6 @@
 
     </main>
 
-    {{-- MODAL ACCIÓN --}}
     <div class="wn-modal-backdrop wn-page-admin" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -210,7 +203,6 @@
         </div>
     </div>
 
-    {{-- CONFIG PARA admin.js (filtros server-side + acciones de ofertas) --}}
     <script>
     window.WN_SERVER_FILTERS = true;
     window.WN_ADMIN_OFFERS = {

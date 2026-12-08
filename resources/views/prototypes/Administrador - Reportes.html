@@ -24,7 +24,6 @@
         .wn-bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at top left, #0D1117 0%, #0A0D12 50%, #05070A 100%); pointer-events: none; }
         .wn-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(48,54,61,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(48,54,61,0.2) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); }
 
-        /* NAVBAR (igual) */
         .wn-navbar { position: fixed; top: 16px; left: 16px; bottom: 16px; width: var(--wn-navbar-width); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; z-index: 100; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         .wn-navbar.collapsed { width: var(--wn-navbar-width-mini); padding: 20px 8px; }
         .wn-navbar-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--wn-border); margin-bottom: 16px; }
@@ -73,11 +72,9 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* HEADER */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
         .wn-header-left h1 .wn-admin-badge { font-size: 0.65rem; padding: 3px 8px; background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
@@ -85,7 +82,6 @@
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* Botones */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
@@ -95,7 +91,6 @@
         .btn-wn-success { background-color: transparent; border: 1px solid rgba(35, 134, 54, 0.4); color: var(--wn-success) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-success:hover { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success) !important; border-color: var(--wn-success); }
 
-        /* Stats */
         .wn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
         .wn-stat-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; transition: all 0.2s ease; }
         .wn-stat-card:hover { border-color: var(--wn-accent); transform: translateY(-2px); }
@@ -107,7 +102,6 @@
         .wn-stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1; margin-bottom: 4px; letter-spacing: -0.5px; }
         .wn-stat-label { font-size: 0.75rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
 
-        /* Filtros */
         .wn-filters { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 18px; margin-bottom: 24px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
         .wn-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .wn-filter-label { font-size: 0.72rem; font-weight: 600; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -120,7 +114,6 @@
         .wn-filter-clear { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted); padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; white-space: nowrap; }
         .wn-filter-clear:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 
-        /* Results info + tabs */
         .wn-results-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
         .wn-results-count { font-size: 0.85rem; color: var(--wn-text-muted); }
         .wn-results-count strong { color: var(--wn-text); font-weight: 700; }
@@ -130,7 +123,6 @@
         .wn-tab.active { background-color: var(--wn-accent); border-color: var(--wn-accent); color: white; }
         .wn-tab.danger.active { background-color: var(--wn-danger); border-color: var(--wn-danger); }
 
-        /* Lista de reportes */
         .wn-reports-list { display: flex; flex-direction: column; gap: 14px; }
         .wn-report-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: all 0.2s ease; position: relative; overflow: hidden; }
         .wn-report-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--wn-warning); }
@@ -174,13 +166,11 @@
         .wn-report-action.danger { background-color: transparent; color: var(--wn-danger) !important; border: 1px solid rgba(218, 54, 51, 0.3); }
         .wn-report-action.danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger) !important; border-color: var(--wn-danger); }
 
-        /* Empty state */
         .wn-empty { background-color: var(--wn-bg-dark); border: 1px dashed var(--wn-border); border-radius: 14px; padding: 60px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
         .wn-empty-icon { width: 72px; height: 72px; border-radius: 50%; background-color: var(--wn-bg-elevated); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--wn-text-muted); }
         .wn-empty h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
         .wn-empty p { color: var(--wn-text-muted); font-size: 0.85rem; margin: 0; max-width: 400px; }
 
-        /* Paginación */
         .wn-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
         .wn-pagination-info { font-size: 0.8rem; color: var(--wn-text-muted); }
         .wn-pagination-info strong { color: var(--wn-text); }
@@ -190,7 +180,6 @@
         .wn-page-btn.active { background-color: var(--wn-accent); border-color: var(--wn-accent); color: white; }
         .wn-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* Modal */
         .wn-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; }
         .wn-modal-backdrop.show { display: flex; }
         .wn-modal { background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 28px; max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 18px; animation: modalIn 0.2s ease; }
@@ -200,7 +189,6 @@
         .wn-modal p { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0; line-height: 1.55; }
         .wn-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
-        /* RESPONSIVE */
         @media (max-width: 1200px) {
             .wn-filters { grid-template-columns: 1fr 1fr 1fr; }
             .wn-filters .wn-filter-group:first-child { grid-column: 1 / -1; }
@@ -251,7 +239,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR ADMIN -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -291,7 +278,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -309,7 +295,6 @@
             </div>
         </header>
 
-        <!-- STATS -->
         <section class="wn-stats" aria-label="Resumen de reportes">
             <div class="wn-stat-card">
                 <div class="wn-stat-icon danger"><i class="bi bi-flag-fill"></i></div>
@@ -341,7 +326,6 @@
             </div>
         </section>
 
-        <!-- FILTROS -->
         <section class="wn-filters" aria-label="Filtros de reportes">
             <div class="wn-filter-group wn-filter-search">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
@@ -382,7 +366,6 @@
             </button>
         </section>
 
-        <!-- INFO + TABS -->
         <div class="wn-results-info">
             <div class="wn-results-count">
                 <strong id="resultsCount">6</strong> reportes encontrados
@@ -395,10 +378,8 @@
             </div>
         </div>
 
-        <!-- LISTA DE REPORTES -->
         <section class="wn-reports-list" id="reportsList" aria-label="Listado de reportes">
 
-            <!-- Reporte 1: Pendiente, severidad alta -->
             <article class="wn-report-card severity-high" data-status="pending" data-severity="high" data-reason="fraud" data-name="María González" data-offer="Analista de Sistemas">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -438,7 +419,6 @@
                 </div>
             </article>
 
-            <!-- Reporte 2: Pendiente, severidad alta -->
             <article class="wn-report-card severity-high" data-status="pending" data-severity="high" data-reason="inappropriate" data-name="Carlos Ramírez" data-offer="Soporte Técnico IT">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -478,7 +458,6 @@
                 </div>
             </article>
 
-            <!-- Reporte 3: En revisión, severidad media -->
             <article class="wn-report-card severity-medium" data-status="review" data-severity="medium" data-reason="misleading" data-name="Lucía Benítez" data-offer="Desarrollador Full Stack Laravel">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -515,7 +494,6 @@
                 </div>
             </article>
 
-            <!-- Reporte 4: En revisión, severidad baja -->
             <article class="wn-report-card severity-low" data-status="review" data-severity="low" data-reason="spam" data-name="Pedro Acosta" data-offer="Diseñador UX/UI">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -552,7 +530,6 @@
                 </div>
             </article>
 
-            <!-- Reporte 5: Resuelto -->
             <article class="wn-report-card severity-high resolved" data-status="resolved" data-severity="high" data-reason="fraud" data-name="Ana Martínez" data-offer="Asistente Administrativo">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -584,7 +561,6 @@
                 </div>
             </article>
 
-            <!-- Reporte 6: Resuelto -->
             <article class="wn-report-card severity-medium resolved" data-status="resolved" data-severity="medium" data-reason="misleading" data-name="Diego López" data-offer="Vendedor Senior">
                 <div class="wn-report-header">
                     <div class="wn-report-header-left">
@@ -618,14 +594,12 @@
 
         </section>
 
-        <!-- EMPTY STATE -->
         <div class="wn-empty" id="emptyState" style="display: none;">
             <div class="wn-empty-icon"><i class="bi bi-flag"></i></div>
             <h3>No encontramos reportes</h3>
             <p>Probá ajustar los filtros o el estado seleccionado.</p>
         </div>
 
-        <!-- PAGINACIÓN -->
         <div class="wn-pagination">
             <div class="wn-pagination-info">
                 Mostrando <strong>1-6</strong> de <strong>172</strong> reportes
@@ -643,7 +617,6 @@
 
     </main>
 
-    <!-- MODAL ACCIÓN -->
     <div class="wn-modal-backdrop" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -677,7 +650,6 @@
         document.addEventListener('click', (e) => { if (!userInfoTrigger.contains(e.target) && !userDropdown.contains(e.target)) { userInfoTrigger.classList.remove('open'); userDropdown.classList.remove('show'); } });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { userInfoTrigger.classList.remove('open'); userDropdown.classList.remove('show'); closeActionModal(); } });
 
-        /* ===== FILTROS ===== */
         const filterSearch = document.getElementById('filterSearch');
         const filterSeverity = document.getElementById('filterSeverity');
         const filterStatus = document.getElementById('filterStatus');
@@ -746,7 +718,6 @@
             });
         });
 
-        /* ===== MODAL ACCIONES ===== */
         const actionModal = document.getElementById('actionModal');
         const actionModalTitle = document.getElementById('actionModalTitle');
         const actionModalText = document.getElementById('actionModalText');

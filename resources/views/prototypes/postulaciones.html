@@ -53,7 +53,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -148,7 +147,6 @@
         .wn-user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
         .wn-user-role { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: capitalize; }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -165,7 +163,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER */
         .wn-header {
             display: flex; justify-content: space-between; align-items: flex-start;
             gap: 16px; margin-bottom: 28px; padding-bottom: 20px;
@@ -178,7 +175,6 @@
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 
-        /* TABS */
         .wn-tabs {
             display: flex; gap: 4px; margin-bottom: 24px;
             border-bottom: 1px solid var(--wn-border);
@@ -208,7 +204,6 @@
         }
         .wn-tab.active .count { background-color: var(--wn-accent); color: white; }
 
-        /* LISTA DE POSTULACIONES */
         .wn-applications-list {
             display: flex; flex-direction: column; gap: 14px;
         }
@@ -230,7 +225,6 @@
         }
         .wn-application-card.rejected { opacity: 0.7; }
 
-        /* Columna izquierda */
         .wn-app-main { min-width: 0; }
 
         .wn-app-header {
@@ -270,7 +264,6 @@
         }
         .wn-app-date i { font-size: 0.75rem; }
 
-        /* Timeline de progreso */
         .wn-app-timeline {
             display: flex;
             align-items: center;
@@ -337,7 +330,6 @@
             background-color: var(--wn-accent);
         }
 
-        /* Acciones */
         .wn-app-actions {
             display: flex;
             gap: 8px;
@@ -385,7 +377,6 @@
             border-color: var(--wn-danger);
         }
 
-        /* Columna derecha: estado */
         .wn-app-status-col {
             display: flex;
             flex-direction: column;
@@ -447,7 +438,6 @@
             padding: 0 4px;
         }
 
-        /* EMPTY STATE */
         .wn-empty {
             display: flex;
             flex-direction: column;
@@ -498,7 +488,6 @@
             color: #ffffff !important;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 1100px) {
             .wn-application-card {
                 grid-template-columns: 1fr;
@@ -579,7 +568,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -617,7 +605,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -627,7 +614,6 @@
             </div>
         </header>
 
-        <!-- TABS -->
         <div class="wn-tabs">
             <button class="wn-tab active">Todas <span class="count">5</span></button>
             <button class="wn-tab">Registradas <span class="count">1</span></button>
@@ -636,10 +622,8 @@
             <button class="wn-tab">Rechazadas <span class="count">1</span></button>
         </div>
 
-        <!-- LISTA -->
         <div class="wn-applications-list">
 
-            <!-- Postulación 1: Aceptada -->
             <article class="wn-application-card">
                 <div class="wn-app-main">
                     <div class="wn-app-header">
@@ -702,7 +686,6 @@
                 </div>
             </article>
 
-            <!-- Postulación 2: En revisión -->
             <article class="wn-application-card">
                 <div class="wn-app-main">
                     <div class="wn-app-header">
@@ -765,7 +748,6 @@
                 </div>
             </article>
 
-            <!-- Postulación 3: En revisión -->
             <article class="wn-application-card">
                 <div class="wn-app-main">
                     <div class="wn-app-header">
@@ -828,7 +810,6 @@
                 </div>
             </article>
 
-            <!-- Postulación 4: Registrada -->
             <article class="wn-application-card">
                 <div class="wn-app-main">
                     <div class="wn-app-header">
@@ -891,7 +872,6 @@
                 </div>
             </article>
 
-            <!-- Postulación 5: Rechazada -->
             <article class="wn-application-card rejected">
                 <div class="wn-app-main">
                     <div class="wn-app-header">
@@ -967,7 +947,6 @@
             }
         });
 
-        // Tabs
         document.querySelectorAll('.wn-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.wn-tab').forEach(t => t.classList.remove('active'));

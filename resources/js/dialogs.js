@@ -1,18 +1,3 @@
-/**
- * ============================================================
- * WORK.NET — DIÁLOGOS DEL SISTEMA
- * ------------------------------------------------------------
- * Reemplazan window.confirm(), window.alert() y window.prompt()
- * por modales propios, coherentes con la estética de Work.net.
- *
- * Uso:
- *   const ok = await wnConfirm({ title, message, variant });
- *   await wnAlert({ title, message, variant });
- *   const value = await wnPrompt({ title, message, value });
- *
- * Variantes: primary | danger | warning | success | info.
- * ============================================================
- */
 (function () {
     if (window.__wnDialogsReady) return;
     window.__wnDialogsReady = true;
@@ -25,7 +10,6 @@
         success: 'bi-check-circle-fill',
     };
 
-    // Pila de diálogos abiertos: solo el superior responde al teclado.
     const stack = [];
     let openCount = 0;
 
@@ -60,7 +44,6 @@
             dialog.setAttribute('aria-labelledby', titleId);
             dialog.setAttribute('aria-describedby', bodyId);
 
-            // Cabecera: icono + título.
             const header = document.createElement('div');
             header.className = 'wn-dialog-header';
 
@@ -76,7 +59,6 @@
             header.appendChild(iconEl);
             header.appendChild(title);
 
-            // Cuerpo: mensaje + input opcional (prompt).
             const body = document.createElement('div');
             body.className = 'wn-dialog-body';
             body.id = bodyId;
@@ -96,7 +78,6 @@
                 body.appendChild(input);
             }
 
-            // Pie: Cancelar + confirmar.
             const footer = document.createElement('div');
             footer.className = 'wn-dialog-footer';
 
@@ -140,7 +121,7 @@
                 setTimeout(() => {
                     if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
                     if (focoAnterior && typeof focoAnterior.focus === 'function') {
-                        try { focoAnterior.focus(); } catch (e) { /* sin foco */ }
+                        try { focoAnterior.focus(); } catch (e) {   }
                     }
                 }, 180);
 
@@ -151,7 +132,7 @@
             const aceptar = () => limpiar(esPrompt ? (input ? input.value : '') : (esAlerta ? undefined : true));
 
             const onKeydown = (e) => {
-                // Solo el diálogo superior atiende el teclado.
+
                 if (stack[stack.length - 1] !== backdrop) return;
 
                 if (e.key === 'Escape') {
@@ -185,7 +166,6 @@
             confirmBtn.addEventListener('click', aceptar);
             if (cancelBtn) cancelBtn.addEventListener('click', cancelar);
 
-            // Clic fuera del panel = cancelar (en alertas, cerrar).
             backdrop.addEventListener('mousedown', (e) => {
                 if (e.target === backdrop) cancelar();
             });
@@ -196,9 +176,6 @@
             document.body.classList.add('wn-dialog-open');
             document.addEventListener('keydown', onKeydown);
 
-            // Fuerza el estado inicial y muestra el diálogo. Se usa
-            // requestAnimationFrame + setTimeout para que también se
-            // vea en pestañas en segundo plano (rAF puede suspenderse).
             void backdrop.offsetWidth;
 
             const mostrar = () => {
@@ -220,11 +197,6 @@
     window.wnAlert = (mensaje, opciones) => crearDialogo(normalizarOpciones('alert', mensaje, opciones));
     window.wnPrompt = (mensaje, opciones) => crearDialogo(normalizarOpciones('prompt', mensaje, opciones));
 
-    /**
-     * Confirmación genérica para formularios.
-     * Cualquier <form data-confirm="..."> pide confirmación antes de enviarse.
-     * También cubre los formularios con la clase .wn-confirm-form.
-     */
     function enlazarFormulario(form) {
         if (!form || form.dataset.wnConfirmBound === '1') return;
         form.dataset.wnConfirmBound = '1';
@@ -233,7 +205,6 @@
             form.dataset.confirm = '¿Seguro que querés eliminar esto? Esta acción no se puede deshacer.';
         }
 
-        // Valores por defecto para los formularios de eliminación del perfil.
         if (form.classList.contains('wn-confirm-form')) {
             if (!form.dataset.confirmTitle) form.dataset.confirmTitle = 'Eliminar';
             if (!form.dataset.confirmButton) form.dataset.confirmButton = 'Eliminar';
@@ -242,7 +213,7 @@
         }
 
         form.addEventListener('submit', async (e) => {
-            // Segundo submit (requestSubmit): ya se confirmó, se envía.
+
             if (form.dataset.wnConfirmed === '1') {
                 delete form.dataset.wnConfirmed;
                 return;

@@ -1,8 +1,3 @@
-// Work.net — mapa de ofertas (extraído de specs/mapa.html, adaptado).
-// Las ofertas llegan desde Blade vía data-offers del #map (@json($offers)),
-// con fallback a window.__OFFERS__ por compatibilidad.
-// Solo se ejecuta si existe el elemento #map (no rompe otras vistas).
-
 import {
     setBoundary,
     hasBoundary,
@@ -15,11 +10,6 @@ const mapEl = document.getElementById('map');
 
 if (mapEl && typeof L !== 'undefined') {
 
-        // ============================================
-        // LÍMITE DE LA CIUDAD DE ENCARNACIÓN
-        // El área de búsqueda queda estrictamente dentro del contorno
-        // municipal: el mapa no se puede desplazar fuera de la ciudad.
-        // ============================================
         try {
             setBoundary(mapEl.dataset.cityBoundary ? JSON.parse(mapEl.dataset.cityBoundary) : []);
         } catch (e) {
@@ -28,9 +18,6 @@ if (mapEl && typeof L !== 'undefined') {
 
         const cityBoundsArray = boundaryBoundsArray();
 
-// ============================================
-        // INICIALIZACIÓN DEL MAPA
-        // ============================================
         const map = L.map('map', {
             zoomControl: false,
             attributionControl: true,
@@ -53,9 +40,6 @@ if (mapEl && typeof L !== 'undefined') {
             maxZoom: 19
         }).addTo(map);
 
-        // ============================================
-        // MARCADOR CON MINIATURA
-        // ============================================
         function createMarker(offer) {
             const pulseHTML = offer.isPrimary
                 ? '<div class="wn-marker-pulse"></div>'
@@ -65,8 +49,6 @@ if (mapEl && typeof L !== 'undefined') {
                 ? `<img src="${offer.logoUrl}" alt="${offer.company}" onerror="this.parentElement.innerHTML='<span class=wn-marker-thumb-text>${offer.companyInitials}</span>'">`
                 : `<span class="wn-marker-thumb-text">${offer.companyInitials}</span>`;
 
-            // Si la empresa publicó más de una solicitud activa, el marcador
-            // muestra cuántas (en la "flechita" del pin).
             const countBadge = (offer.companyOfferCount > 1)
                 ? `<div class="wn-marker-count">${offer.companyOfferCount}</div>`
                 : '';
@@ -90,9 +72,6 @@ if (mapEl && typeof L !== 'undefined') {
             });
         }
 
-        // ============================================
-        // HTML DEL POPUP MINI
-        // ============================================
         function createPopupHTML(offer) {
             const logoContent = offer.logoUrl
                 ? `<img src="${offer.logoUrl}" alt="${offer.company}" onerror="this.parentElement.textContent='${offer.companyInitials}'">`
@@ -144,11 +123,6 @@ if (mapEl && typeof L !== 'undefined') {
             `;
         }
 
-        // ============================================
-        // DATOS DE OFERTAS
-        // Vía atributo data-offers del #map (inyectado por Blade);
-        // fallback a window.__OFFERS__ por compatibilidad.
-        // ============================================
         let offers = [];
         try {
             offers = mapEl.dataset.offers ? JSON.parse(mapEl.dataset.offers) : (window.__OFFERS__ || []);
@@ -156,16 +130,9 @@ if (mapEl && typeof L !== 'undefined') {
             offers = window.__OFFERS__ || [];
         }
 
-        // Solo ofertas dentro del límite de Encarnación (doble resguardo:
-        // el servidor ya las filtra, pero se valida también en el cliente).
         offers = offers.filter((offer) => Array.isArray(offer.coords)
             && (!hasBoundary() || isWithinEncarnacion(offer.coords[0], offer.coords[1])));
 
-        // ============================================
-        // POSTULARSE / RETIRAR (estado real desde la BD)
-        // Debe declararse ANTES de crear los marcadores:
-        // el popup renderiza el botón según el estado.
-        // ============================================
         let postulatedOffers = new Set();
         try {
             const postIds = mapEl.dataset.postulated ? JSON.parse(mapEl.dataset.postulated) : [];
@@ -176,8 +143,6 @@ if (mapEl && typeof L !== 'undefined') {
         const postUrlTemplate = mapEl.dataset.postUrl || '';
         const withdrawUrlTemplate = mapEl.dataset.withdrawUrl || '';
 
-        // Sincroniza todos los botones de postular de una oferta
-        // (popup abierto + botón del modal).
         function refreshApplyButtons(offerId) {
             const isPost = postulatedOffers.has(String(offerId));
             document.querySelectorAll('[data-apply-offer="' + offerId + '"]').forEach((btn) => {
@@ -195,7 +160,6 @@ if (mapEl && typeof L !== 'undefined') {
             refreshApplyButtons(String(currentModalOfferId));
         }
 
-        // Postularse o retirar (optimista, sincroniza con la BD).
         function toggleApplyOffer(offerId, event) {
             if (event) event.stopPropagation();
 
@@ -224,9 +188,8 @@ if (mapEl && typeof L !== 'undefined') {
             })
                 .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
                 .then(({ ok, body }) => {
-                    if (ok) return; // el estado optimista es el correcto
+                    if (ok) return;
 
-                    // Revertir el cambio optimista
                     if (wasPost) postulatedOffers.add(id); else postulatedOffers.delete(id);
                     refreshApplyButtons(id);
 
@@ -241,9 +204,6 @@ if (mapEl && typeof L !== 'undefined') {
         }
         window.toggleApplyOffer = toggleApplyOffer;
 
-        // ============================================
-        // AGREGAR MARCADORES
-        // ============================================
         const markers = [];
 
         offers.forEach(offer => {
@@ -263,13 +223,6 @@ if (mapEl && typeof L !== 'undefined') {
             markers.push(marker);
         });
 
-        // ============================================
-        // FOCUS POR DEEP-LINK (desde entrevistas:
-        // ?lat=&lng=&zoom=&offer=)
-        // Si la oferta existe, se centra en su marcador
-        // y se abre su tarjeta; si no, solo se centra
-        // en las coordenadas recibidas.
-        // ============================================
         (function applyMapFocus() {
             let focus = null;
             try {
@@ -296,13 +249,6 @@ if (mapEl && typeof L !== 'undefined') {
             }
         })();
 
-        // ============================================
-        // MODAL
-        // ============================================
-        // Estado "guardado" real (RF-08): se inicializa con
-        // las ofertas guardadas en la base de datos
-        // (data-saved del #map) y se sincroniza vía AJAX
-        // al presionar Guardar — persiste entre recargas.
         let savedOffers = new Set();
         try {
             const savedIds = mapEl.dataset.saved ? JSON.parse(mapEl.dataset.saved) : [];
@@ -313,9 +259,8 @@ if (mapEl && typeof L !== 'undefined') {
         const saveUrlTemplate = mapEl.dataset.saveUrl || '';
         const destroyUrlTemplate = mapEl.dataset.destroyUrl || '';
         let currentModalOfferId = null;
-const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
+const openedForViews = new Set();
 
-        // CSRF nativo de Laravel para las peticiones AJAX.
         function csrfToken() {
             const meta = document.querySelector('meta[name="csrf-token"]');
             return meta ? meta.getAttribute('content') : '';
@@ -351,8 +296,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             document.getElementById('modalTitle').textContent = offer.title;
             document.getElementById('modalCompany').querySelector('span').textContent = offer.company;
 
-            // Las flechas del banner solo aparecen si la empresa publicó
-            // más de una oferta activa.
             const showNav = (offer.companyOfferCount || 0) > 1;
             document.getElementById('modalNav').style.display = showNav ? 'flex' : 'none';
 
@@ -366,7 +309,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             document.getElementById('modalDescription').textContent = offer.fullDescription;
 
             const reqEl = document.getElementById('modalRequirements');
-            reqEl.innerHTML = offer.requirements.map(r => 
+            reqEl.innerHTML = offer.requirements.map(r =>
                 `<span class="wn-modal-tag"><i class="bi bi-check-circle-fill"></i> ${r}</span>`
             ).join('');
 
@@ -381,8 +324,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             document.getElementById('offerModal').classList.add('active');
             document.body.style.overflow = 'hidden';
 
-            // RF-05: contador de visualizaciones. Si hay URL de registro
-            // (candidato autenticado), aviso al servidor una vez por carga.
             const viewUrl = (mapEl.dataset.viewUrl || '').replace(':idOferta', String(offerId));
             if (viewUrl && !openedForViews.has(offerId)) {
                 openedForViews.add(offerId);
@@ -400,9 +341,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             document.body.style.overflow = '';
         }
 
-        // Navegar SOLO entre las ofertas de la misma empresa (flechas
-        // del banner del modal). Válido para cualquier empresa, incluidas
-        // las ofertas que se creen en el futuro.
         function navigateOffer(direction) {
             if (!currentModalOfferId || offers.length === 0) return;
 
@@ -418,7 +356,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             const nextIdx = (idx + direction + sameCompany.length) % sameCompany.length;
             const nextOffer = sameCompany[nextIdx];
 
-            // Cierra y vuelve a abrir con la nueva oferta para animar el cambio.
             document.getElementById('offerModal').classList.remove('active');
             setTimeout(() => {
                 openModal(nextOffer.id);
@@ -436,11 +373,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         window.openModal = openModal;
         window.closeModal = closeModal;
 
-        // ============================================
-        // MODAL DE REPORTAR OFERTA (RF-17)
-        // ============================================
-        // Botón "Reportar" (arriba a la izquierda del modal de detalle):
-        // abre el formulario usando la oferta que está visible en el modal.
         function openModalReport(event) {
             if (event) event.stopPropagation();
             if (currentModalOfferId === null) return;
@@ -485,8 +417,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             if (event) event.stopPropagation();
             const reportModal = document.getElementById('reportModal');
             if (reportModal) reportModal.classList.remove('active');
-            // Si el detalle de la oferta sigue abierto detrás, se conserva el
-            // bloqueo de scroll del body.
+
             const offerModal = document.getElementById('offerModal');
             const offerStillOpen = offerModal && offerModal.classList.contains('active');
             document.body.style.overflow = offerStillOpen ? 'hidden' : '';
@@ -544,7 +475,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         const reportFormEl = document.getElementById('reportForm');
         if (reportFormEl) reportFormEl.addEventListener('submit', submitReport);
 
-        // Botón "Postularme a esta oferta" del modal (mismo flujo que el popup).
         const modalApplyBtn = document.getElementById('modalApply');
         if (modalApplyBtn) {
             modalApplyBtn.addEventListener('click', (e) => {
@@ -552,8 +482,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // Botón "Guardar" del modal de oferta (RF-08):
-        // POST/DELETE AJAX al servidor; la BD decide el estado real.
         function toggleSaveOffer(event) {
             if (event) event.stopPropagation();
             if (currentModalOfferId === null) return;
@@ -563,7 +491,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             const template = wasSaved ? destroyUrlTemplate : saveUrlTemplate;
             const url = template ? template.replace(':idOferta', offerId) : null;
 
-            // Optimista: se refleja al instante; si falla se revierte.
             if (wasSaved) savedOffers.delete(offerId); else savedOffers.add(offerId);
             currentModalOfferId = Number(offerId);
             renderModalSaveState();
@@ -586,9 +513,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             })
                 .then((res) => res.json().then((body) => ({ ok: res.ok, status: res.status, body })))
                 .then(({ ok, status, body }) => {
-                    if (ok) return; // el estado optimista es el correcto
+                    if (ok) return;
 
-                    // Revertir el cambio optimista
                     if (wasSaved) savedOffers.add(offerId); else savedOffers.delete(offerId);
                     renderModalSaveState();
 
@@ -598,7 +524,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                     showGeoAlert(msg);
                 })
                 .catch(() => {
-                    // Revertir el cambio optimista
+
                     if (wasSaved) savedOffers.add(offerId); else savedOffers.delete(offerId);
                     renderModalSaveState();
                     const accion = wasSaved ? 'quitar' : 'guardar';
@@ -607,10 +533,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         }
         window.toggleSaveOffer = toggleSaveOffer;
 
-        // ============================================
-        // TOGGLE DEL PANEL DE FILTROS
-        // (por defecto cerrado)
-        // ============================================
         const filtersPanel = document.getElementById('filtersPanel');
         const filtersHeader = document.getElementById('filtersHeader');
 
@@ -632,8 +554,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         if (distanceRange && distanceValue) {
             distanceRange.addEventListener('input', (e) => {
                 distanceValue.textContent = formatKm(e.target.value);
-                // RF-07: el círculo de radio se actualiza en tiempo real
-                // mientras el usuario mueve el slider.
+
                 userState.radiusKm = parseFloat(e.target.value);
                 if (userState.circle) {
                     userState.circle.setRadius(userState.radiusKm * 1000);
@@ -656,16 +577,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             }
         });
 
-        // ============================================
-        // GEOLOCALIZACIÓN DEL USUARIO (RF-07 / RNF-04)
-        // API nativa navigator.geolocation. Sin plugins.
-        // - watchPosition con alta precisión (se actualiza
-        //   si el usuario se mueve).
-        // - Marcador distintivo (círculo azul + persona).
-        // - L.circle con el radio elegido en el slider.
-        // - Si se deniega el permiso, aviso y el mapa
-        //   sigue funcionando con normalidad.
-        // ============================================
         const initialKm = distanceRange ? parseFloat(distanceRange.value) : 5;
 
         const userState = {
@@ -675,13 +586,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             marker: null,
             circle: null,
             outsideCity: false,
-            // Ubicación elegida a mano en el mapa: ignora el GPS y manda
-            // sobre cualquier lectura posterior del dispositivo.
+
             manual: false,
             watchId: null,
         };
 
-        // Ícono distintivo: círculo azul con ícono de persona.
         const userIcon = L.divIcon({
             html: '<div class="wn-user-marker">' +
                       '<div class="wn-user-marker-pulse"></div>' +
@@ -692,8 +601,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             iconAnchor: [18, 18],
         });
 
-        // Cuando la ubicación se elige a mano, el marcador se puede
-        // arrastrar para ajustar la posición fina.
         function bindManualMarkerDrag(marker) {
             marker.on('dragend', () => {
                 const pos = marker.getLatLng();
@@ -721,17 +628,13 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
             if (manual) {
                 userState.manual = true;
-                // Si había un seguimiento GPS activo, se detiene: la
-                // posición elegida en el mapa es la que manda.
+
                 if (userState.watchId !== null && 'geolocation' in navigator) {
                     navigator.geolocation.clearWatch(userState.watchId);
                     userState.watchId = null;
                 }
             }
 
-            // La búsqueda laboral está limitada a Encarnación: si la
-            // ubicación real cae fuera del municipio, no se centra el mapa
-            // ni se dibuja el radio; se muestran las ofertas de la ciudad.
             if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
                 userState.lat = null;
                 userState.lng = null;
@@ -754,12 +657,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             userState.lat = lat;
             userState.lng = lng;
 
-            // Con la primera ubicación concreta, el aviso de
-            // "Obteniendo tu ubicación…" deja de ser necesario.
             hideGeoAlert();
 
-            // Si el marcador venía del GPS (no arrastrable), se recrea
-            // para poder moverlo cuando la ubicación es manual.
             if (manual && userState.marker && !userState.marker.options.draggable) {
                 map.removeLayer(userState.marker);
                 userState.marker = null;
@@ -774,7 +673,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             if (!userState.marker) {
                 userState.marker = L.marker([lat, lng], {
                     icon: userIcon,
-                    zIndexOffset: 1000, // siempre por encima de las ofertas
+                    zIndexOffset: 1000,
                     keyboard: false,
                     interactive: draggable,
                     draggable,
@@ -796,8 +695,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                     interactive: false,
                 }).addTo(map);
 
-                // Solo se centra en el primer fixed para no
-                // "pelear" con el usuario si se mueve.
                 if (!mapEl.dataset.focus) {
                     map.setView([lat, lng], Math.max(map.getZoom(), 14));
                 }
@@ -806,19 +703,17 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 if (userState.circle) userState.circle.setLatLng([lat, lng]);
             }
 
-            // Recalcular todos los filtros con la posición nueva
-            // (por eso watchPosition).
             applyAllFilters();
         }
 
         function getOffersWithinRadius() {
-            if (userState.lat === null) return null; // sin ubicación: sin filtro
+            if (userState.lat === null) return null;
             const center = L.latLng(userState.lat, userState.lng);
             const radiusMeters = userState.radiusKm * 1000;
 
             const within = new Set();
             markers.forEach((marker) => {
-                // Método nativo de Leaflet: distancia en metros.
+
                 const distance = center.distanceTo(marker.getLatLng());
                 if (distance <= radiusMeters) within.add(String(marker.offerId));
             });
@@ -830,19 +725,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             if (el) el.textContent = String(count);
         }
 
-        // ============================================
-        // FILTROS COMPLETOS (100% funcionales)
-        // Búsqueda de texto, modalidad, tipo de contrato,
-        // remuneración mínima y distancia máxima. Se
-        // combinan (AND) en cada "Aplicar".
-        // ============================================
         const filterSearch = document.getElementById('filterSearch');
         const filterContract = document.getElementById('filterContract');
         const filterSalary = document.getElementById('filterSalary');
         const modalityInputs = Array.from(document.querySelectorAll('input[name="modality"]'));
 
-        // Normaliza texto: minúsculas + sin tildes, para que
-        // "diseño" y "diseno" sonen igual al filtrar.
         function normalizeText(value) {
             return String(value || '')
                 .toLowerCase()
@@ -850,7 +737,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 .replace(/[\u0300-\u036f]/g, '');
         }
 
-        // Valores del <select> de contrato → texto de la oferta.
         const CONTRACT_LABELS = {
             'tiempo-completo': 'tiempo completo',
             'medio-tiempo': 'medio tiempo',
@@ -859,8 +745,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             'freelance': 'freelance',
         };
 
-        // "Gs. 7.000.000 - 9.000.000" → 7000000.
-        // Texto sin números ("A convenir") → null.
         function parseSalary(value) {
             const digits = String(value || '').replace(/[^\d]/g, '');
             return digits ? parseInt(digits, 10) : null;
@@ -870,10 +754,8 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             return offers.find((o) => String(o.id) === String(marker.offerId));
         }
 
-        // Todas las condiciones del panel sobre una oferta.
-        // userWithin: true | false | 'unknown' (sin ubicación).
         function offerMatchesFilters(offer, userWithin) {
-            // 1) Búsqueda por texto (cargo, empresa, descripción, lugar)
+
             const query = normalizeText(filterSearch ? filterSearch.value : '').trim();
             if (query) {
                 const haystack = normalizeText([
@@ -885,7 +767,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 if (!haystack.includes(query)) return false;
             }
 
-            // 2) Modalidad (chips presencial / remoto / híbrido)
             const selectedModalities = modalityInputs
                 .filter((input) => input.checked)
                 .map((input) => input.value);
@@ -895,15 +776,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 }
             }
 
-            // 3) Tipo de contrato
             if (filterContract && filterContract.value) {
                 const expected = CONTRACT_LABELS[filterContract.value];
                 if (normalizeText(offer.contractType) !== expected) return false;
             }
 
-            // 4) Remuneración mínima (Gs.). Las ofertas con
-            //    "A convenir" (salaryMin null) se ocultan cuando
-            //    el usuario fijó un mínimo, porque no lo cumplen.
             if (filterSalary) {
                 const min = parseSalary(filterSalary.value);
                 if (min !== null &&
@@ -913,8 +790,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 }
             }
 
-            // 5) Distancia máxima respecto a la ubicación del
-            //    usuario (solo se filtra si ya la tenemos).
             if (userWithin === false) return false;
 
             return true;
@@ -922,9 +797,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
         function applyAllFilters() {
             const withoutLocation = userState.lat === null;
-            // Sin ubicación: el filtro de distancia queda deshabilitado
-            // ('unknown' = no restrinige); con ubicación: set de IDs
-            // dentro del radio elegido.
+
             const withinIds = withoutLocation ? null : getOffersWithinRadius();
 
             let visible = 0;
@@ -949,7 +822,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             updateResultsCount(visible);
         }
 
-        // Botón "Aplicar": ejecuta los filtros del panel.
         const filtersApply = document.getElementById('filtersApply');
         if (filtersApply) {
             filtersApply.addEventListener('click', () => {
@@ -960,7 +832,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // Buscar al presionar Enter (atajo conocido).
         if (filterSearch) {
             filterSearch.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
@@ -970,8 +841,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // Botón "Limpiar": resetea el panel completo y vuelve a
-        // mostrar todas las ofertas.
         const filtersClear = document.getElementById('filtersClear');
         if (filtersClear) {
             filtersClear.addEventListener('click', () => {
@@ -994,13 +863,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // ============================================
-        // UBICACIÓN MANUAL (sin GPS)
-        // Muchos equipos de escritorio no tienen GPS y los
-        // navegadores móviles pueden bloquear la geolocalización.
-        // Este botón permite colocar el marcador de ubicación
-        // haciendo clic en cualquier punto del mapa.
-        // ============================================
         const manualLocationToggle = document.getElementById('manualLocationToggle');
         let manualPickMode = false;
 
@@ -1038,7 +900,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
 
             const { lat, lng } = e.latlng;
 
-            // La misma geovalla estricta del mapa: solo Encarnación.
             if (hasBoundary() && !isWithinEncarnacion(lat, lng)) {
                 showGeoAlert('Ese punto está fuera del límite de Encarnación. Tocá dentro de la ciudad para colocar tu ubicación.', {
                     persistent: true,
@@ -1056,8 +917,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         });
 
-        // Aviso del estado de la geolocalización (persistente,
-        // con botón de cierre; reemplaza a alert que bloquea el mapa).
         let geoAlertTimeout = null;
 
         function showGeoAlert(message, options = {}) {
@@ -1065,7 +924,7 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 persistent = true,
                 dismissible = true,
                 icon = 'bi-geo-alt',
-                kind = 'warning', // 'warning' | 'info'
+                kind = 'warning',
             } = options;
 
             let alertEl = document.querySelector('.wn-geo-alert');
@@ -1107,9 +966,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             'Ubicación bloqueada: en la barra de direcciones (ícono 📍) elegí "Permitir" y recargá la página. El filtro de distancia está deshabilitado.';
         let geoDeniedReported = false;
 
-        // Permisos / seguimiento de la posición real.
-        // En HTTP por LAN el navegador móvil bloquea geolocation; no se pide
-        // el permiso para evitar un aviso de error innecesario.
         const geoSeguro = window.isSecureContext
             || ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
@@ -1121,8 +977,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 kind: 'info',
             });
 
-            // Detección inmediata si el permiso ya está denegado
-            // (evita esperar el timeout de watchPosition).
             if (navigator.permissions && navigator.permissions.query) {
                 navigator.permissions.query({ name: 'geolocation' }).then((status) => {
                     if (status.state === 'denied' && userState.lat === null
@@ -1141,16 +995,14 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             }
 
             const onGeoSuccess = (position) => {
-                // Si el usuario ya eligió su ubicación a mano en el mapa,
-                // el GPS no debe moverla.
+
                 if (userState.manual) return;
                 geoDeniedReported = false;
                 updateUserLocation(position.coords.latitude, position.coords.longitude);
             };
 
             const onGeoFinalError = (err) => {
-                // No repetir el aviso en cada reintento de watchPosition.
-                // Tampoco si el usuario está eligiendo su ubicación a mano.
+
                 if (geoDeniedReported || userState.lat !== null
                     || manualPickMode || userState.manual) return;
                 geoDeniedReported = true;
@@ -1158,11 +1010,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
                 showGeoAlert(err.code === err.PERMISSION_DENIED ? GEO_DENIED_MSG : GEO_ERROR_MSG);
             };
 
-            // Estrategia en 2 intentos:
-            // 1º) alta precisión (GPS/mini-BSSID), timeout corto — el caso ideal;
-            // 2º) si expira o no hay proveedores de posición (típico en PC de
-            //     escritorio de red cableada), reintento por red con tolerancia
-            //     de caché: más lento pero mucho más probable que resuelva.
             let lowAccuracyRetry = false;
             let watchId = navigator.geolocation.watchPosition(
                 onGeoSuccess,
@@ -1198,16 +1045,10 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             showGeoAlert('Tu navegador no soporta geolocalización. El filtro de distancia está deshabilitado.');
         }
 
-        // Gancho de prueba: permite simular la ubicación del
-        // usuario sin permisos del navegador (solo pruebas).
         window.setUserLocation = (lat, lng) => updateUserLocation(lat, lng);
 
-        // ============================================
-        // RESPONSIVE
-        // ============================================
         function adjustMapView() {
-            // Ajusta el zoom mínimo para que la vista nunca quede más
-            // grande que el límite de Encarnación (no se ve fuera).
+
             if (cityBoundsArray) {
                 const cityBounds = L.latLngBounds(cityBoundsArray);
                 map.setMaxBounds(cityBounds);
@@ -1223,16 +1064,10 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         window.addEventListener('resize', adjustMapView);
         adjustMapView();
 
-        // ============================================
-        // TOGGLE DEL NAVBAR
-        // Flecha: colapsa cuando está abierto
-        // Logo iluminado: expande cuando está colapsado
-        // ============================================
         const navbar = document.getElementById('navbar');
         const navbarToggle = document.getElementById('navbarToggle');
         const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
 
-        // Colapsar desde la flecha
         if (navbarToggle) {
             navbarToggle.addEventListener('click', () => {
                 navbar.classList.add('collapsed');
@@ -1241,7 +1076,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // Expandir desde el logo (solo cuando está colapsado)
         if (navbarBrandTrigger) {
             navbarBrandTrigger.addEventListener('click', () => {
                 if (navbar.classList.contains('collapsed')) {
@@ -1252,16 +1086,11 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             });
         }
 
-        // ============================================
-        // CONTADOR DE RESULTADOS CON DETECCIÓN DE COLISIÓN
-        // Solo se mueve si colisiona con el panel de filtros abierto.
-        // ============================================
         const resultsBadge = document.getElementById('resultsBadge');
 
         function updateResultsBadgePosition() {
             if (!resultsBadge) return;
 
-            // Solo actuar en pantallas grandes
             if (window.innerWidth <= 992) {
                 resultsBadge.style.left = '';
                 return;
@@ -1280,7 +1109,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             const viewportWidth = window.innerWidth;
             const availableSpace = viewportWidth - filtersRight;
 
-            // Si el badge no cabe entre el panel y el borde derecho, moverlo
             if (badgeWidth + 32 > availableSpace) {
                 resultsBadge.style.left = (filtersLeft + 16) + 'px';
             } else {
@@ -1291,9 +1119,6 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
         window.addEventListener('resize', updateResultsBadgePosition);
         setTimeout(updateResultsBadgePosition, 100);
 
-        // ============================================
-        // PREVENIR DOBLE-TAP ZOOM EN iOS
-        // ============================================
         let lastTouchEnd = 0;
         document.addEventListener('touchend', (e) => {
             const now = Date.now();
@@ -1303,4 +1128,4 @@ const openedForViews = new Set(); // ofertas ya contadas en esta carga (RF-05)
             lastTouchEnd = now;
         }, { passive: false });
 
-} // fin guard #map
+}

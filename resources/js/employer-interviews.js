@@ -1,17 +1,9 @@
-// Work.net — entrevistas del EMPLEADOR (datos reales + acciones en BD).
-// Filtros, orden, modal de cancelación (AJAX) y modal de reprogramar
-// (chat RN-19: la propuesta se guarda en entrevista.notas y el
-// candidato la ve desde sus entrevistas).
-
 document.addEventListener('DOMContentLoaded', () => {
     const interviewsList = document.getElementById('interviewsList');
     if (!interviewsList) return;
 
     const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-    // ============================================
-    // FILTROS Y ORDEN (client-side sobre las tarjetas reales)
-    // ============================================
     const filterSearch = document.getElementById('filterSearch');
     const filterStatus = document.getElementById('filterStatus');
     const filterModality = document.getElementById('filterModality');
@@ -93,9 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ============================================
-    // MODAL CANCELAR (AJAX a la BD)
-    // ============================================
     const cancelModal = document.getElementById('cancelModal');
     const cancelModalYes = document.getElementById('cancelModalYes');
     const cancelModalNo = document.getElementById('cancelModalNo');
@@ -156,9 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     });
 
-    // ============================================
-    // MODAL REPROGRAMAR (chat espejo del candidato)
-    // ============================================
     const negotiateModal = document.getElementById('negotiateModal');
     if (!negotiateModal) return;
 
@@ -184,9 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
         negotiateTimeInput.value = '';
         negotiateMessageInput.value = '';
 
-        // Historial real: notas de la entrevista. Las líneas que
-        // empiezan con [Propuesta del empleador] son enviadas por
-        // vos; el resto son respuestas del candidato.
         negotiateChatItems.innerHTML = '';
         const notes = btn.dataset.notes || '';
         let ultimaPropuestaAjena = false;
@@ -204,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const esAceptada = limpia.startsWith('[Aceptada por ');
                 const esRechazada = limpia.startsWith('[Rechazada por ');
 
-                // Recibo de lectura / estado: chip sobre la última burbuja.
                 if (esVisto || esAceptada || esRechazada) {
                     if (ultimaBurbuja) {
                         const chip = document.createElement('span');
@@ -221,7 +203,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (!limpia.startsWith('[Propuesta del ')) return;
 
-                // Cuerpo: sin el prefijo ni el timestamp de envío.
                 const enviadoMatch = limpia.match(/\(enviado (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})\)/);
                 const cuerpo = limpia
                     .replace(/^\[Propuesta del (candidato|empleador)\]:\s*/, '')
@@ -235,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const author = document.createElement('strong');
                 author.textContent = esPropia ? 'Vos (Empleador)' : (btn.dataset.candidate || 'Candidato');
                 meta.appendChild(author);
-                // Fecha PROPUESTA (a la derecha).
+
                 const fechaMatch = cuerpo.match(/\d{2}\/\d{2}\/\d{4} a las \d{2}:\d{2}/);
                 if (fechaMatch) {
                     const cuando = document.createElement('span');
@@ -250,7 +231,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 bubble.appendChild(meta);
                 bubble.appendChild(text);
 
-                // Timestamp real de envío (punto 4).
                 if (enviadoMatch) {
                     const pie = document.createElement('span');
                     pie.className = 'wn-chat-time';
@@ -267,15 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ultimaPropuestaAjena = false;
         }
 
-        // Acciones: si el último mensaje es una propuesta del CANDIDATO
-        // y la entrevista sigue "negociando", puedo aceptarla o rechazarla.
         const responderUrl = (btn.dataset.responderUrl || '').replace(':idEntrevista', btn.dataset.id || '');
         const hayAcciones = btn.dataset.estado === 'negotiating' && ultimaPropuestaAjena && responderUrl;
         renderAcciones(hayAcciones ? responderUrl : null);
 
         negotiateModal.classList.add('show');
 
-        // Recibo de lectura: aviso al servidor que vi la propuesta (punto 4).
         const vistoUrl = (btn.dataset.vistoUrl || '').replace(':idEntrevista', btn.dataset.id || '');
         if (vistoUrl && ultimaPropuestaAjena) {
             fetch(vistoUrl, {
@@ -286,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Barra Aceptar / Rechazar propuesta (RN-19).
     const renderAcciones = (url) => {
         document.getElementById('negotiateActions')?.remove();
         if (!url) return;
@@ -376,8 +352,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Si se llega desde una notificación de reagendamiento
-    // (?reprogramar={id}), abrir el modal de esa entrevista.
     const reprogramarId = parseInt(new URLSearchParams(window.location.search).get('reprogramar') || '', 10);
     if (Number.isInteger(reprogramarId) && reprogramarId > 0) {
         const target = document.querySelector(`[data-negotiate][data-id="${reprogramarId}"]`);
@@ -389,7 +363,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // "Enviar Propuesta" (AJAX a la BD: notas + estado "negociando").
     if (negotiateSend) {
         negotiateSend.addEventListener('click', () => {
             if (!currentInterviewId) return;
@@ -437,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                         return;
                     }
-                    // Recarga para mostrar el estado "Reagendando" real.
+
                     window.location.reload();
                 })
                 .catch(() => {

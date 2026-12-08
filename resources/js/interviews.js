@@ -1,20 +1,10 @@
-// Work.net — entrevistas del candidato (datos reales + acciones en BD).
-// Se ejecuta solo si existe .wn-interviews. El modal de negociar
-// envía la propuesta por AJAX (estado "negociando" + notas).
-// NOTA: el toggle del navbar vive aquí porque map.js solo lo registra
-// cuando existe #map (página del mapa). En esta página no hay #map.
-
 (function () {
     const root = document.querySelector('.wn-interviews');
     if (!root) return;
 
-    // Clase de respaldo para el CSS de la página (por si :has() no aplica).
     document.body.classList.add('wn-page-interviews');
     document.documentElement.classList.add('wn-page-interviews');
 
-    // ============================================
-    // TOGGLE DEL NAVBAR
-    // ============================================
     const navbar = document.getElementById('navbar');
     const navbarToggle = document.getElementById('navbarToggle');
     const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
@@ -35,15 +25,11 @@
         });
     }
 
-    // CSRF nativo de Laravel para las peticiones AJAX.
     function csrfToken() {
         const meta = document.querySelector('meta[name="csrf-token"]');
         return meta ? meta.getAttribute('content') : '';
     }
 
-    // ============================================
-    // TABS FUNCIONALES (Próximas / Realizadas / Canceladas)
-    // ============================================
     const tabs = document.querySelectorAll('.wn-page-interviews .wn-tab');
     tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -63,9 +49,6 @@
         });
     });
 
-    // ============================================
-    // CANCELAR ENTREVISTA (AJAX → estado "cancelada" en la BD)
-    // ============================================
     const cancelUrlTemplate = root.dataset.cancelUrl || '';
 
     document.querySelectorAll('.wn-page-interviews .wn-interview-cancel-form').forEach((form) => {
@@ -105,7 +88,7 @@
                         });
                         return;
                     }
-                    // Recarga para reflejar el estado real desde la BD.
+
                     window.location.reload();
                 })
                 .catch(() => window.wnAlert({
@@ -116,10 +99,6 @@
         });
     });
 
-    // ============================================
-    // MODAL REAGENDAR / NEGOCIAR HORARIO (RN-19)
-    // Propuesta → POST /candidato/entrevistas/{id}/negociar.
-    // ============================================
     const negotiateModal = document.getElementById('negotiateModal');
 
     if (negotiateModal) {
@@ -140,15 +119,10 @@
             negotiateCompany.textContent = btn.dataset.company || '';
             negotiatePosition.textContent = btn.dataset.position || '';
 
-            // Los campos empiezan vacíos: es una propuesta nueva.
             negotiateDateInput.value = '';
             negotiateTimeInput.value = '';
             negotiateMessageInput.value = '';
 
-            // Historial real: notas de la entrevista.
-            //   [Propuesta del X]: … (enviado …)  → burbuja
-            //   [Visto por X] …                    → recibo en la burbuja previa
-            //   [Aceptada por X] / [Rechazada por X] → chip de estado
             negotiateChatItems.innerHTML = '';
             const notes = btn.dataset.notes || '';
             let ultimaPropuestaAjena = false;
@@ -166,7 +140,6 @@
                     const esAceptada = limpia.startsWith('[Aceptada por ');
                     const esRechazada = limpia.startsWith('[Rechazada por ');
 
-                    // Recibo de lectura / estado: chip sobre la última burbuja.
                     if (esVisto || esAceptada || esRechazada) {
                         if (ultimaBurbuja) {
                             const chip = document.createElement('span');
@@ -183,7 +156,6 @@
 
                     if (!limpia.startsWith('[Propuesta del ')) return;
 
-                    // Cuerpo: sin el prefijo ni el timestamp de envío.
                     const enviadoMatch = limpia.match(/\(enviado (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})\)/);
                     const cuerpo = limpia
                         .replace(/^\[Propuesta del (candidato|empleador)\]:\s*/, '')
@@ -197,7 +169,7 @@
                     const author = document.createElement('strong');
                     author.textContent = esPropuesta ? 'Vos (Candidato)' : (btn.dataset.company || 'Empleador');
                     meta.appendChild(author);
-                    // Fecha PROPUESTA (a la derecha).
+
                     const fechaMatch = cuerpo.match(/\d{2}\/\d{2}\/\d{4} a las \d{2}:\d{2}/);
                     if (fechaMatch) {
                         const cuando = document.createElement('span');
@@ -212,7 +184,6 @@
                     bubble.appendChild(meta);
                     bubble.appendChild(text);
 
-                    // Timestamp real de envío (punto 4).
                     if (enviadoMatch) {
                         const pie = document.createElement('span');
                         pie.className = 'wn-chat-time';
@@ -229,15 +200,12 @@
                 ultimaPropuestaAjena = false;
             }
 
-            // Acciones: si el último mensaje es una propuesta del EMPLEADOR
-            // y la entrevista sigue "negociando", puedo aceptarla o rechazarla.
             const responderUrl = (btn.dataset.responderUrl || '').replace(':idEntrevista', btn.dataset.id || '');
             const hayAcciones = btn.dataset.estado === 'negotiating' && ultimaPropuestaAjena && responderUrl;
             renderAcciones(hayAcciones ? responderUrl : null);
 
             negotiateModal.classList.add('show');
 
-            // Recibo de lectura: aviso al servidor que vi la propuesta (punto 4).
             const vistoUrl = (btn.dataset.vistoUrl || '').replace(':idEntrevista', btn.dataset.id || '');
             if (vistoUrl && ultimaPropuestaAjena) {
                 fetch(vistoUrl, {
@@ -248,7 +216,6 @@
             }
         };
 
-        // Barra Aceptar / Rechazar propuesta (RN-19).
         const renderAcciones = (url) => {
             document.getElementById('negotiateActions')?.remove();
             if (!url) return;
@@ -335,8 +302,6 @@
             if (e.key === 'Escape' && negotiateModal.classList.contains('show')) closeNegotiate();
         });
 
-        // Si se llega desde una notificación de reagendamiento
-        // (?reprogramar={id}), abrir el modal de esa entrevista.
         const reprogramarId = parseInt(new URLSearchParams(window.location.search).get('reprogramar') || '', 10);
         if (Number.isInteger(reprogramarId) && reprogramarId > 0) {
             const target = document.querySelector(`[data-negotiate][data-id="${reprogramarId}"]`);
@@ -348,7 +313,6 @@
             }
         }
 
-        // "Enviar Propuesta" (AJAX a la BD).
         if (negotiateSend) {
             negotiateSend.addEventListener('click', () => {
                 if (!currentInterviewId) return;
@@ -399,7 +363,7 @@
                             });
                             return;
                         }
-                        // Recarga para mostrar el estado "Reagendando" real.
+
                         window.location.reload();
                     })
                     .catch(() => {
@@ -414,9 +378,6 @@
         }
     }
 
-    // ============================================
-    // MINI MAPAS (Leaflet no interactivo).
-    // ============================================
     if (typeof L === 'undefined') return;
 
     document.querySelectorAll('.wn-mini-map').forEach((mapEl) => {
@@ -467,7 +428,6 @@
             }),
         }).addTo(map);
 
-        // Click en el mini mapa → mapa principal centrado en la entrevista.
         mapEl.addEventListener('click', () => {
             const base = root.dataset.mapUrl || '/mapa';
             const offerId = mapEl.dataset.offerId || '';

@@ -20,23 +20,18 @@ use Illuminate\View\View;
 
 class CompanyController extends Controller
 {
-    /**
-     * Perfil "Mi empresa" con datos REALES de la BD
-     * (empleador + sede/ubicación + estadísticas calculadas).
-     */
+
     public function profile(): View
     {
         $empleador = Auth::user()->empleador;
         $usuario = Auth::user();
 
-        // Sede principal (la primera cargada, con su ubicación geolocalizada).
         $sede = Sede::query()
             ->with('ubicacion')
             ->where('id_empleador', $empleador->id_empleador)
             ->orderBy('id_sede')
             ->first();
 
-        // Estadísticas REALES calculadas desde la BD.
         $ofertasQuery = Oferta::query()->where('id_empleador', $empleador->id_empleador);
         $ofertasTotales = (clone $ofertasQuery)->count();
         $ofertasActivas = (clone $ofertasQuery)->where('id_estado_oferta', 1)->count();
@@ -59,7 +54,6 @@ class CompanyController extends Controller
 
         $progress = static::progresoEmpresa($empleador, $sede);
 
-        // Logo real (si el archivo existe; si no, se limpia la referencia).
         $logoUrl = null;
         if ($empleador->logo) {
             if (Storage::disk('public')->exists($empleador->logo)) {
@@ -70,7 +64,6 @@ class CompanyController extends Controller
             }
         }
 
-        // Banner de fondo elegido por la empresa.
         $bannerUrl = null;
         if ($empleador->banner) {
             if (Storage::disk('public')->exists($empleador->banner)) {
@@ -81,7 +74,7 @@ class CompanyController extends Controller
             }
         }
 
-        return view('employer.company.profile', [
+        return view('empleador.company.profile', [
             'company' => [
                 'name' => $empleador->nombre_empresa,
                 'initials' => static::initials($empleador->nombre_empresa ?? ''),
@@ -102,10 +95,6 @@ class CompanyController extends Controller
             'progress' => $progress,
         ]);
     }
-
-    // ============================================
-    // Datos de la empresa (empleador + email de la cuenta)
-    // ============================================
 
     public function update(Request $request): RedirectResponse
     {
@@ -150,10 +139,6 @@ class CompanyController extends Controller
         return back()->with('success', 'Datos de la empresa actualizados correctamente.');
     }
 
-    // ============================================
-    // Descripción institucional
-    // ============================================
-
     public function descripcionUpdate(Request $request): RedirectResponse
     {
         $empleador = Auth::user()->empleador;
@@ -174,10 +159,6 @@ class CompanyController extends Controller
         return back()->with('success', 'Descripción actualizada correctamente.');
     }
 
-    // ============================================
-    // Logo corporativo (Storage + columna empleador.logo)
-    // ============================================
-
     public function logoUpdate(Request $request): RedirectResponse
     {
         $request->validate([
@@ -191,7 +172,6 @@ class CompanyController extends Controller
 
         $empleador = Auth::user()->empleador;
 
-        // Elimina el logo anterior si existía.
         if ($empleador->logo) {
             Storage::disk('public')->delete($empleador->logo);
         }
@@ -222,10 +202,6 @@ class CompanyController extends Controller
 
         return back()->with('success', 'Logo eliminado correctamente.');
     }
-
-    // ============================================
-    // Banner de fondo (perfil de empresa y ofertas del mapa)
-    // ============================================
 
     public function bannerUpdate(Request $request): RedirectResponse
     {
@@ -271,10 +247,6 @@ class CompanyController extends Controller
         return back()->with('success', 'Banner eliminado correctamente.');
     }
 
-    // ============================================
-    // Ubicación de la sede principal (sede + ubicacion)
-    // ============================================
-
     public function ubicacionUpdate(Request $request): RedirectResponse
     {
         $empleador = Auth::user()->empleador;
@@ -310,7 +282,6 @@ class CompanyController extends Controller
             ->orderBy('id_sede')
             ->first();
 
-        // La sede debe estar estrictamente dentro del límite de Encarnación.
         if (! Encarnacion::contains($validated['latitud'], $validated['longitud'])) {
             throw ValidationException::withMessages([
                 'latitud' => 'La ubicación de la sede debe estar dentro del límite de la ciudad de Encarnación.',
@@ -360,10 +331,6 @@ class CompanyController extends Controller
         return back()->with('success', 'Ubicación de la sede actualizada correctamente.');
     }
 
-    // ============================================
-    // Helpers
-    // ============================================
-
     public static function initials(string $nombre): string
     {
         $partes = preg_split('/\s+/', trim($nombre)) ?: [];
@@ -375,10 +342,6 @@ class CompanyController extends Controller
         return $iniciales !== '' ? $iniciales : 'E';
     }
 
-    /**
-     * Completitud del perfil de empresa (misma fórmula en dashboard y perfil).
-     * Se recalcula con datos reales de la BD.
-     */
     public static function progresoEmpresa(?Empleador $empleador, ?Sede $sede = null): array
     {
         if (! $empleador) {

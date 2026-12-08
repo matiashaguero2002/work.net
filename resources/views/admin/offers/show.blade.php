@@ -21,7 +21,6 @@
             </div>
         </header>
 
-        {{-- ALERTA DE REPORTES (solo si hay reportes activos) --}}
         @if ($reportesActivos > 0)
             <div class="wn-alert-danger">
                 <div class="wn-alert-danger-icon"><i class="bi bi-flag-fill"></i></div>
@@ -43,7 +42,6 @@
             </div>
         @endif
 
-        {{-- HERO DE LA OFERTA --}}
         <section class="wn-offer-hero {{ $offer['reported'] ? 'status-reported' : '' }}">
             <div class="wn-offer-hero-logo">{{ $offer['initials'] }}</div>
             <div class="wn-offer-hero-info">
@@ -62,7 +60,6 @@
             </div>
         </section>
 
-        {{-- STATS DE LA OFERTA --}}
         <section class="wn-info-card" style="margin-bottom: 24px;">
             <div class="wn-info-card-header">
                 <i class="bi bi-bar-chart-fill"></i>
@@ -78,13 +75,10 @@
             </div>
         </section>
 
-        {{-- INFO GRID --}}
         <div class="wn-info-grid">
 
-            {{-- Columna izquierda: descripción + reportes --}}
             <div style="display: flex; flex-direction: column; gap: 16px;">
 
-                {{-- Descripción --}}
                 <div class="wn-info-card">
                     <div class="wn-info-card-header">
                         <i class="bi bi-file-text-fill"></i>
@@ -95,7 +89,6 @@
                     </div>
                 </div>
 
-                {{-- Reportes --}}
                 <div class="wn-info-card">
                     <div class="wn-info-card-header">
                         <i class="bi bi-flag-fill" style="color: var(--wn-danger);"></i>
@@ -122,10 +115,8 @@
 
             </div>
 
-            {{-- Columna derecha: info + acciones --}}
             <div style="display: flex; flex-direction: column; gap: 16px;">
 
-                {{-- Info de la oferta --}}
                 <div class="wn-info-card">
                     <div class="wn-info-card-header">
                         <i class="bi bi-info-circle-fill"></i>
@@ -139,7 +130,6 @@
                     @endforeach
                 </div>
 
-                {{-- Info del empleador --}}
                 <div class="wn-info-card">
                     <div class="wn-info-card-header">
                         <i class="bi bi-building-fill"></i>
@@ -158,7 +148,6 @@
                     @endif
                 </div>
 
-                {{-- Acciones del admin --}}
                 <div class="wn-info-card">
                     <div class="wn-info-card-header">
                         <i class="bi bi-shield-lock-fill"></i>
@@ -177,7 +166,6 @@
             </div>
         </div>
 
-        {{-- ZONA PELIGROSA --}}
         <div class="wn-danger-zone">
             <div class="wn-danger-zone-header">
                 <i class="bi bi-exclamation-triangle-fill"></i>
@@ -193,7 +181,6 @@
 
     </main>
 
-    {{-- MODAL ACCIÓN --}}
     <div class="wn-modal-backdrop wn-page-admin" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -214,7 +201,6 @@
         </div>
     </div>
 
-    {{-- CONFIG PARA admin.js (acciones de la oferta) --}}
     <script>
     window.WN_ADMIN_OFFERS = {
         urls: {

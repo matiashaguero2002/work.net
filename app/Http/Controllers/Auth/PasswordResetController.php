@@ -13,17 +13,12 @@ use Illuminate\View\View;
 
 class PasswordResetController extends Controller
 {
-    /**
-     * Muestra el formulario para solicitar restablecimiento de contraseña.
-     */
+
     public function showForgotForm(): View
     {
         return view('auth.forgot-password');
     }
 
-    /**
-     * Envía un código de restablecimiento al correo ingresado.
-     */
     public function sendResetCode(Request $request): RedirectResponse
     {
         $request->validate([
@@ -37,7 +32,6 @@ class PasswordResetController extends Controller
         $email = $request->email;
         $code  = (string) rand(100000, 999999);
 
-        // Guardar/actualizar token de recuperación (15 minutos de expiración)
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $email],
             [
@@ -46,7 +40,6 @@ class PasswordResetController extends Controller
             ]
         );
 
-        // Enviar el código por correo (driver log en desarrollo; cambiar a smtp en producción)
         Mail::raw(
             "Tu código de restablecimiento de contraseña en Work.net es: {$code}\n\n" .
             "Este código expira en 15 minutos. Si no solicitaste este cambio, ignorá este mensaje.",
@@ -61,9 +54,6 @@ class PasswordResetController extends Controller
             ->with('email', $email);
     }
 
-    /**
-     * Muestra el formulario para ingresar el código y la nueva contraseña.
-     */
     public function showResetForm(string $token): View
     {
         $registro = DB::table('password_reset_tokens')
@@ -85,9 +75,6 @@ class PasswordResetController extends Controller
         ]);
     }
 
-    /**
-     * Restablece la contraseña usando el código enviado por correo.
-     */
     public function reset(Request $request): RedirectResponse
     {
         $request->validate([
@@ -120,7 +107,6 @@ class PasswordResetController extends Controller
                 ->withInput($request->only('email'));
         }
 
-        // Actualizar contraseña y eliminar token usado
         DB::transaction(function () use ($request) {
             Usuario::where('email', $request->email)
                 ->update(['password' => Hash::make($request->password)]);

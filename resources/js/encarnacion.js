@@ -1,10 +1,5 @@
-// Work.net — límite de la ciudad de Encarnación (compartido).
-// Los contornos llegan desde config/encarnacion.php a través del atributo
-// data-city-boundary de cada mapa. Sin datos, el límite no se aplica.
-
 let rings = [];
 
-/** Carga los contornos municipales (anillos de pares [latitud, longitud]). */
 export function setBoundary(points) {
     rings = [];
     if (!Array.isArray(points)) return;
@@ -30,7 +25,6 @@ export function hasBoundary() {
     return rings.length > 0;
 }
 
-/** Punto en polígono (ray-casting) sobre todos los contornos. */
 export function isWithinEncarnacion(lat, lng) {
     lat = Number(lat);
     lng = Number(lng);
@@ -53,7 +47,6 @@ export function isWithinEncarnacion(lat, lng) {
     return inside;
 }
 
-/** Caja envolvente de todos los contornos como [[sur, oeste], [norte, este]]. */
 export function boundaryBoundsArray() {
     if (!hasBoundary()) return null;
 
@@ -74,7 +67,6 @@ export function boundaryBoundsArray() {
     return [[south, west], [north, east]];
 }
 
-/** Contornos listos para L.polygon(). */
 export function boundaryLatLngs() {
     return rings.map((ring) => ring.slice());
 }

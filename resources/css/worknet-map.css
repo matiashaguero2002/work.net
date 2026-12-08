@@ -1,20 +1,7 @@
-/* ============================================
-   WORK.NET — módulo mapa (extraído VERBATIM de resources/views/prototypes/mapa.html)
-   Se excluyen :root y reset global (viven en worknet.css).
-   ============================================ */
-/* Coexistencia: el módulo auth fija el body en flex centrado;
-   en páginas con mapa se restaura el layout (el UI del mapa es fixed). */
 body:has(#map) {
     display: block;
     position: static;
 }
-
-/* ============================================
-           PALETA WORK.NET
-           ============================================ */
-        
-
-        
 
         html, body {
             margin: 0;
@@ -27,9 +14,6 @@ body:has(#map) {
             overflow: hidden;
         }
 
-        /* ============================================
-           MAPA A PANTALLA COMPLETA
-           ============================================ */
         #map {
             position: fixed;
             inset: 0;
@@ -80,9 +64,6 @@ body:has(#map) {
             color: var(--wn-accent) !important;
         }
 
-        /* ============================================
-           NAVBAR LATERAL
-           ============================================ */
         .wn-navbar {
             position: fixed;
             top: 16px;
@@ -129,7 +110,6 @@ body:has(#map) {
             user-select: none;
         }
 
-        /* Cuando el navbar está colapsado, el logo es clickeable y se ilumina */
         .wn-navbar.collapsed .wn-navbar-brand-left {
             cursor: pointer;
             background-color: rgba(31, 111, 235, 0.15);
@@ -138,7 +118,6 @@ body:has(#map) {
             animation: glowPulse 2s ease-in-out infinite;
         }
 
-        /* El ícono del logo también se ilumina */
         .wn-navbar.collapsed .wn-navbar-brand-left i {
             color: var(--wn-accent-hover);
             filter: drop-shadow(0 0 8px rgba(31, 111, 235, 0.8));
@@ -197,7 +176,6 @@ body:has(#map) {
             color: var(--wn-text);
         }
 
-        /* Cuando está colapsado: ocultar textos y centrar logo */
         .wn-navbar.collapsed .wn-navbar-brand {
             justify-content: center;
             padding-bottom: 12px;
@@ -213,7 +191,6 @@ body:has(#map) {
             display: none;
         }
 
-        /* Ocultar el botón toggle interno cuando está colapsado */
         .wn-navbar.collapsed .wn-navbar-toggle {
             display: none;
         }
@@ -335,10 +312,6 @@ body:has(#map) {
             text-transform: capitalize;
         }
 
-        /* ============================================
-           PANEL DE FILTROS
-           (por defecto cerrado)
-           ============================================ */
         .wn-filters {
             position: fixed;
             top: 16px;
@@ -394,12 +367,10 @@ body:has(#map) {
             transition: transform 0.3s ease;
         }
 
-        /* Por defecto (cerrado): flecha hacia abajo */
         .wn-filters .wn-filters-toggle {
             transform: rotate(0deg);
         }
 
-        /* Cuando está abierto: flecha hacia arriba */
         .wn-filters.open .wn-filters-toggle {
             transform: rotate(-180deg);
         }
@@ -578,9 +549,6 @@ body:has(#map) {
             opacity: 1;
         }
 
-        /* Ubicación manual: botón flotante junto al panel de filtros.
-           Permite reemplazar el GPS del dispositivo colocando el
-           marcador con un clic en el mapa. */
         .wn-manual-locate {
             position: fixed;
             top: 16px;
@@ -623,7 +591,6 @@ body:has(#map) {
                         0 8px 32px rgba(0, 0, 0, 0.5);
         }
 
-        /* Mientras se elige la ubicación, el mapa muestra una mira. */
         body.wn-manual-picking .leaflet-container,
         body.wn-manual-picking .leaflet-container .leaflet-interactive {
             cursor: crosshair !important;
@@ -676,9 +643,6 @@ body:has(#map) {
             color: var(--wn-text) !important;
         }
 
-        /* ============================================
-           CONTADOR DE RESULTADOS
-           ============================================ */
         .wn-results-badge {
             position: fixed;
             bottom: 24px;
@@ -709,9 +673,6 @@ body:has(#map) {
             font-weight: 700;
         }
 
-        /* ============================================
-           MARCADOR CON MINIATURA DE EMPRESA
-           ============================================ */
         .wn-marker-wrapper {
             position: relative;
             width: 48px;
@@ -796,12 +757,6 @@ body:has(#map) {
             }
         }
 
-        /* ============================================
-           UBICACIÓN DEL USUARIO (RF-07)
-           Marcador distintivo: círculo azul con ícono
-           de persona + pulso. Diferente a los pines
-           de ofertas para no confundirlos.
-           ============================================ */
         .wn-user-marker {
             position: relative;
             width: 36px;
@@ -854,7 +809,6 @@ body:has(#map) {
             }
         }
 
-        /* Círculo de radio de búsqueda (L.circle) */
         .wn-user-radius {
             stroke: rgba(13, 110, 253, 0.9);
             stroke-width: 2;
@@ -862,7 +816,6 @@ body:has(#map) {
             fill: rgba(13, 110, 253, 0.08);
         }
 
-        /* Límite municipal de Encarnación (área de búsqueda válida). */
         .wn-city-boundary {
             stroke: var(--wn-accent);
             stroke-opacity: 0.85;
@@ -873,9 +826,6 @@ body:has(#map) {
             pointer-events: none;
         }
 
-        /* Aviso de geolocalización no intrusivo
-           (permiso denegado / sin soporte). Estilo oscuro
-           para concordar con el resto de la interfaz. */
         .wn-geo-alert {
             position: fixed;
             bottom: 88px;
@@ -905,7 +855,6 @@ body:has(#map) {
             pointer-events: auto;
         }
 
-        /* Variante info: "obteniendo ubicación…" */
         .wn-geo-alert.info {
             border-left-color: var(--wn-accent);
         }
@@ -943,9 +892,6 @@ body:has(#map) {
             color: var(--wn-text);
         }
 
-        /* ============================================
-           POPUP MINI
-           ============================================ */
         .leaflet-popup-content-wrapper {
             background-color: var(--wn-bg-panel) !important;
             color: var(--wn-text) !important;
@@ -1126,9 +1072,6 @@ body:has(#map) {
             color: var(--wn-text) !important;
         }
 
-        /* ============================================
-           MODAL DE DETALLE COMPLETO
-           ============================================ */
         .wn-modal-overlay {
             position: fixed;
             inset: 0;
@@ -1221,13 +1164,10 @@ body:has(#map) {
             transform: rotate(90deg);
         }
 
-        /* Botón "Guardar" del modal de oferta — mismo diseño que
-           el ítem "Guardadas" del navbar (.wn-navbar-menu a):
-           ícono 1.1rem/20px + label, radio 8px, hover elevado. */
         .wn-modal-save {
             position: absolute;
             top: 16px;
-            right: 64px; /* 16 (borde) + 38 (cerrar) + 10 */
+            right: 64px;
             height: 38px;
             display: inline-flex;
             align-items: center;
@@ -1263,8 +1203,6 @@ body:has(#map) {
             color: #ffffff;
         }
 
-        /* Botón "Reportar" (RF-17) — mismo diseño que .wn-modal-save pero
-           anclado arriba a la izquierda del banner del modal de oferta. */
         .wn-modal-report {
             position: absolute;
             top: 16px;
@@ -1331,8 +1269,6 @@ body:has(#map) {
             object-fit: cover;
         }
 
-        /* Flechas para recorrer las ofertas de la misma empresa:
-           círculos grises sobre el banner, mismo estilo que el botón de cerrar. */
         .wn-modal-nav {
             position: absolute;
             top: 50%;
@@ -1375,7 +1311,6 @@ body:has(#map) {
             text-align: center;
         }
 
-        /* Contador de solicitudes activas de la empresa sobre su marcador. */
         .wn-marker-count {
             position: absolute;
             top: -6px;
@@ -1566,11 +1501,7 @@ body:has(#map) {
             font-size: 0.9rem;
         }
 
-        /* ============================================
-           RESPONSIVE
-           ============================================ */
         @media (max-width: 992px) {
-            
 
             .wn-navbar {
                 width: var(--wn-navbar-width);
@@ -1606,7 +1537,6 @@ body:has(#map) {
         }
 
         @media (max-width: 768px) {
-            
 
             .wn-navbar {
                 top: 12px;
@@ -1649,16 +1579,13 @@ body:has(#map) {
                 top: auto;
                 left: auto;
                 right: 16px;
-                /* Por encima del panel de filtros cerrado
-                   (72px de separación inferior + 68px de alto + 12px). */
+
                 bottom: 152px;
                 width: 46px;
                 height: 46px;
                 border-radius: 14px;
             }
 
-            /* Con el panel abierto ocupa toda la parte inferior:
-               se oculta el botón para no tapar los filtros. */
             .wn-filters.open ~ .wn-manual-locate {
                 display: none;
             }
@@ -1717,7 +1644,6 @@ body:has(#map) {
         }
 
         @media (max-width: 480px) {
-            
 
             .wn-navbar {
                 top: 8px;
@@ -1768,7 +1694,6 @@ body:has(#map) {
             }
         }
 
-        /* Accesibilidad */
         @media (prefers-reduced-motion: reduce) {
             .wn-marker-pulse,
             .wn-navbar.collapsed .wn-navbar-brand-left {
@@ -1791,10 +1716,6 @@ body:has(#map) {
             }
         }
 
-/* ============================================
-   DROPDOWN DE USUARIO EN EL NAVBAR
-   (extraído de resources/views/prototypes/perfil.html)
-   ============================================ */
 .wn-navbar-footer {
     padding-top: 16px;
     border-top: 1px solid var(--wn-border);
@@ -1897,8 +1818,7 @@ body:has(#map) {
     .wn-user-chevron { display: none; }
     .wn-user-info { justify-content: center; }
 }
-    
-/* Postularme/Retirar en el popup: estado aplicado */
+
 .wn-popup-btn-primary.applied {
     background-color: transparent;
     border: 1px solid rgba(218, 54, 51, 0.35);

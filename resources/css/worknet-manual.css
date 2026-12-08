@@ -1,10 +1,3 @@
-/* ============================================
-   WORK.NET — CENTRO DE AYUDA / MANUAL DE USO
-   Estilos exclusivos de resources/views/manual/*
-   ============================================ */
-
-/* El módulo auth fija html/body (flex centrado + overflow hidden).
-   El manual es una página larga: restauramos el scroll normal. */
 html:has(.wn-page-manual) {
     height: auto;
     min-height: 100%;
@@ -37,7 +30,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     --manual-danger-soft: rgba(218, 54, 51, 0.12);
 }
 
-/* ---------- Botones propios del manual ---------- */
 .wn-page-manual .btn-wn-primary,
 .wn-page-manual .btn-wn-secondary {
     display: inline-flex;
@@ -80,7 +72,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     background-color: var(--wn-bg-elevated);
 }
 
-/* ---------- Hero ---------- */
 .wn-manual-hero {
     position: relative;
     display: flex;
@@ -176,7 +167,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     flex-wrap: wrap;
 }
 
-/* ---------- Pestañas de rol ---------- */
 .wn-manual-rolebar {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -257,7 +247,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     color: #b9c7d6;
 }
 
-/* ---------- Layout con índice lateral ---------- */
 .wn-manual-layout {
     display: grid;
     grid-template-columns: 252px minmax(0, 1fr);
@@ -347,7 +336,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     margin-right: 4px;
 }
 
-/* ---------- Contenido ---------- */
 .wn-manual-content {
     display: flex;
     flex-direction: column;
@@ -455,7 +443,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     font-size: 0.8em;
 }
 
-/* ---------- Pasos numerados ---------- */
 .wn-manual-steps {
     list-style: none;
     counter-reset: manual-step;
@@ -493,7 +480,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     content: none;
 }
 
-/* ---------- Tarjetas rápidas ---------- */
 .wn-manual-grid-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -529,7 +515,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     line-height: 1.55;
 }
 
-/* ---------- Checklist de inicio rápido ---------- */
 .wn-manual-checklist {
     list-style: none !important;
     display: grid;
@@ -573,7 +558,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     color: var(--wn-text-muted);
 }
 
-/* ---------- Callouts ---------- */
 .wn-manual-callout {
     display: flex;
     align-items: flex-start;
@@ -635,7 +619,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     color: #f85149;
 }
 
-/* ---------- Capturas ---------- */
 .wn-manual-figure {
     margin: 18px 0 0 0;
 }
@@ -655,8 +638,7 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     display: block;
     width: 100%;
     height: auto;
-    /* Todas las capturas son 1440x900. Reservar la proporción evita
-       que el contenido salte mientras las imágenes se cargan. */
+
     aspect-ratio: 1440 / 900;
     transition: transform 0.22s ease, opacity 0.22s ease;
 }
@@ -717,7 +699,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     color: var(--wn-text);
 }
 
-/* ---------- Preguntas frecuentes ---------- */
 .wn-manual-faq details {
     margin-bottom: 8px;
     border: 1px solid var(--wn-border);
@@ -783,7 +764,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     margin-bottom: 0;
 }
 
-/* ---------- Pie ---------- */
 .wn-manual-footer {
     display: flex;
     align-items: center;
@@ -807,7 +787,6 @@ body:has(.wn-page-manual)::-webkit-scrollbar {
     color: var(--wn-accent-hover);
 }
 
-/* ---------- Lightbox ---------- */
 .wn-manual-lightbox {
     position: fixed;
     inset: 0;
@@ -883,13 +862,10 @@ body.wn-manual-lock {
     overflow: hidden;
 }
 
-/* El scroll real vive en <html>; bloquearlo también mientras
-   la captura ampliada está abierta. */
 html:has(body.wn-manual-lock) {
     overflow: hidden;
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
     .wn-manual-layout {
         grid-template-columns: 1fr;

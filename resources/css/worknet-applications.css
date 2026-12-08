@@ -1,18 +1,3 @@
-/* ============================================
-   WORK.NET — módulo mis postulaciones del candidato
-   (extraído de resources/views/prototypes/postulaciones.html)
-   Se excluyen :root, reset global, estilos base de
-   html/body y estilos del navbar (viven en worknet.css
-   y worknet-map.css, que se reutilizan).
-   NOTA: .wn-tabs ya existe (interviews/dashboard);
-   aquí solo se ajusta su margin-bottom con marcador.
-   .btn-wn-primary va con marcador porque difiere del mapa.
-   ============================================ */
-
-/* Coexistencia: auth y mapa fijan el body (flex centrado /
-   overflow hidden); en esta página se restaura el layout
-   con scroll normal. Se usa :has() + clase de respaldo
-   (la agrega el script de la página) por si :has() no aplica. */
 body:has(.wn-page-applications),
 body.wn-page-applications {
     position: static;
@@ -30,8 +15,7 @@ html.wn-page-applications {
     min-height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
-    /* La barra de scroll vertical de la página se oculta;
-       se sigue pudiendo desplazar con rueda, táctil y teclado. */
+
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -59,12 +43,8 @@ body.wn-page-applications::-webkit-scrollbar {
     -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
 }
 
-/* MAIN, HEADER y TABS base: idénticos a worknet-interviews.css,
-   se reutilizan de ahí (no se duplican). En esta vista los
-   tabs llevan margin-bottom 24px. */
 .wn-page-applications .wn-tabs { margin-bottom: 24px; }
 
-/* LISTA DE POSTULACIONES */
 .wn-applications-list {
     display: flex; flex-direction: column; gap: 14px;
 }
@@ -86,7 +66,6 @@ body.wn-page-applications::-webkit-scrollbar {
 }
 .wn-application-card.rejected { opacity: 0.7; }
 
-/* Columna izquierda */
 .wn-app-main { min-width: 0; }
 
 .wn-app-header {
@@ -126,7 +105,6 @@ body.wn-page-applications::-webkit-scrollbar {
 }
 .wn-app-date i { font-size: 0.75rem; }
 
-/* Timeline de progreso */
 .wn-app-timeline {
     display: flex;
     align-items: center;
@@ -193,7 +171,6 @@ body.wn-page-applications::-webkit-scrollbar {
     background-color: var(--wn-accent);
 }
 
-/* Acciones */
 .wn-app-actions {
     display: flex;
     gap: 8px;
@@ -241,7 +218,6 @@ body.wn-page-applications::-webkit-scrollbar {
     border-color: var(--wn-danger);
 }
 
-/* Columna derecha: estado */
 .wn-app-status-col {
     display: flex;
     flex-direction: column;
@@ -303,9 +279,6 @@ body.wn-page-applications::-webkit-scrollbar {
     padding: 0 4px;
 }
 
-/* EMPTY STATE (idéntico al de entrevistas; se reutilizan sus reglas) */
-
-/* Botón primario (con marcador: difiere del mapa) */
 .wn-page-applications .btn-wn-primary {
     background-color: var(--wn-accent);
     border: none;
@@ -330,7 +303,6 @@ body.wn-page-applications::-webkit-scrollbar {
     color: #ffffff !important;
 }
 
-/* RESPONSIVE */
 @media (max-width: 1100px) {
     .wn-application-card {
         grid-template-columns: 1fr;
@@ -358,7 +330,7 @@ body.wn-page-applications::-webkit-scrollbar {
         padding: 0;
     }
 }
-/* 992px: .wn-main se reutiliza de worknet-interviews.css */
+
 @media (max-width: 768px) {
     .wn-app-timeline { flex-direction: column; align-items: flex-start; gap: 8px; }
     .wn-timeline-line { width: 2px; height: 16px; margin: 0 0 0 11px; }
@@ -373,18 +345,14 @@ body.wn-page-applications::-webkit-scrollbar {
     .wn-application-card { transition: none; }
 }
 
-/* ====== M�dulo candidato funcional ====== */
-/* El form de Retirar es transparente dentro de la fila de acciones */
 .wn-app-actions form { display: contents; }
 
-/* Estado Retirada (gris, atenuado) */
 .wn-app-status-badge.withdrawn {
     background-color: rgba(139, 148, 158, 0.12);
     color: var(--wn-text-muted);
 }
 .wn-application-card.withdrawn { opacity: 0.9; }
 
-/* Aviso de �xito (retirar/enviar postulaci�n) */
 .wn-flash-success {
     display: flex; align-items: center; gap: 8px;
     padding: 12px 16px; margin-bottom: 20px;

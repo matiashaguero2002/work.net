@@ -53,7 +53,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -148,7 +147,6 @@
         .wn-user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
         .wn-user-role { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: capitalize; }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -165,7 +163,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER */
         .wn-header {
             display: flex; justify-content: space-between; align-items: flex-start;
             gap: 16px; margin-bottom: 28px; padding-bottom: 20px;
@@ -178,7 +175,6 @@
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 
-        /* BARRA DE BÚSQUEDA Y FILTROS */
         .wn-toolbar {
             display: flex;
             gap: 12px;
@@ -236,7 +232,6 @@
             box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
         }
 
-        /* GRID DE OFERTAS */
         .wn-offers-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -258,7 +253,6 @@
             box-shadow: 0 8px 24px rgba(31, 111, 235, 0.15);
         }
 
-        /* Botón quitar */
         .wn-offer-remove {
             position: absolute;
             top: 12px;
@@ -374,7 +368,6 @@
             color: white !important;
         }
 
-        /* EMPTY STATE */
         .wn-empty {
             display: flex;
             flex-direction: column;
@@ -427,7 +420,6 @@
             color: #ffffff !important;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -478,7 +470,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -516,7 +507,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -526,7 +516,6 @@
             </div>
         </header>
 
-        <!-- Toolbar -->
         <div class="wn-toolbar">
             <div class="wn-search-input">
                 <i class="bi bi-search"></i>
@@ -541,10 +530,8 @@
             </select>
         </div>
 
-        <!-- Grid -->
         <div class="wn-offers-grid">
 
-            <!-- Card 1 -->
             <article class="wn-offer-card">
                 <button class="wn-offer-remove" title="Quitar de guardadas">
                     <i class="bi bi-x-lg"></i>
@@ -580,7 +567,6 @@
                 </div>
             </article>
 
-            <!-- Card 2 -->
             <article class="wn-offer-card">
                 <button class="wn-offer-remove" title="Quitar de guardadas">
                     <i class="bi bi-x-lg"></i>
@@ -616,7 +602,6 @@
                 </div>
             </article>
 
-            <!-- Card 3 -->
             <article class="wn-offer-card">
                 <button class="wn-offer-remove" title="Quitar de guardadas">
                     <i class="bi bi-x-lg"></i>
@@ -652,7 +637,6 @@
                 </div>
             </article>
 
-            <!-- Card 4 -->
             <article class="wn-offer-card">
                 <button class="wn-offer-remove" title="Quitar de guardadas">
                     <i class="bi bi-x-lg"></i>
@@ -709,7 +693,6 @@
             }
         });
 
-        // Botón "Quitar de guardadas" (demo)
         document.querySelectorAll('.wn-offer-remove').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();

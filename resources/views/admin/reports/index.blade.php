@@ -22,7 +22,6 @@
             </div>
         </header>
 
-        {{-- STATS (conteos reales de la tabla `reporte`) --}}
         <section class="wn-stats" aria-label="Resumen de reportes">
             @foreach ($stats as $stat)
                 <div class="wn-stat-card">
@@ -35,7 +34,6 @@
             @endforeach
         </section>
 
-        {{-- FILTROS (server-side: reflejan el estado real de la BD) --}}
         <form method="GET" action="{{ route('admin.reports.index') }}" id="adminFilters" class="wn-filters" aria-label="Filtros de reportes">
             <div class="wn-filter-group">
                 <label class="wn-filter-label" for="filterSearch">Buscar</label>
@@ -72,7 +70,6 @@
             </button>
         </form>
 
-        {{-- INFO + TABS --}}
         <div class="wn-results-info">
             <div class="wn-results-count">
                 <strong id="resultsCount">{{ $reports->total() }}</strong> reportes encontrados
@@ -91,7 +88,6 @@
             </div>
         </div>
 
-        {{-- LISTA DE REPORTES --}}
         <section class="wn-reports-list" id="reportsList" aria-label="Listado de reportes">
             @forelse ($reports as $report)
                 <article class="wn-report-card severity-{{ $report['severity'] }} {{ in_array($report['status'], ['resolved', 'archived']) ? $report['status'] : '' }}"
@@ -177,7 +173,6 @@
             @endforelse
         </section>
 
-        {{-- PAGINACIÓN --}}
         @if ($reports->total() > 0)
             <div class="wn-pagination">
                 <div class="wn-pagination-info">
@@ -216,7 +211,6 @@
 
     </main>
 
-    {{-- MODAL ACCIÓN --}}
     <div class="wn-modal-backdrop wn-page-admin" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
         <div class="wn-modal">
             <div class="wn-modal-icon" id="actionModalIcon">
@@ -237,10 +231,8 @@
         </div>
     </div>
 
-    {{-- MODAL DE SANCIÓN (compartido con usuarios) --}}
     @include('partials.wn-sanction-modal')
 
-    {{-- CONFIG PARA admin.js: filtros server-side + acciones de reportes --}}
     <script>
     window.WN_SERVER_FILTERS = true;
     window.WN_ADMIN_REPORTS = {

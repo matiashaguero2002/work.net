@@ -12,14 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* Reutilizar CSS base */
+
         :root { --wn-bg-dark: #0D1117; --wn-bg-panel: #161B22; --wn-bg-elevated: #21262D; --wn-border: #30363D; --wn-text: #E6EDF3; --wn-text-muted: #8B949E; --wn-accent: #1F6FEB; --wn-accent-hover: #388BFD; --wn-success: #238636; --wn-danger: #DA3633; --wn-warning: #D29922; --wn-purple: #6E40C9; --wn-navbar-width: 240px; --wn-navbar-width-mini: 72px; }
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--wn-bg-dark); color: var(--wn-text); overflow-x: hidden; }
         .wn-bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at top left, #0D1117 0%, #0A0D12 50%, #05070A 100%); pointer-events: none; }
         .wn-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(48,54,61,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(48,54,61,0.2) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%); }
 
-        /* NAVBAR (idéntico) */
         .wn-navbar { position: fixed; top: 16px; left: 16px; bottom: 16px; width: var(--wn-navbar-width); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; z-index: 100; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         .wn-navbar.collapsed { width: var(--wn-navbar-width-mini); padding: 20px 8px; }
         .wn-navbar-brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--wn-border); margin-bottom: 16px; }
@@ -68,23 +67,19 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* HEADER */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; }
         .wn-header-left p { color: var(--wn-text-muted); margin: 0; font-size: 0.9rem; }
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 
-        /* Botones */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-secondary:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text) !important; border-color: var(--wn-text-muted); }
 
-        /* Toolbar */
         .wn-toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
         .wn-search-input { flex: 1; min-width: 240px; position: relative; }
         .wn-search-input i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--wn-text-muted); pointer-events: none; }
@@ -94,7 +89,6 @@
         .wn-sort-select { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); color: var(--wn-text); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; font-family: inherit; cursor: pointer; min-width: 200px; }
         .wn-sort-select:focus { outline: none; border-color: var(--wn-accent); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15); }
 
-        /* Tabs */
         .wn-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--wn-border); overflow-x: auto; }
         .wn-tab { background: none; border: none; color: var(--wn-text-muted); font-family: inherit; font-size: 0.85rem; font-weight: 500; padding: 10px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
         .wn-tab:hover { color: var(--wn-text); }
@@ -102,7 +96,6 @@
         .wn-tab .count { background-color: var(--wn-bg-elevated); color: var(--wn-text-muted); font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
         .wn-tab.active .count { background-color: var(--wn-accent); color: white; }
 
-        /* Lista de postulantes */
         .wn-applicants-list { display: flex; flex-direction: column; gap: 12px; }
         .wn-applicant-card {
             background-color: var(--wn-bg-dark);
@@ -147,13 +140,11 @@
         .wn-applicant-action.secondary { background-color: transparent; color: var(--wn-text-muted) !important; border: 1px solid var(--wn-border); }
         .wn-applicant-action.secondary:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text) !important; }
 
-        /* Empty state */
         .wn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 24px; text-align: center; color: var(--wn-text-muted); }
         .wn-empty i { font-size: 3.5rem; opacity: 0.3; margin-bottom: 16px; color: var(--wn-accent); }
         .wn-empty h3 { font-size: 1.1rem; font-weight: 600; color: var(--wn-text); margin: 0 0 6px 0; }
         .wn-empty p { font-size: 0.85rem; margin: 0 0 20px 0; max-width: 380px; }
 
-        /* RESPONSIVE */
         @media (max-width: 1200px) {
             .wn-applicant-card { grid-template-columns: 1fr; }
             .wn-applicant-side { min-width: 0; }
@@ -196,7 +187,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -238,7 +228,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -248,7 +237,6 @@
             </div>
         </header>
 
-        <!-- TABS -->
         <div class="wn-tabs">
             <button class="wn-tab active">Todas <span class="count">23</span></button>
             <button class="wn-tab">Registradas <span class="count">8</span></button>
@@ -257,7 +245,6 @@
             <button class="wn-tab">Rechazadas <span class="count">2</span></button>
         </div>
 
-        <!-- Toolbar -->
         <div class="wn-toolbar">
             <div class="wn-search-input">
                 <i class="bi bi-search"></i>
@@ -271,10 +258,8 @@
             </select>
         </div>
 
-        <!-- Lista -->
         <div class="wn-applicants-list">
 
-            <!-- Postulante 1 -->
             <article class="wn-applicant-card">
                 <div class="wn-applicant-main">
                     <div class="wn-applicant-header">
@@ -314,7 +299,6 @@
                 </div>
             </article>
 
-            <!-- Postulante 2 -->
             <article class="wn-applicant-card">
                 <div class="wn-applicant-main">
                     <div class="wn-applicant-header">
@@ -353,7 +337,6 @@
                 </div>
             </article>
 
-            <!-- Postulante 3 -->
             <article class="wn-applicant-card">
                 <div class="wn-applicant-main">
                     <div class="wn-applicant-header">
@@ -392,7 +375,6 @@
                 </div>
             </article>
 
-            <!-- Postulante 4 -->
             <article class="wn-applicant-card">
                 <div class="wn-applicant-main">
                     <div class="wn-applicant-header">
@@ -431,7 +413,6 @@
                 </div>
             </article>
 
-            <!-- Postulante 5 - Rechazado -->
             <article class="wn-applicant-card" style="opacity: 0.7;">
                 <div class="wn-applicant-main">
                     <div class="wn-applicant-header">

@@ -1,8 +1,3 @@
-/* ============================================================
-   WORK.NET — DIÁLOGOS DEL SISTEMA
-   Reemplazo visual de window.confirm / alert / prompt.
-   ============================================================ */
-
 .wn-dialog-backdrop {
     position: fixed;
     inset: 0;

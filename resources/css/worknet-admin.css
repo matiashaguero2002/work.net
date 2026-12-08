@@ -1,20 +1,3 @@
-/* ============================================================
-   WORK.NET — MÓDULO ADMIN (extraído de resources/views/prototypes/Administrador - *.html)
-   Requiere worknet.css (paleta --wn-*).
-   Reutiliza de otros módulos: .wn-main, .wn-header, .wn-stats,
-   .wn-stat-* (worknet-dashboard.css), .wn-widget(s),
-   .btn-wn-* (worknet.css / worknet-employer.css / worknet-profile.css),
-   .wn-link, navbar y dropdown (worknet-map.css).
-   Las clases que colisionan con otros módulos (wn-filters, wn-tab,
-   wn-offer-card, wn-info-card, wn-modal…) se SCOPEAN bajo
-   .wn-page-admin para no contaminar las demás páginas.
-   ============================================================ */
-
-/* Layout con scroll (igual que el módulo empleador y el perfil):
-   el módulo auth fija el body (overflow:hidden + flex centrado)
-   para el login; en las páginas admin se restaura el flujo
-   normal con scroll. Las vistas admin llevan .wn-page-admin
-   en el <main>. */
 html:has(.wn-page-admin) { overflow-y: auto; }
 body:has(.wn-page-admin) {
     position: static;
@@ -24,17 +7,10 @@ body:has(.wn-page-admin) {
     min-height: 100%;
 }
 
-/* Avatar del admin: gradiente rojo/púrpura según prototipo */
 .wn-avatar-admin {
     background: linear-gradient(135deg, var(--wn-danger), var(--wn-purple));
 }
 
-/* ============================================================
-   HEADER (valores exactos del prototipo)
-   Scoped porque .wn-header-left queda apliado en
-   worknet-employer.css (display:flex en fila, para el diseño
-   logo+info del empleador) y aquí es un bloque simple.
-   ============================================================ */
 .wn-page-admin .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
 .wn-page-admin .wn-header-left { display: block; flex: none; min-width: 0; }
 .wn-page-admin .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
@@ -42,12 +18,8 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 .wn-page-admin .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* Badge "Admin/Supervisión/Moderación" junto al h1 (prototipo) */
 .wn-header-left h1 .wn-admin-badge { font-size: 0.65rem; padding: 3px 8px; background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
 
-/* ============================================================
-   DISTRIBUCIÓN POR ROL (Panel)
-   ============================================================ */
 .wn-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
 .wn-role-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: all 0.2s ease; }
 .wn-role-card:hover { border-color: var(--wn-accent); transform: translateY(-2px); }
@@ -59,10 +31,6 @@ body:has(.wn-page-admin) {
 .wn-role-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -1px; line-height: 1; }
 .wn-role-label { font-size: 0.75rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
 
-/* ============================================================
-   ACTIVIDAD RECIENTE (valores exactos del prototipo del Panel;
-   scoped: las clases wn-activity-* solo existen en este spec)
-   ============================================================ */
 .wn-page-admin .wn-activity { display: flex; flex-direction: column; gap: 12px; }
 .wn-page-admin .wn-activity-item { display: flex; gap: 12px; padding: 12px; background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 10px; align-items: flex-start; }
 .wn-page-admin .wn-activity-icon { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(31, 111, 235, 0.12); color: var(--wn-accent); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
@@ -73,18 +41,11 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-activity-text strong { color: var(--wn-text); font-weight: 600; }
 .wn-page-admin .wn-activity-time { font-size: 0.72rem; color: var(--wn-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
 
-/* Grid de widgets: el prototipo del Panel usa 1.3fr 1fr
-   (dashboard.css lo comparte con el candidato en 1fr 1fr) */
 .wn-page-admin .wn-widgets-grid { grid-template-columns: 1.3fr 1fr; }
-/* Los items de grid con min-width:auto toman el ancho mínimo de su
-   contenido (tablas, textos largos) y desbordan la página en móvil. */
+
 .wn-page-admin .wn-info-grid > *,
 .wn-page-admin .wn-widgets-grid > * { min-width: 0; }
 
-/* ============================================================
-   BADGES (scoped: wn-role-badge se usa con otros valores en
-   el navbar/dashboard de otros módulos)
-   ============================================================ */
 .wn-page-admin .wn-role-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .wn-page-admin .wn-role-badge.candidato { background-color: rgba(31, 111, 235, 0.15); color: var(--wn-accent-hover); }
 .wn-page-admin .wn-role-badge.empleador { background-color: rgba(110, 64, 201, 0.15); color: #8B5CF6; }
@@ -100,9 +61,6 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-status-badge.pendiente { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 .wn-page-admin .wn-status-badge.sanction { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-/* ============================================================
-   TABLA (Usuarios, Panel)
-   ============================================================ */
 .wn-page-admin .wn-table-wrap { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; overflow: hidden; }
 .wn-page-admin .wn-table { width: 100%; border-collapse: collapse; }
 .wn-page-admin .wn-table thead { background-color: var(--wn-bg-elevated); }
@@ -123,9 +81,6 @@ body:has(.wn-page-admin) {
 .wn-icon-btn.warning { color: var(--wn-warning); }
 .wn-icon-btn.warning:hover { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); border-color: var(--wn-warning); }
 
-/* ============================================================
-   FILTROS (barra, scoped: .wn-filters es el panel fijo del mapa)
-   ============================================================ */
 .wn-page-admin .wn-filters { position: relative; inset: auto; background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 18px; margin-bottom: 24px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; max-height: none; opacity: 1; width: auto; top: auto; left: auto; bottom: auto; z-index: auto; transition: none; }
 .wn-page-admin .wn-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .wn-filter-label { font-size: 0.72rem; font-weight: 600; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
@@ -138,10 +93,6 @@ body:has(.wn-page-admin) {
 .wn-filter-clear { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted); padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; white-space: nowrap; }
 .wn-filter-clear:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
 
-/* Ajustes finos de la barra de filtros del panel admin:
-   - la lupa se centra dentro del input (el icono vive dentro de .wn-filter-search)
-   - el chevron de los selects se dibuja separado del borde
-   - "Limpiar" se alinea con los cuadros en vez de quedar pegado abajo */
 .wn-page-admin .wn-filter-search { position: relative; width: 100%; }
 .wn-page-admin .wn-filter-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
 .wn-page-admin .wn-filter-select {
@@ -153,16 +104,12 @@ body:has(.wn-page-admin) {
     background-position: right 14px center;
     background-size: 12px 12px;
 }
-/* El margin-bottom:20px de .wn-filter-group viene del panel lateral del mapa;
-   en la barra de filtros admin desalineaba el botón con los cuadros. En desktop
-   se anula y todo se alinea al borde inferior de la celda (mismo centro). */
+
 @media (min-width: 769px) {
     .wn-page-admin .wn-filter-group { margin-bottom: 0; }
     .wn-page-admin .wn-filter-clear { align-self: end; }
 }
 
-/* Results info + tabs (pills, scoped: .wn-tab ya existe en
-   worknet-dashboard.css y worknet-interviews.css con otro diseño) */
 .wn-results-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
 .wn-results-count { font-size: 0.85rem; color: var(--wn-text-muted); }
 .wn-results-count strong { color: var(--wn-text); font-weight: 700; }
@@ -173,9 +120,6 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-tab.danger.active { background-color: var(--wn-danger); border-color: var(--wn-danger); }
 .wn-page-admin .wn-tab .count { background: none; border-radius: 0; padding: 0; font-size: inherit; font-weight: 700; opacity: 0.85; margin: 0; }
 
-/* ============================================================
-   OFERTAS — LISTADO (cards)
-   ============================================================ */
 .wn-page-admin-list .wn-offers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .wn-page-admin-list .wn-offer-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: all 0.2s ease; position: relative; overflow: hidden; }
 .wn-page-admin-list .wn-offer-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--wn-accent); transition: background-color 0.2s ease; }
@@ -223,9 +167,6 @@ body:has(.wn-page-admin) {
 .wn-offer-action.danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger) !important; border-color: var(--wn-danger); }
 .wn-offer-action.icon-only { flex: 0 0 36px; padding: 8px; }
 
-/* ============================================================
-   DETALLE — HERO DEL USUARIO
-   ============================================================ */
 .wn-page-admin-detail .wn-user-hero { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 24px; display: flex; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .wn-user-hero-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--wn-accent), var(--wn-purple)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.75rem; flex-shrink: 0; }
 .wn-user-hero-info { flex: 1; min-width: 200px; }
@@ -233,13 +174,11 @@ body:has(.wn-page-admin) {
 .wn-user-hero-email { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0 0 10px 0; display: flex; align-items: center; gap: 6px; }
 .wn-user-hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* Stats del usuario */
 .wn-user-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .wn-user-stat { background-color: var(--wn-bg-elevated); border: 1px solid var(--wn-border); border-radius: 10px; padding: 14px; text-align: center; transition: all 0.2s ease; }
 .wn-user-stat-value { font-size: 1.35rem; font-weight: 700; color: var(--wn-text); line-height: 1; margin-bottom: 4px; }
 .wn-user-stat-label { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-/* Sección de ofertas (si es empleador) */
 .wn-offers-list { display: flex; flex-direction: column; gap: 8px; }
 .wn-offer-mini { display: flex; align-items: center; gap: 12px; padding: 12px; background-color: var(--wn-bg-elevated); border-radius: 10px; text-decoration: none; color: inherit; transition: background-color 0.2s ease; }
 .wn-offer-mini:hover { background-color: var(--wn-border); color: inherit; }
@@ -251,7 +190,6 @@ body:has(.wn-page-admin) {
 .wn-offer-mini-status.active { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
 .wn-offer-mini-status.paused { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-/* Detalle — hero de la oferta */
 .wn-page-admin-detail .wn-offer-hero { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 24px; display: flex; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .wn-page-admin-detail .wn-offer-hero.status-reported { border-color: rgba(218, 54, 51, 0.4); background-color: rgba(218, 54, 51, 0.03); }
 .wn-offer-hero-logo { width: 88px; height: 88px; border-radius: 16px; background: linear-gradient(135deg, var(--wn-accent), var(--wn-purple)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.75rem; flex-shrink: 0; }
@@ -260,7 +198,6 @@ body:has(.wn-page-admin) {
 .wn-offer-hero-company { font-size: 0.9rem; color: var(--wn-text-muted); margin: 0 0 10px 0; display: flex; align-items: center; gap: 6px; }
 .wn-offer-hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* Alerta de reportes */
 .wn-alert-danger { background-color: rgba(218, 54, 51, 0.08); border: 1px solid rgba(218, 54, 51, 0.3); border-radius: 14px; padding: 18px 20px; margin-bottom: 24px; display: flex; gap: 14px; align-items: flex-start; }
 .wn-alert-danger-icon { width: 44px; height: 44px; border-radius: 10px; background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
 .wn-alert-danger-body { flex: 1; min-width: 0; }
@@ -268,7 +205,6 @@ body:has(.wn-page-admin) {
 .wn-alert-danger-text { font-size: 0.82rem; color: var(--wn-text-muted); margin: 0; line-height: 1.5; }
 .wn-alert-danger-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
-/* Info grid (scoped: .wn-info-card ya existe en worknet-profile.css) */
 .wn-page-admin .wn-info-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 24px; }
 .wn-page-admin .wn-info-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; }
 .wn-page-admin .wn-info-card-header { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid var(--wn-border); margin-bottom: 14px; }
@@ -279,20 +215,17 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-info-value { color: var(--wn-text); font-weight: 500; text-align: right; word-break: break-word; }
 .wn-page-admin .wn-info-value.empty { color: var(--wn-text-muted); font-style: italic; font-weight: 400; }
 
-/* Descripción de la oferta (detalle) */
 .wn-page-admin-detail .wn-offer-description { font-size: 0.88rem; line-height: 1.7; color: var(--wn-text); }
 .wn-page-admin-detail .wn-offer-description p { margin: 0 0 12px 0; }
 .wn-page-admin-detail .wn-offer-description ul { margin: 0 0 12px 0; padding-left: 20px; }
 .wn-page-admin-detail .wn-offer-description li { margin-bottom: 6px; }
 .wn-page-admin-detail .wn-offer-description strong { color: var(--wn-text); font-weight: 600; }
 
-/* Stats de la oferta (detalle: cajitas) */
 .wn-page-admin-detail .wn-offer-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
 .wn-page-admin-detail .wn-offer-stat { background-color: var(--wn-bg-elevated); border: 1px solid var(--wn-border); border-radius: 10px; padding: 14px; text-align: center; display: block; }
 .wn-offer-stat-value { font-size: 1.35rem; font-weight: 700; color: var(--wn-text); line-height: 1; margin-bottom: 4px; }
 .wn-offer-stat-label { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 
-/* Reportes dentro del detalle de oferta */
 .wn-page-admin-detail .wn-reports { display: flex; flex-direction: column; gap: 10px; }
 .wn-report-item { display: flex; gap: 12px; padding: 14px; background-color: var(--wn-bg-elevated); border: 1px solid var(--wn-border); border-radius: 10px; align-items: flex-start; transition: all 0.2s ease; }
 .wn-report-icon { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(218, 54, 51, 0.12); color: var(--wn-danger); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
@@ -302,21 +235,16 @@ body:has(.wn-page-admin) {
 .wn-page-admin-detail .wn-report-meta i { color: var(--wn-danger); }
 .wn-report-description { font-size: 0.78rem; color: var(--wn-text-muted); margin: 6px 0 0 0; line-height: 1.5; }
 
-/* Acciones del admin (sidebar del detalle) */
 .wn-admin-actions { display: flex; flex-direction: column; gap: 8px; }
 .wn-admin-actions .btn-wn-secondary,
 .wn-admin-actions .btn-wn-danger,
 .wn-admin-actions .btn-wn-warning,
 .wn-admin-actions .btn-wn-primary { width: 100%; justify-content: flex-start; }
 
-/* Zona peligrosa */
 .wn-danger-zone { background-color: rgba(218, 54, 51, 0.05); border: 1px solid rgba(218, 54, 51, 0.3); border-radius: 14px; padding: 20px; margin-top: 24px; }
 .wn-danger-zone-header { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; color: var(--wn-danger); padding-bottom: 12px; border-bottom: 1px solid rgba(218, 54, 51, 0.2); margin-bottom: 14px; }
 .wn-danger-zone p { font-size: 0.82rem; color: var(--wn-text-muted); margin: 0 0 14px 0; line-height: 1.5; }
 
-/* ============================================================
-   REPORTES (listado)
-   ============================================================ */
 .wn-page-admin-reports .wn-filters { grid-template-columns: 2fr 1fr 1fr auto; }
 .wn-reports-list { display: flex; flex-direction: column; gap: 14px; }
 .wn-report-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: all 0.2s ease; position: relative; overflow: hidden; }
@@ -348,8 +276,6 @@ body:has(.wn-page-admin) {
 .wn-report-badge.archived { background-color: rgba(139, 148, 158, 0.15); color: var(--wn-text-muted); }
 .wn-report-badge.sanction { background-color: rgba(210, 153, 34, 0.15); color: var(--wn-warning); }
 
-/* wn-report-body / wn-report-meta difieren entre detalle y listado:
-   el listado usa cajita con padding; se scopea. */
 .wn-page-admin-reports .wn-report-body { font-size: 0.85rem; line-height: 1.55; color: var(--wn-text); padding: 12px 14px; background-color: var(--wn-bg-elevated); border-radius: 10px; flex: 1; min-width: 0; }
 .wn-page-admin-reports .wn-report-body strong { color: var(--wn-text); font-weight: 600; }
 
@@ -371,17 +297,11 @@ body:has(.wn-page-admin) {
 .wn-report-action.warning { background-color: transparent; color: var(--wn-warning) !important; border: 1px solid rgba(210, 153, 34, 0.4); }
 .wn-report-action.warning:hover { background-color: rgba(210, 153, 34, 0.15); border-color: var(--wn-warning); }
 
-/* ============================================================
-   EMPTY STATE (scoped: .wn-empty ya existe en otros módulos)
-   ============================================================ */
 .wn-page-admin .wn-empty { padding: 60px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; background-color: var(--wn-bg-dark); border: 1px dashed var(--wn-border); border-radius: 14px; }
 .wn-empty-icon { width: 72px; height: 72px; border-radius: 50%; background-color: var(--wn-bg-elevated); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--wn-text-muted); }
 .wn-page-admin .wn-empty h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
 .wn-page-admin .wn-empty p { color: var(--wn-text-muted); font-size: 0.85rem; margin: 0; max-width: 400px; }
 
-/* ============================================================
-   PAGINACIÓN
-   ============================================================ */
 .wn-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
 .wn-pagination-info { font-size: 0.8rem; color: var(--wn-text-muted); }
 .wn-pagination-info strong { color: var(--wn-text); }
@@ -391,9 +311,6 @@ body:has(.wn-page-admin) {
 .wn-page-btn.active { background-color: var(--wn-accent); border-color: var(--wn-accent); color: white; }
 .wn-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* ============================================================
-   MODAL CONFIRMAR ACCIÓN (scoped: .wn-modal es el popup del mapa)
-   ============================================================ */
 .wn-page-admin .wn-modal-backdrop, .wn-page-admin.wn-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; }
 .wn-page-admin .wn-modal-backdrop.show, .wn-page-admin.wn-modal-backdrop.show { display: flex; }
 .wn-page-admin .wn-modal { position: relative; inset: auto; transform: none; background-color: var(--wn-bg-panel); background-image: none; border: 1px solid var(--wn-border); border-radius: 16px; padding: 28px; max-width: 460px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 18px; animation: wnAdminModalIn 0.2s ease; }
@@ -404,7 +321,6 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-modal p { font-size: 0.85rem; color: var(--wn-text-muted); margin: 0; line-height: 1.55; }
 .wn-page-admin .wn-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
-/* MODAL DE SANCIÓN AL RESOLVER REPORTES */
 .wn-page-admin .wn-sanction-modal { max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto; }
 .wn-page-admin .wn-sanction-modal .wn-modal-icon { margin: 0 auto; }
 .wn-sanction-head { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
@@ -422,10 +338,6 @@ body:has(.wn-page-admin) {
 .wn-page-admin .wn-sanction-days .wn-filter-select { width: 100%; }
 .wn-page-admin .wn-sanction-modal .wn-modal-actions { justify-content: center; }
 
-/* ============================================================
-   RESPONSIVE (solo lo propio del admin; .wn-main base está en
-   worknet-dashboard.css)
-   ============================================================ */
 @media (max-width: 1200px) {
     .wn-page-admin .wn-filters { grid-template-columns: 1fr 1fr 1fr; }
     .wn-page-admin .wn-filters .wn-filter-group:first-child { grid-column: 1 / -1; }
@@ -433,8 +345,7 @@ body:has(.wn-page-admin) {
     .wn-page-admin-reports .wn-filters { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (max-width: 992px) {
-    /* Dock inferior garantizado en el panel admin: misma navegación que
-       el resto de módulos, sin depender del orden de cascada de otros CSS. */
+
     body:has(.wn-page-admin) .wn-navbar {
         position: fixed;
         top: auto;
@@ -446,11 +357,9 @@ body:has(.wn-page-admin) {
     }
     .wn-page-admin .wn-info-grid { grid-template-columns: 1fr; }
     .wn-role-grid { grid-template-columns: 1fr; }
-    /* La regla base .wn-page-admin .wn-widgets-grid (1.3fr 1fr) gana sobre
-       la del módulo dashboard; en móvil debe ser una sola columna. */
+
     .wn-page-admin .wn-widgets-grid { grid-template-columns: 1fr; }
-    /* Sin esto el widget (grid item con min-width:auto) toma el ancho
-       mínimo de su tabla (760px) y desborda toda la página. */
+
     .wn-page-admin .wn-widget { min-width: 0; }
 }
 @media (max-width: 768px) {
@@ -459,8 +368,7 @@ body:has(.wn-page-admin) {
     .wn-page-admin .wn-filters .wn-filter-clear { grid-column: auto; justify-self: stretch; }
     .wn-page-admin .wn-header { flex-direction: column; align-items: stretch; }
     .wn-page-admin .wn-header-actions { width: 100%; }
-    /* specificity: empatar .wn-page-admin .wn-table-wrap de la línea 101
-       para que el overflow-x: auto gane sobre su overflow: hidden. */
+
     .wn-page-admin .wn-table-wrap { overflow-x: auto; }
     .wn-page-admin .wn-table { min-width: 760px; }
     .wn-page-admin-list .wn-offers-grid { grid-template-columns: 1fr; }

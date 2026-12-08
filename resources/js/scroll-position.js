@@ -1,9 +1,3 @@
-// ============================================
-// Posición de scroll al guardar en modales
-// Los formularios hacen POST + redirect back; sin esto
-// la página vuelve siempre arriba.
-// ============================================
-
 (function () {
     const pathname = window.location.pathname;
     const scrollKey = 'wn-scroll:' + pathname;
@@ -13,7 +7,7 @@
         try {
             window.sessionStorage.setItem(scrollKey, String(window.scrollY || 0));
         } catch (_) {
-            // sessionStorage puede no estar disponible; no es crítico.
+
         }
     }
 
@@ -22,7 +16,7 @@
         try {
             window.sessionStorage.setItem(restoreKey, '1');
         } catch (_) {
-            // ídem.
+
         }
     }
 
@@ -36,8 +30,6 @@
             const y = Number.parseInt(guardado, 10);
             if (!Number.isFinite(y)) return;
 
-            // El navegador fija el scroll en 0 justo después de load;
-            // aplicamos la posición apenas después para que no la sobrescriba.
             window.setTimeout(() => {
                 const raiz = document.documentElement;
                 const previo = raiz.style.scrollBehavior;
@@ -46,7 +38,7 @@
                 raiz.style.scrollBehavior = previo;
             }, 100);
         } catch (_) {
-            // ídem.
+
         }
     }
 
@@ -54,7 +46,6 @@
         window.history.scrollRestoration = 'manual';
     }
 
-    // Capture phase: alcanza también formularios dentro de modales.
     document.addEventListener('submit', marcarRestauracion, true);
 
     if (document.readyState === 'complete') {

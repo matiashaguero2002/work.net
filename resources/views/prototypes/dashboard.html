@@ -54,7 +54,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -158,7 +157,6 @@
         .wn-user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
         .wn-user-role { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: capitalize; }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px;
@@ -176,7 +174,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER */
         .wn-header {
             display: flex;
             justify-content: space-between;
@@ -198,7 +195,6 @@
         }
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
 
-        /* STATS */
         .wn-stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -236,7 +232,6 @@
             font-weight: 500;
         }
 
-        /* SECCIONES */
         .wn-section { margin-bottom: 32px; }
         .wn-section:last-child { margin-bottom: 0; }
 
@@ -259,7 +254,6 @@
         }
         .wn-link:hover { color: var(--wn-accent-hover); text-decoration: underline; }
 
-        /* OFERTAS GRID */
         .wn-offers-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -328,7 +322,6 @@
             display: flex; align-items: center; gap: 5px;
         }
 
-        /* ✅ NUEVO: Botón "Ver en mapa" dentro de la card */
         .wn-offer-map-btn {
             display: inline-flex;
             align-items: center;
@@ -351,7 +344,6 @@
         }
         .wn-offer-map-btn i { font-size: 0.8rem; }
 
-        /* POSTULACIONES */
         .wn-applications { display: flex; flex-direction: column; gap: 10px; }
         .wn-application-item {
             display: flex; align-items: center; gap: 14px;
@@ -393,7 +385,6 @@
         .wn-status-accepted { background-color: rgba(35, 134, 54, 0.15); color: var(--wn-success); }
         .wn-status-rejected { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); }
 
-        /* WIDGETS */
         .wn-widgets-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -414,7 +405,6 @@
         }
         .wn-widget-header i { color: var(--wn-accent); font-size: 1.1rem; }
 
-        /* Perfil progreso */
         .wn-profile-progress { display: flex; flex-direction: column; gap: 12px; }
         .wn-progress-info {
             display: flex; justify-content: space-between; align-items: center;
@@ -445,7 +435,6 @@
         .wn-profile-checklist li.done i { color: var(--wn-success); }
         .wn-profile-checklist li.pending i { color: var(--wn-text-muted); opacity: 0.5; }
 
-        /* Entrevistas */
         .wn-interview-item {
             display: flex; gap: 12px;
             padding: 12px;
@@ -475,7 +464,6 @@
         }
         .wn-interview-meta i { color: var(--wn-accent); }
 
-        /* Guardadas */
         .wn-saved-list { display: flex; flex-direction: column; gap: 8px; }
         .wn-saved-item {
             display: flex; align-items: center; gap: 10px;
@@ -508,7 +496,6 @@
             color: var(--wn-danger);
         }
 
-        /* Botones */
         .btn-wn-primary {
             background-color: var(--wn-accent);
             border: none; color: #ffffff !important;
@@ -544,7 +531,6 @@
             border-color: var(--wn-text-muted);
         }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -596,7 +582,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -658,10 +643,8 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
-        <!-- HEADER (sin botones, sin emoji) -->
         <header class="wn-header">
             <div class="wn-header-left">
                 <h1>¡Hola, Juan!</h1>
@@ -669,7 +652,6 @@
             </div>
         </header>
 
-        <!-- STATS -->
         <section class="wn-stats">
             <div class="wn-stat-card">
                 <div class="wn-stat-icon"><i class="bi bi-file-earmark-text"></i></div>
@@ -701,7 +683,6 @@
             </div>
         </section>
 
-        <!-- OFERTAS RECOMENDADAS -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -714,7 +695,7 @@
             </div>
 
             <div class="wn-offers-grid">
-                <!-- Card 1 -->
+
                 <article class="wn-offer-card">
                     <span class="wn-offer-badge-new">Nueva</span>
                     <div class="wn-offer-card-header">
@@ -740,7 +721,6 @@
                     </div>
                 </article>
 
-                <!-- Card 2 -->
                 <article class="wn-offer-card">
                     <div class="wn-offer-card-header">
                         <div class="wn-offer-logo">DC</div>
@@ -765,7 +745,6 @@
                     </div>
                 </article>
 
-                <!-- Card 3 -->
                 <article class="wn-offer-card">
                     <div class="wn-offer-card-header">
                         <div class="wn-offer-logo">BR</div>
@@ -790,7 +769,6 @@
                     </div>
                 </article>
 
-                <!-- Card 4 -->
                 <article class="wn-offer-card">
                     <div class="wn-offer-card-header">
                         <div class="wn-offer-logo">AF</div>
@@ -817,7 +795,6 @@
             </div>
         </section>
 
-        <!-- POSTULACIONES RECIENTES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -876,10 +853,8 @@
             </div>
         </section>
 
-        <!-- WIDGETS -->
         <div class="wn-widgets-grid">
 
-            <!-- Perfil completado -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-person-badge"></i>
@@ -909,7 +884,6 @@
                 </a>
             </div>
 
-            <!-- Próximas entrevistas -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-calendar-event"></i>
@@ -954,7 +928,6 @@
             </div>
         </div>
 
-        <!-- OFERTAS GUARDADAS -->
         <section class="wn-section" style="margin-top: 32px;">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">

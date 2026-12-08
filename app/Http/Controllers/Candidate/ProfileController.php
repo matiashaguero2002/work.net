@@ -21,10 +21,7 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Perfil del candidato con datos REALES de la BD
-     * (usuario + candidato + experiencia/titulos/aptitudes/idiomas/CV).
-     */
+
     public function index(): View
     {
         $usuario = Auth::user();
@@ -32,7 +29,6 @@ class ProfileController extends Controller
 
         $perfil = $candidato->perfil;
 
-        // Datos personales: solo los campos que existen en la BD.
         $profile = [
             'name' => $usuario->nombre,
             'initials' => SavedOfferController::initials($usuario->nombre ?? ''),
@@ -51,7 +47,6 @@ class ProfileController extends Controller
             'about' => $perfil,
         ];
 
-        // Experiencia laboral (BD).
         $experiences = Experiencia::query()
             ->where('id_candidato', $candidato->id_candidato)
             ->orderByDesc('fecha_inicio')
@@ -70,7 +65,6 @@ class ProfileController extends Controller
                 'rawUbicacion' => $e->ubicacion,
             ])->all();
 
-        // Formación académica (tabla titulo).
         $educations = Titulo::query()
             ->where('id_candidato', $candidato->id_candidato)
             ->orderByDesc('fecha_inicio')
@@ -87,7 +81,6 @@ class ProfileController extends Controller
                 'rawCertificado' => $t->certificado,
             ])->all();
 
-        // Habilidades (pivote candidato_aptitud + catálogo aptitud).
         $skills = $candidato->aptitudes()
             ->orderBy('id_aptitud')
             ->get()
@@ -97,7 +90,6 @@ class ProfileController extends Controller
                 'level' => $a->pivot->nivel ?: 'Intermedio',
             ])->all();
 
-        // Idiomas (pivote candidato_idioma + catálogos).
         $languages = DB::table('candidato_idioma')
             ->join('idioma', 'idioma.id_idioma', '=', 'candidato_idioma.id_idioma')
             ->leftJoin('nivel_idioma', 'nivel_idioma.id_nivel', '=', 'candidato_idioma.id_nivel')
@@ -114,10 +106,8 @@ class ProfileController extends Controller
                 'level' => $row->level ?? 'Por confirmar',
             ])->all();
 
-        // Cursos (tables curso; aún sin sección propia, se computan en completitud).
         $cursosCount = Curso::query()->where('id_candidato', $candidato->id_candidato)->count();
 
-        // CV real.
         $cv = null;
         if ($candidato->cv && Storage::disk('public')->exists($candidato->cv)) {
             $cv = [
@@ -129,12 +119,11 @@ class ProfileController extends Controller
                 'size' => $this->tamanoLegible(Storage::disk('public')->size($candidato->cv)),
             ];
         } elseif ($candidato->cv) {
-            // Referencia huérfana: se limpia al vuelo.
+
             $candidato->cv = null;
             $candidato->save();
         }
 
-        // Catálogos para los modales.
         $nivelesIdioma = NivelIdioma::query()->orderBy('orden')->get();
         $estadosLaborales = ['Buscando oportunidades', 'Estudiando', 'Trabajando', 'Independiente', 'Sin actividad'];
         $generos = ['Femenino', 'Masculino', 'Otro', 'Prefiero no decir'];
@@ -142,15 +131,11 @@ class ProfileController extends Controller
 
         $progress = static::progresoPerfil($candidato, $cursosCount);
 
-        return view('candidate.profile', compact(
+        return view('candidato.profile', compact(
             'profile', 'experiences', 'educations', 'skills', 'languages',
             'cv', 'progress', 'nivelesIdioma', 'estadosLaborales', 'generos', 'nivelesAptitud'
         ));
     }
-
-    // ============================================
-    // Datos personales
-    // ============================================
 
     public function update(Request $request): RedirectResponse
     {
@@ -199,10 +184,6 @@ class ProfileController extends Controller
         return back()->with('success', 'Perfil actualizado correctamente.');
     }
 
-    // ============================================
-    // Situación laboral (solo esos 3 campos)
-    // ============================================
-
     public function situacionUpdate(Request $request): RedirectResponse
     {
         $candidato = Auth::user()->candidato;
@@ -232,10 +213,6 @@ class ProfileController extends Controller
 
         return back()->with('success', 'Situación laboral actualizada correctamente.');
     }
-
-    // ============================================
-    // Experiencia laboral (experiencia)
-    // ============================================
 
     public function experienciaStore(Request $request): RedirectResponse
     {
@@ -308,7 +285,6 @@ class ProfileController extends Controller
             'ubicacion' => ['nullable', 'string', 'max:120'],
         ]);
 
-        // Si marca "actual", se ignora fecha_fin (y viceversa).
         if ($request->boolean('actual')) {
             $validated['fecha_fin'] = null;
         } elseif (! $validated['fecha_fin']) {
@@ -325,10 +301,6 @@ class ProfileController extends Controller
             'ubicacion' => $validated['ubicacion'],
         ];
     }
-
-    // ============================================
-    // Formación académica (titulo)
-    // ============================================
 
     public function tituloStore(Request $request): RedirectResponse
     {
@@ -409,10 +381,6 @@ class ProfileController extends Controller
         ];
     }
 
-    // ============================================
-    // Habilidades (candidato_aptitud + catálogo)
-    // ============================================
-
     public function habilidadStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -424,7 +392,6 @@ class ProfileController extends Controller
 
         $habilidad = ucfirst(mb_strtolower(trim($validated['habilidad'])));
 
-        // Catálogo de aptitudes: se reutiliza aunque cambien mayúsculas o acentos.
         $aptitud = static::buscarAptitud($habilidad);
 
         if (! $aptitud) {
@@ -435,7 +402,7 @@ class ProfileController extends Controller
                     'activo' => true,
                 ]);
             } catch (UniqueConstraintViolationException $e) {
-                // Otro proceso la creó al mismo tiempo: la buscamos de nuevo.
+
                 $aptitud = static::buscarAptitud($habilidad);
                 if (! $aptitud) {
                     throw $e;
@@ -487,10 +454,6 @@ class ProfileController extends Controller
         return back()->with('success', 'Habilidad eliminada correctamente.');
     }
 
-    // ============================================
-    // Idiomas (candidato_idioma + catálogos)
-    // ============================================
-
     public function idiomaStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -502,9 +465,6 @@ class ProfileController extends Controller
 
         $nombreIdioma = ucfirst(mb_strtolower(trim($validated['idioma'])));
 
-        // Reutilizamos el idioma del catálogo aunque se escriba con otra
-        // mayúscula o sin acento (Guaraní / Guarani). Así se puede borrar y
-        // volver a agregar sin duplicados ni errores de PK.
         $idioma = static::buscarIdioma($nombreIdioma);
 
         if (! $idioma) {
@@ -554,10 +514,6 @@ class ProfileController extends Controller
         return back()->with('success', 'Idioma eliminado correctamente.');
     }
 
-    // ============================================
-    // CV
-    // ============================================
-
     public function cvStore(Request $request): RedirectResponse
     {
         $request->validate([
@@ -566,7 +522,6 @@ class ProfileController extends Controller
 
         $candidato = Auth::user()->candidato;
 
-        // Elimina el archivo anterior si existía.
         if ($candidato->cv) {
             Storage::disk('public')->delete($candidato->cv);
         }
@@ -611,10 +566,6 @@ class ProfileController extends Controller
         return Storage::disk('public')->download($candidato->cv);
     }
 
-    /**
-     * Normaliza un nombre de catálogo: minúsculas y sin acentos.
-     * Sirve para reutilizar "Guaraní" aunque se escriba "Guarani".
-     */
     private static function normalizarCatalogo(string $texto): string
     {
         $texto = mb_strtolower(trim($texto));
@@ -647,10 +598,6 @@ class ProfileController extends Controller
         );
     }
 
-    // ============================================
-    // Helpers
-    // ============================================
-
     private function periodoLabel(?string $inicio, ?string $fin, bool $actual): string
     {
         $formato = 'M Y';
@@ -665,10 +612,6 @@ class ProfileController extends Controller
         return number_format($bytes / 1024, 0) . ' KB';
     }
 
-    /**
-     * Completitud del perfil (misma fórmula en dashboard y perfil).
-     * Se recalcula con datos reales de la BD.
-     */
     public static function progresoPerfil(?Candidato $candidato, int $cursosCount = 0): array
     {
         if (! $candidato) {

@@ -48,7 +48,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR (mismo patrón, con badge admin) */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -109,11 +108,9 @@
         .wn-user-dropdown-item i { font-size: 0.95rem; flex-shrink: 0; }
         .wn-user-dropdown-divider { height: 1px; background-color: var(--wn-border); margin: 6px 0; }
 
-        /* MAIN */
         .wn-main { margin-left: calc(var(--wn-navbar-width) + 32px); margin-right: 16px; margin-top: 16px; margin-bottom: 16px; padding: 32px 40px; min-height: calc(100vh - 32px); background-color: var(--wn-bg-panel); border: 1px solid var(--wn-border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); position: relative; z-index: 1; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
         body.navbar-collapsed .wn-main { margin-left: calc(var(--wn-navbar-width-mini) + 32px); }
 
-        /* HEADER */
         .wn-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--wn-border); flex-wrap: wrap; }
         .wn-header-left h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
         .wn-header-left h1 .wn-admin-badge { font-size: 0.65rem; padding: 3px 8px; background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
@@ -121,13 +118,11 @@
         .wn-header-left p strong { color: var(--wn-text); font-weight: 600; }
         .wn-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-        /* Botones */
         .btn-wn-primary { background-color: var(--wn-accent); border: none; color: #ffffff !important; font-weight: 600; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-primary:hover { background-color: var(--wn-accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31, 111, 235, 0.35); color: #ffffff !important; }
         .btn-wn-secondary { background-color: transparent; border: 1px solid var(--wn-border); color: var(--wn-text-muted) !important; font-weight: 500; padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; white-space: nowrap; }
         .btn-wn-secondary:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text) !important; border-color: var(--wn-text-muted); }
 
-        /* STATS */
         .wn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
         .wn-stat-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; transition: all 0.2s ease; }
         .wn-stat-card:hover { border-color: var(--wn-accent); transform: translateY(-2px); }
@@ -140,7 +135,6 @@
         .wn-stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1; margin-bottom: 4px; letter-spacing: -0.5px; }
         .wn-stat-label { font-size: 0.75rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
 
-        /* SECCIONES */
         .wn-section { margin-bottom: 32px; }
         .wn-section:last-child { margin-bottom: 0; }
         .wn-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
@@ -149,7 +143,6 @@
         .wn-link { color: var(--wn-accent); text-decoration: none; font-weight: 500; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; transition: color 0.2s ease; }
         .wn-link:hover { color: var(--wn-accent-hover); text-decoration: underline; }
 
-        /* Stats mini grid (por rol) */
         .wn-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
         .wn-role-card { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: all 0.2s ease; }
         .wn-role-card:hover { border-color: var(--wn-accent); transform: translateY(-2px); }
@@ -161,7 +154,6 @@
         .wn-role-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -1px; line-height: 1; }
         .wn-role-label { font-size: 0.75rem; color: var(--wn-text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
 
-        /* Tabla de usuarios recientes */
         .wn-table-wrap { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; overflow: hidden; }
         .wn-table { width: 100%; border-collapse: collapse; }
         .wn-table thead { background-color: var(--wn-bg-elevated); }
@@ -187,7 +179,6 @@
         .wn-icon-btn:hover { background-color: var(--wn-bg-elevated); color: var(--wn-text); }
         .wn-icon-btn.danger:hover { background-color: rgba(218, 54, 51, 0.15); color: var(--wn-danger); border-color: var(--wn-danger); }
 
-        /* Feed de actividad */
         .wn-activity { display: flex; flex-direction: column; gap: 12px; }
         .wn-activity-item { display: flex; gap: 12px; padding: 12px; background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 10px; align-items: flex-start; }
         .wn-activity-icon { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(31, 111, 235, 0.12); color: var(--wn-accent); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
@@ -198,13 +189,11 @@
         .wn-activity-text strong { color: var(--wn-text); font-weight: 600; }
         .wn-activity-time { font-size: 0.72rem; color: var(--wn-text-muted); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
 
-        /* Widgets grid */
         .wn-widgets-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
         .wn-widget { background-color: var(--wn-bg-dark); border: 1px solid var(--wn-border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
         .wn-widget-header { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid var(--wn-border); }
         .wn-widget-header i { color: var(--wn-accent); font-size: 1.1rem; }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -248,7 +237,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR ADMIN -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -291,7 +279,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -309,7 +296,6 @@
             </div>
         </header>
 
-        <!-- STATS -->
         <section class="wn-stats" aria-label="Resumen general">
             <div class="wn-stat-card">
                 <div class="wn-stat-icon"><i class="bi bi-people-fill"></i></div>
@@ -341,7 +327,6 @@
             </div>
         </section>
 
-        <!-- DISTRIBUCIÓN POR ROL -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -377,10 +362,8 @@
             </div>
         </section>
 
-        <!-- WIDGETS: ÚLTIMOS USUARIOS + ACTIVIDAD -->
         <div class="wn-widgets-grid">
 
-            <!-- Últimos usuarios registrados -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-person-plus-fill"></i>
@@ -471,7 +454,6 @@
                 </a>
             </div>
 
-            <!-- Actividad reciente -->
             <div class="wn-widget">
                 <div class="wn-widget-header">
                     <i class="bi bi-activity"></i>

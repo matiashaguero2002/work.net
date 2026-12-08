@@ -1,6 +1,3 @@
-{{-- ============================================================
-     MANUAL — ROL CANDIDATO
-     ============================================================ --}}
 <section class="wn-manual-panel"
          data-manual-panel="candidato"
          id="manual-panel-candidato"
@@ -8,7 +5,6 @@
          aria-labelledby="manual-tab-candidato"
          @if($defaultRole !== 'candidato') hidden @endif>
 
-    {{-- 01. PANEL DE INICIO --}}
     <section class="wn-manual-section" id="cand-inicio">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">01</span>
@@ -75,7 +71,6 @@
         </div>
     </section>
 
-    {{-- 02. MAPA --}}
     <section class="wn-manual-section" id="cand-mapa">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">02</span>
@@ -145,7 +140,6 @@
         </div>
     </section>
 
-    {{-- 03. DETALLE DE OFERTA --}}
     <section class="wn-manual-section" id="cand-oferta">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">03</span>
@@ -215,7 +209,6 @@
         </div>
     </section>
 
-    {{-- 04. GUARDADAS --}}
     <section class="wn-manual-section" id="cand-guardadas">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">04</span>
@@ -284,7 +277,6 @@
         </div>
     </section>
 
-    {{-- 05. POSTULACIONES --}}
     <section class="wn-manual-section" id="cand-postulaciones">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">05</span>
@@ -373,7 +365,6 @@
         </div>
     </section>
 
-    {{-- 06. ENTREVISTAS --}}
     <section class="wn-manual-section" id="cand-entrevistas">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">06</span>
@@ -459,7 +450,6 @@
         </div>
     </section>
 
-    {{-- 07. PERFIL --}}
     <section class="wn-manual-section" id="cand-perfil">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">07</span>
@@ -542,7 +532,6 @@
         </div>
     </section>
 
-    {{-- 08. NOTIFICACIONES --}}
     <section class="wn-manual-section" id="cand-notificaciones">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">08</span>
@@ -587,7 +576,6 @@
         </div>
     </section>
 
-    {{-- 09. EMPRESA --}}
     <section class="wn-manual-section" id="cand-empresa">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">09</span>
@@ -627,7 +615,6 @@
         </figure>
     </section>
 
-    {{-- 10. MENÚ Y AYUDA --}}
     <section class="wn-manual-section" id="cand-menu">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">10</span>
@@ -674,7 +661,6 @@
         </div>
     </section>
 
-    {{-- 11. FAQ --}}
     <section class="wn-manual-section wn-manual-faq" id="cand-faq">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step"><i class="bi bi-question-lg"></i></span>

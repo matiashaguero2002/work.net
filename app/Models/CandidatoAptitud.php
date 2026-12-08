@@ -9,7 +9,6 @@ class CandidatoAptitud extends Model
 {
     use HasFactory;
 
-    // Tabla pivote con PK compuesta (id_candidato + id_aptitud)
     protected $table = 'candidato_aptitud';
 
     public $timestamps = false;

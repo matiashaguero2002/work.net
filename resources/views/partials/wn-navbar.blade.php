@@ -1,19 +1,19 @@
 @php
-    // Determinar el rol del usuario
+
     if (auth()->check()) {
-        // Hay sesión real → usar el rol del usuario
+
         $role = auth()->user()->rol;
     } elseif (request()->routeIs('employer.*')) {
-        // No hay sesión pero estamos en ruta de empleador → modo demo
+
         $role = 'empleador';
     } elseif (request()->routeIs('admin.*')) {
-        // No hay sesión pero estamos en ruta de admin → modo demo
+
         $role = 'admin';
     } elseif (request()->routeIs('candidate.*')) {
-        // No hay sesión pero estamos en ruta de candidato → modo demo
+
         $role = 'candidato';
     } else {
-        // Fallback general
+
         $role = 'candidato';
     }
 @endphp
@@ -35,9 +35,7 @@
 
     <ul class="wn-navbar-menu">
         @if($role === 'candidato')
-            {{-- ============================================
-                 CARA 1: MENÚ DEL CANDIDATO
-                 ============================================ --}}
+
             <li>
                 <a href="{{ route('candidate.dashboard') }}" class="{{ request()->routeIs('candidate.dashboard') ? 'active' : '' }}" title="Inicio">
                     <i class="bi bi-house-door"></i> <span>Inicio</span>
@@ -70,9 +68,7 @@
             </li>
 
         @elseif($role === 'empleador')
-            {{-- ============================================
-                 CARA 2: MENÚ DEL EMPLEADOR
-                 ============================================ --}}
+
             <li>
                 <a href="{{ route('employer.dashboard') }}" class="{{ request()->routeIs('employer.dashboard') ? 'active' : '' }}" title="Inicio">
                     <i class="bi bi-house-door"></i> <span>Inicio</span>
@@ -100,9 +96,7 @@
             </li>
 
         @elseif($role === 'admin')
-            {{-- ============================================
-                 CARA 3: MENÚ DEL ADMINISTRADOR
-                 ============================================ --}}
+
             <li>
                 <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Panel">
                     <i class="bi bi-speedometer2"></i> <span>Panel</span>
@@ -120,14 +114,13 @@
             </li>
             <li>
                 <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="Reportes">
-                    <i class="bi bi-flag"></i> <span>Reportes</span> <span class="badge bg-danger" style="font-size:0.65rem;">2</span>
+                    <i class="bi bi-flag"></i> <span>Reportes</span>
+                    @php $reportesPendientesNav = \App\Models\Reporte::where('estado', 'pendiente')->count(); @endphp
+                    <span class="badge bg-danger {{ $reportesPendientesNav === 0 ? 'd-none' : '' }}" data-reports-badge style="font-size:0.65rem;">{{ $reportesPendientesNav }}</span>
                 </a>
             </li>
         @endif
 
-        {{-- ============================================
-             NOTIFICACIONES (común a candidato y empleador)
-             ============================================ --}}
         @if($role !== 'admin')
         <li>
             @if($role === 'empleador')
@@ -144,7 +137,7 @@
     </ul>
 
     @php
-        // Datos del usuario para el footer
+
         if ($role === 'admin') {
             $userName = 'Admin General';
             $userEmail = 'admin@work.net';
@@ -156,7 +149,6 @@
             $userEmail = 'juan.perez@email.com';
         }
 
-        // Si hay sesión real, mostrar los datos del usuario autenticado
         if (auth()->check()) {
             $authUser = auth()->user();
             $userEmail = $authUser->email;
@@ -171,7 +163,6 @@
             }
         }
 
-        // Iniciales a partir del nombre
         $parts = preg_split('/\s+/u', trim($userName));
         $userInitials = strtoupper(
             mb_substr($parts[0] ?? 'W', 0, 1) . mb_substr($parts[1] ?? 'N', 0, 1)

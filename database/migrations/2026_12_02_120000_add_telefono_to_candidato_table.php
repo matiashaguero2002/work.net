@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Teléfono de contacto del candidato.
-     * Nullable para no afectar los perfiles existentes.
-     */
+
     public function up(): void
     {
         Schema::table('candidato', function (Blueprint $table) {

@@ -15,11 +15,7 @@ use Illuminate\View\View;
 
 class SavedOfferController extends Controller
 {
-    /**
-     * Muestra las ofertas guardadas del candidato (RF-08).
-     * Los datos vienen de la base de datos (oferta_guardada ->
-     * oferta -> empleador/ubicacion/catálogos).
-     */
+
     public function index(): View
     {
         $candidato = auth()->user()?->candidato;
@@ -35,7 +31,7 @@ class SavedOfferController extends Controller
             foreach ($guardadas as $guardada) {
                 $oferta = $guardada->oferta;
                 if (! $oferta) {
-                    continue; // oferta eliminada (CASCADE la quita igual)
+                    continue;
                 }
 
                 $savedOffers[] = [
@@ -64,7 +60,6 @@ class SavedOfferController extends Controller
             }
         }
 
-        // ¿Dónde ya está postulado? Para el botón Postularme/Retirar.
         $postulatedIds = [];
         if ($candidato) {
             $postulatedIds = \App\Models\Postulacion::query()
@@ -74,13 +69,9 @@ class SavedOfferController extends Controller
                 ->all();
         }
 
-        return view('candidate.saved', compact('savedOffers', 'postulatedIds'));
+        return view('candidato.saved', compact('savedOffers', 'postulatedIds'));
     }
 
-    /**
-     * Guarda una oferta (POST, AJAX desde el modal del mapa).
-     * Idempotente: la clave única (id_candidato, id_oferta) evita duplicados.
-     */
     public function store(Request $request, int $idOferta): JsonResponse
     {
         $candidato = auth()->user()?->candidato;
@@ -104,8 +95,7 @@ class SavedOfferController extends Controller
             'id_candidato' => $candidato->id_candidato,
             'id_oferta' => $oferta->id_oferta,
         ], [
-            // Explícito: evita que el default NOW() de Postgres
-            // (hora local del servidor) desalinee con Carbon (UTC).
+
             'fecha_guardado' => now(),
         ]);
         $this->auditar('guardar_oferta', 'oferta_guardada', (int) $guardada->id_oferta_guardada, null, [
@@ -119,11 +109,6 @@ class SavedOfferController extends Controller
         ]);
     }
 
-    /**
-     * Quita una oferta de guardadas (DELETE).
-     * - AJAX (mapa): responde JSON con el nuevo estado.
-     * - Formulario (página Guardadas): redirige hacia atrás.
-     */
     public function destroy(Request $request, int $idOferta): JsonResponse|RedirectResponse
     {
         $candidato = auth()->user()?->candidato;
@@ -156,12 +141,6 @@ class SavedOfferController extends Controller
         return redirect()->route('candidate.saved.index');
     }
 
-    // ============================================
-    // Helpers de presentación (existentes para que las
-    // tarjetas sigan con el formato del prototipo)
-    // ============================================
-
-    /** "Concesionaria San Miguel" -> "CS" (iniciales para el logo). */
     public static function initials(string $nombre): string
     {
         $palabras = preg_split('/\s+/', trim($nombre)) ?: [];
@@ -176,7 +155,6 @@ class SavedOfferController extends Controller
         return $iniciales !== '' ? $iniciales : Str::substr($nombre, 0, 1);
     }
 
-    /** Ubicación para el badge: ciudad + comuna si difiere. */
     public static function locationLabel($oferta): string
     {
         $ubicacion = $oferta->ubicacion;
@@ -184,7 +162,6 @@ class SavedOfferController extends Controller
         return $ubicacion?->ciudad ?? '—';
     }
 
-    /** Remuneración tipo prototipo: "Gs. 7 - 9M" / "Gs. 9 - 12M" / "A convenir". */
     public static function salaryLabel($oferta): string
     {
         if (! $oferta->mostrar_remuneracion || (! $oferta->remuneracion_min && ! $oferta->remuneracion_max)) {
@@ -197,7 +174,6 @@ class SavedOfferController extends Controller
             return 'Gs. ' . $fmt($oferta->remuneracion_min) . ' - ' . $fmt($oferta->remuneracion_max) . 'M';
         }
 
-        // Solo un extremo definido
         $solo = $oferta->remuneracion_min ?: $oferta->remuneracion_max;
 
         return 'Gs. ' . number_format($solo, 0, '', '.');

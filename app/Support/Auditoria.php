@@ -6,10 +6,6 @@ use App\Models\Auditoria as RegistroAuditoria;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request as RequestFacade;
 
-/**
- * Escribe el log de auditoría: quién hizo qué, sobre qué registro y cuándo.
- * Nunca interrumpe la acción principal si el registro falla.
- */
 class Auditoria
 {
     public static function registrar(

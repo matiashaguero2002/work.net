@@ -53,7 +53,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -136,7 +135,6 @@
             font-size: 0.6rem; padding: 2px 5px;
         }
 
-        /* Footer del navbar con dropdown */
         .wn-navbar-footer {
             padding-top: 16px;
             border-top: 1px solid var(--wn-border);
@@ -179,7 +177,6 @@
         }
         .wn-user-info.open .wn-user-chevron { transform: rotate(180deg); }
 
-        /* Dropdown de usuario */
         .wn-user-dropdown {
             position: absolute;
             bottom: calc(100% + 8px);
@@ -253,7 +250,6 @@
             margin: 6px 0;
         }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px; margin-top: 16px; margin-bottom: 16px;
@@ -270,7 +266,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER DEL PERFIL */
         .wn-profile-header {
             display: flex; align-items: flex-start;
             gap: 24px; margin-bottom: 32px;
@@ -383,7 +378,6 @@
             border-color: var(--wn-danger);
         }
 
-        /* Barra de progreso del perfil */
         .wn-profile-progress-card {
             background-color: var(--wn-bg-dark);
             border: 1px solid var(--wn-border);
@@ -425,7 +419,6 @@
         }
         .wn-profile-progress-hint i { color: var(--wn-warning); }
 
-        /* Secciones del perfil */
         .wn-section {
             margin-bottom: 32px;
         }
@@ -458,7 +451,6 @@
             border-color: var(--wn-accent);
         }
 
-        /* Cards de cada sección */
         .wn-info-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -533,7 +525,6 @@
             border-color: var(--wn-danger);
         }
 
-        /* Grid de datos personales */
         .wn-personal-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -562,7 +553,6 @@
             word-break: break-word;
         }
 
-        /* Chips de habilidades */
         .wn-chips {
             display: flex; flex-wrap: wrap; gap: 8px;
         }
@@ -591,7 +581,6 @@
         }
         .wn-chip-remove:hover { opacity: 1; }
 
-        /* CV Card */
         .wn-cv-card {
             background-color: var(--wn-bg-dark);
             border: 1px solid var(--wn-border);
@@ -639,7 +628,6 @@
         }
         .wn-cv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        /* Empty state */
         .wn-empty {
             background-color: var(--wn-bg-dark);
             border: 1px dashed var(--wn-border);
@@ -660,7 +648,6 @@
             font-size: 0.85rem;
         }
 
-        /* Preferencias laborales */
         .wn-preferences {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -699,7 +686,6 @@
             font-weight: 500;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -759,7 +745,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -786,7 +771,6 @@
             </li>
         </ul>
 
-        <!-- Footer con avatar clickeable + dropdown -->
         <div class="wn-navbar-footer">
             <div class="wn-user-info" id="userInfoTrigger">
                 <div class="wn-avatar">JP</div>
@@ -797,7 +781,6 @@
                 <i class="bi bi-chevron-up wn-user-chevron"></i>
             </div>
 
-            <!-- Dropdown -->
             <div class="wn-user-dropdown" id="userDropdown">
                 <div class="wn-user-dropdown-header">
                     <p class="wn-user-dropdown-name">Juan Pérez</p>
@@ -820,10 +803,8 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
-        <!-- HEADER DEL PERFIL -->
         <header class="wn-profile-header">
             <div class="wn-profile-photo-wrapper">
                 <div class="wn-profile-photo">
@@ -867,7 +848,6 @@
             </div>
         </header>
 
-        <!-- BARRA DE PROGRESO DEL PERFIL -->
         <section class="wn-profile-progress-card">
             <div class="wn-profile-progress-header">
                 <div class="wn-profile-progress-title">
@@ -885,7 +865,6 @@
             </p>
         </section>
 
-        <!-- DATOS PERSONALES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -927,7 +906,6 @@
             </div>
         </section>
 
-        <!-- EXPERIENCIA LABORAL -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -982,7 +960,6 @@
             </div>
         </section>
 
-        <!-- FORMACIÓN ACADÉMICA -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -1034,7 +1011,6 @@
             </div>
         </section>
 
-        <!-- HABILIDADES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -1084,7 +1060,6 @@
             </div>
         </section>
 
-        <!-- IDIOMAS -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -1114,7 +1089,6 @@
             </div>
         </section>
 
-        <!-- CV -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -1150,7 +1124,6 @@
             </div>
         </section>
 
-        <!-- PREFERENCIAS LABORALES -->
         <section class="wn-section">
             <div class="wn-section-header">
                 <h2 class="wn-section-title">
@@ -1201,9 +1174,8 @@
 
     </main>
 
-    <!-- SCRIPTS -->
     <script>
-        // Navbar toggle
+
         const navbar = document.getElementById('navbar');
         const navbarToggle = document.getElementById('navbarToggle');
         const navbarBrandTrigger = document.getElementById('navbarBrandTrigger');
@@ -1220,7 +1192,6 @@
             }
         });
 
-        // Dropdown de usuario
         const userInfoTrigger = document.getElementById('userInfoTrigger');
         const userDropdown = document.getElementById('userDropdown');
 
@@ -1230,7 +1201,6 @@
             userDropdown.classList.toggle('show');
         });
 
-        // Cerrar dropdown al hacer clic fuera
         document.addEventListener('click', (e) => {
             if (!userInfoTrigger.contains(e.target) && !userDropdown.contains(e.target)) {
                 userInfoTrigger.classList.remove('open');
@@ -1238,7 +1208,6 @@
             }
         });
 
-        // Cerrar con ESC
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 userInfoTrigger.classList.remove('open');
@@ -1246,7 +1215,6 @@
             }
         });
 
-        // Placeholder para modales (a implementar después)
         function openModal(modalId) {
             alert('Modal: ' + modalId + '\n\n(Se implementará en el pase a Laravel)');
         }

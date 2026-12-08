@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('candidato_idioma', function (Blueprint $table) {
-            // PK compuesta (sin id propio)
+
             $table->integer('id_candidato');
             $table->integer('id_idioma');
             $table->integer('id_nivel')->nullable();

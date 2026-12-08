@@ -1,6 +1,3 @@
-{{-- ============================================================
-     MANUAL — ROL EMPRESA
-     ============================================================ --}}
 <section class="wn-manual-panel"
          data-manual-panel="empleador"
          id="manual-panel-empleador"
@@ -8,7 +5,6 @@
          aria-labelledby="manual-tab-empleador"
          @if($defaultRole !== 'empleador') hidden @endif>
 
-    {{-- 01. PANEL --}}
     <section class="wn-manual-section" id="emp-inicio">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">01</span>
@@ -69,7 +65,6 @@
         </figure>
     </section>
 
-    {{-- 02. MI EMPRESA --}}
     <section class="wn-manual-section" id="emp-empresa">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">02</span>
@@ -146,7 +141,6 @@
         </div>
     </section>
 
-    {{-- 03. PUBLICAR OFERTA --}}
     <section class="wn-manual-section" id="emp-publicar">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">03</span>
@@ -167,7 +161,7 @@
         <div class="wn-manual-grid-2">
             <div class="wn-manual-mini-card">
                 <strong><i class="bi bi-briefcase"></i> Información del puesto</strong>
-                <span>Título, área laboral, nivel (Junior, Semi-Senior, Senior, Lead) y descripción de al menos 100 caracteres.</span>
+                <span>Título, nivel (Junior, Semi-Senior, Senior, Lead) y descripción de al menos 100 caracteres.</span>
             </div>
             <div class="wn-manual-mini-card">
                 <strong><i class="bi bi-laptop"></i> Modalidad y contratación</strong>
@@ -185,7 +179,7 @@
 
         <h3>Cómo publicar</h3>
         <ol class="wn-manual-steps">
-            <li>Completá el título, el área, el nivel y una descripción clara del puesto.</li>
+            <li>Completá el título, el nivel y una descripción clara del puesto.</li>
             <li>Elegí la modalidad, el tipo de contrato, la jornada y la fecha límite.</li>
             <li>Si querés, indicá el rango salarial en guaraníes.</li>
             <li>Describí la experiencia y las habilidades que buscás. Separá las habilidades técnicas con comas.</li>
@@ -214,7 +208,6 @@
         </div>
     </section>
 
-    {{-- 04. MIS OFERTAS --}}
     <section class="wn-manual-section" id="emp-ofertas">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">04</span>
@@ -279,7 +272,6 @@
         </div>
     </section>
 
-    {{-- 05. DETALLE DE OFERTA --}}
     <section class="wn-manual-section" id="emp-detalle">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">05</span>
@@ -325,7 +317,6 @@
         </div>
     </section>
 
-    {{-- 06. POSTULANTES --}}
     <section class="wn-manual-section" id="emp-postulantes">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">06</span>
@@ -372,7 +363,6 @@
         </div>
     </section>
 
-    {{-- 07. DETALLE POSTULANTE --}}
     <section class="wn-manual-section" id="emp-postulante">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">07</span>
@@ -418,7 +408,6 @@
         </div>
     </section>
 
-    {{-- 08. CONVOCAR --}}
     <section class="wn-manual-section" id="emp-convocar">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">08</span>
@@ -467,7 +456,6 @@
         </div>
     </section>
 
-    {{-- 09. ENTREVISTAS --}}
     <section class="wn-manual-section" id="emp-entrevistas">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">09</span>
@@ -527,7 +515,6 @@
         </div>
     </section>
 
-    {{-- 10. NOTIFICACIONES --}}
     <section class="wn-manual-section" id="emp-notificaciones">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">10</span>
@@ -567,7 +554,6 @@
         </figure>
     </section>
 
-    {{-- 11. MENÚ --}}
     <section class="wn-manual-section" id="emp-menu">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step">11</span>
@@ -591,7 +577,6 @@
         </div>
     </section>
 
-    {{-- 12. FAQ --}}
     <section class="wn-manual-section wn-manual-faq" id="emp-faq">
         <div class="wn-manual-section-head">
             <span class="wn-manual-step"><i class="bi bi-question-lg"></i></span>

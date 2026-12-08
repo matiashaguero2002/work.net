@@ -1,8 +1,3 @@
-/* ============================================
-   WORK.NET — base compartida (paleta + reset + body)
-   Fuente: resources/views/prototypes/login.html + resources/views/prototypes/mapa.html (:root unificado)
-   NO incluir estilos específicos de login ni de mapa.
-   ============================================ */
 :root {
     --wn-bg-dark:       #0D1117;
     --wn-bg-panel:      #161B22;

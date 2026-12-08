@@ -17,11 +17,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /**
-     * Dashboard del candidato con datos REALES de la BD:
-     * contadores, ofertas recomendadas, últimas postulaciones,
-     * próximas entrevistas, progreso de perfil y guardadas.
-     */
+
     public function index(): View
     {
         $candidato = Auth::user()?->candidato;
@@ -29,20 +25,17 @@ class DashboardController extends Controller
 
         $hoy = now();
 
-        // Ofertas nuevas: activas publicadas en los últimos 7 días.
         $newOffers = Oferta::query()
             ->where('id_estado_oferta', 1)
             ->where('fecha_publicacion', '>=', $hoy->copy()->subDays(7))
             ->count();
 
-        // Entrevistas programadas (pendientes a futuro).
         $scheduledInterviews = Entrevista::query()
             ->whereHas('postulacion', fn ($q) => $q->where('id_candidato', $idCandidato))
             ->whereIn('estado', ['pendiente', 'negociando'])
             ->where('fecha_hora', '>=', $hoy)
             ->count();
 
-        // ---- Stats (4 tarjetas) ----
         $counts = Postulacion::query()
             ->where('id_candidato', $idCandidato)
             ->selectRaw('count(*) as total')
@@ -56,9 +49,6 @@ class DashboardController extends Controller
             ['icon' => 'bookmark', 'modifier' => 'purple', 'value' => OfertaGuardada::query()->where('id_candidato', $idCandidato)->count(), 'label' => 'Guardadas'],
         ];
 
-        // ---- Ofertas recomendadas: activas que aún no postulé ----
-        // Con datos de perfil → ranking por afinidad (OfertaRecomendador).
-        // Sin datos (cold start) → las 3 más recientes.
         $idsPostuladas = Postulacion::query()
             ->where('id_candidato', $idCandidato)
             ->where('id_estado_post', '!=', 5)
@@ -114,7 +104,6 @@ class DashboardController extends Controller
             ])
             ->all();
 
-        // ---- Postulaciones recientes (últimas 4 activas) ----
         $recentApplications = Postulacion::query()
             ->where('id_candidato', $idCandidato)
             ->where('id_estado_post', '!=', 5)
@@ -125,7 +114,6 @@ class DashboardController extends Controller
             ->map(fn (Postulacion $postulacion) => $this->presentacionPostulacion($postulacion))
             ->all();
 
-        // ---- Próximas entrevistas (widget) ----
         $upcomingInterviews = Entrevista::query()
             ->whereHas('postulacion', fn ($q) => $q->where('id_candidato', $idCandidato))
             ->whereIn('estado', ['pendiente', 'negociando'])
@@ -145,7 +133,6 @@ class DashboardController extends Controller
             ])
             ->all();
 
-        // ---- Guardadas (widget) ----
         $savedOffers = OfertaGuardada::query()
             ->where('id_candidato', $idCandidato)
             ->with(['oferta.empleador'])
@@ -167,20 +154,13 @@ class DashboardController extends Controller
 
         $profileProgress = \App\Http\Controllers\Candidate\ProfileController::progresoPerfil($candidato);
 
-        return view('candidate.dashboard', compact(
+        return view('candidato.dashboard', compact(
             'newOffers', 'scheduledInterviews', 'stats',
             'recommendedOffers', 'recentApplications',
             'upcomingInterviews', 'savedOffers', 'profileProgress',
         ));
     }
 
-    // ============================================
-    // Privados
-    // ============================================
-
-    /**
-     * Traduce la fila de postulacion al formato compacto del widget.
-     */
     private function presentacionPostulacion(Postulacion $postulacion): array
     {
         $oferta = $postulacion->oferta;

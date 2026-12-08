@@ -53,7 +53,6 @@
             -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 90%);
         }
 
-        /* NAVBAR */
         .wn-navbar {
             position: fixed; top: 16px; left: 16px; bottom: 16px;
             width: var(--wn-navbar-width);
@@ -160,7 +159,6 @@
         .wn-user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
         .wn-user-role { font-size: 0.7rem; color: var(--wn-text-muted); text-transform: capitalize; }
 
-        /* MAIN */
         .wn-main {
             margin-left: calc(var(--wn-navbar-width) + 32px);
             margin-right: 16px;
@@ -178,7 +176,6 @@
             margin-left: calc(var(--wn-navbar-width-mini) + 32px);
         }
 
-        /* HEADER */
         .wn-header {
             display: flex;
             justify-content: space-between;
@@ -238,7 +235,6 @@
             border-color: var(--wn-text-muted);
         }
 
-        /* TABS */
         .wn-tabs {
             display: flex;
             gap: 4px;
@@ -282,7 +278,6 @@
             color: white;
         }
 
-        /* NOTIFICACIONES */
         .wn-notifications {
             display: flex;
             flex-direction: column;
@@ -410,7 +405,6 @@
             color: var(--wn-danger);
         }
 
-        /* FECHA HEADER */
         .wn-date-header {
             display: flex;
             align-items: center;
@@ -430,7 +424,6 @@
         }
         .wn-date-header:first-child { margin-top: 0; }
 
-        /* RESPONSIVE */
         @media (max-width: 992px) {
             :root { --wn-navbar-width: 72px; }
             .wn-navbar { width: var(--wn-navbar-width); padding: 16px 8px; }
@@ -482,7 +475,6 @@
 
     <div class="wn-bg"><div class="wn-bg-grid"></div></div>
 
-    <!-- NAVBAR -->
     <nav class="wn-navbar" id="navbar">
         <div class="wn-navbar-brand">
             <div class="wn-navbar-brand-left" id="navbarBrandTrigger">
@@ -519,7 +511,6 @@
         </div>
     </nav>
 
-    <!-- MAIN -->
     <main class="wn-main">
 
         <header class="wn-header">
@@ -534,7 +525,6 @@
             </div>
         </header>
 
-        <!-- TABS -->
         <div class="wn-tabs">
             <button class="wn-tab active">
                 Todas <span class="count">8</span>
@@ -553,10 +543,8 @@
             </button>
         </div>
 
-        <!-- NOTIFICACIONES -->
         <div class="wn-notifications">
 
-            <!-- HOY -->
             <div class="wn-date-header">Hoy</div>
 
             <a href="#" class="wn-notification unread">
@@ -634,7 +622,6 @@
                 </div>
             </a>
 
-            <!-- AYER -->
             <div class="wn-date-header">Ayer</div>
 
             <a href="#" class="wn-notification">
@@ -681,7 +668,6 @@
                 </div>
             </a>
 
-            <!-- ESTA SEMANA -->
             <div class="wn-date-header">Esta semana</div>
 
             <a href="#" class="wn-notification">
@@ -771,7 +757,6 @@
             }
         });
 
-        // Tabs (demo)
         document.querySelectorAll('.wn-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.wn-tab').forEach(t => t.classList.remove('active'));

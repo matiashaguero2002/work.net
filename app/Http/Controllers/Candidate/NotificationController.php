@@ -11,10 +11,7 @@ use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
-    /**
-     * Muestra las notificaciones REALES del usuario logueado
-     * (tabla notificacion; agrupadas por fecha como el prototipo).
-     */
+
     public function index(): View
     {
         $usuario = Auth::user();
@@ -37,20 +34,18 @@ class NotificationController extends Controller
             ['key' => 'anteriores', 'label' => 'Anteriores'],
         ];
 
-        return view('candidate.notifications', [
+        return view('candidato.notifications', [
             'notifications' => $rows,
             'unreadCount' => $unreadCount,
             'groups' => $groups,
         ]);
     }
 
-    /** Contador de sin leer (polling del badge de la barra lateral). */
     public function sinLeer(): JsonResponse
     {
         return response()->json(['ok' => true, 'unread' => $this->countSinLeer()]);
     }
 
-    /** Marca una notificación como leída (POST, AJAX). */
     public function markRead(int $idNotificacion): JsonResponse
     {
         $rows = $this->actualizar($idNotificacion, ['leida' => true]);
@@ -62,7 +57,6 @@ class NotificationController extends Controller
         return response()->json(['ok' => true, 'unreadCount' => $this->countSinLeer()]);
     }
 
-    /** Marca todas como leídas (POST, usada desde form normal: recarga). */
     public function markAllRead(): JsonResponse
     {
         Notificacion::query()
@@ -73,7 +67,6 @@ class NotificationController extends Controller
         return response()->json(['ok' => true, 'unreadCount' => 0]);
     }
 
-    /** Elimina una notificación (DELETE, AJAX). */
     public function destroy(int $idNotificacion): JsonResponse
     {
         $rows = Notificacion::query()
@@ -87,10 +80,6 @@ class NotificationController extends Controller
 
         return response()->json(['ok' => true, 'unreadCount' => $this->countSinLeer()]);
     }
-
-    // ============================================
-    // Privados
-    // ============================================
 
     private function actualizar(int $idNotificacion, array $datos): int
     {
@@ -112,7 +101,6 @@ class NotificationController extends Controller
             ->count();
     }
 
-    /** Fila de BD -> formato de la tarjeta del prototipo. */
     private function presentacion(Notificacion $n): array
     {
         $fecha = Carbon::parse($n->fecha ?? now());
@@ -123,7 +111,6 @@ class NotificationController extends Controller
             ? 'hoy'
             : ($fecha->format('Y-m-d') === $ayer ? 'ayer' : 'anteriores');
 
-        // Estilo del icono según el tipo (catálogo tipo_notificacion).
         $tipo = (int) ($n->id_tipo_notif ?? 0);
         [$iconClass, $icon] = match ($tipo) {
             1 => ['application', 'send-fill'],

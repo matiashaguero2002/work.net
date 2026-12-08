@@ -1,4 +1,3 @@
-{{-- MODAL DE SANCIÓN / SUSPENSIÓN (compartido: reportes y usuarios) --}}
 <div class="wn-modal-backdrop wn-page-admin" id="sanctionModal" role="dialog" aria-modal="true" aria-labelledby="sanctionModalTitle">
     <div class="wn-modal wn-sanction-modal">
         <div class="wn-modal-icon success"><i class="bi bi-shield-exclamation"></i></div>

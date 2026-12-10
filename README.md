@@ -1,59 +1,118 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Work.net
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web de búsqueda y localización inteligente de oportunidades laborales en la ciudad de Encarnación. Centraliza ofertas, permite filtrarlas por área, modalidad y distancia, y las visualiza en un mapa interactivo.
 
-## About Laravel
+Proyecto desarrollado como Trabajo Final de Grado de la Licenciatura en Análisis de Sistemas Informáticos.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.5.13
+- Laravel 12
+- PostgreSQL 18 (base de datos `Work_net`)
+- Bootstrap 5.3.8
+- Leaflet 1.9.4 + OpenStreetMap + Nominatim
+- Vite 7
+- Blade + JavaScript vanilla
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> Tailwind CSS 4 permanece como dependencia del scaffold de Laravel, pero las vistas del sistema utilizan Bootstrap. No se requiere compilar Tailwind para ejecutar la aplicación.
 
-## Learning Laravel
+## Requisitos
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP 8.5 o superior con las extensiones habituales de Laravel (`pdo_pgsql`, `mbstring`, `openssl`, `fileinfo`, `ctype`, `json`, `tokenizer`, `xml`).
+- Composer 2.
+- PostgreSQL 18 en ejecución.
+- Node.js 20+ y npm (solo para compilar assets con Vite).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalación local
 
-## Laravel Sponsors
+1. Clonar el repositorio y entrar al directorio:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```bash
+   git clone https://github.com/matiashaguero2002/work.net.git
+   cd work.net
+   ```
 
-### Premium Partners
+2. Instalar dependencias de PHP y JavaScript:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Contributing
+3. Crear el archivo de entorno y generar la clave:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
 
-## Code of Conduct
+4. Crear la base de datos en PostgreSQL:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```sql
+   CREATE DATABASE "Work_net";
+   ```
 
-## Security Vulnerabilities
+5. Ajustar en `.env` las credenciales de PostgreSQL (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+6. Ejecutar migraciones y datos de demostración:
 
-## License
+   ```bash
+   php artisan migrate --seed
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+7. Compilar assets y levantar el servidor:
+
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+
+   La aplicación queda disponible en `http://127.0.0.1:8000`.
+
+## Cuentas de demostración
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@test.com` | `admin123` |
+| Candidato | `candidato@test.com` | `candidato123` |
+| Empresa | `empresa@test.com` | `empresa123` |
+
+## Roles y módulos
+
+- **Candidato:** perfil laboral, CV, búsqueda y filtros, mapa, postulaciones, ofertas guardadas, notificaciones y entrevistas.
+- **Empresa:** perfil institucional, publicación y gestión de ofertas, postulaciones recibidas, entrevistas y reportes.
+- **Administrador:** dashboard, usuarios, ofertas, reportes y sanciones.
+
+## Pruebas
+
+El repositorio conserva únicamente los `ExampleTest` generados por el scaffold de Laravel. La validación funcional de la Prueba de Concepto se realizó mediante un plan de caja negra de 20 casos base, documentado en el capítulo 5.4 del TFG. No se declara una suite PHPUnit completa.
+
+## Estructura general
+
+```text
+app/
+  Http/Controllers/   Controladores por rol (Admin, Auth, Candidate, Common, Employer)
+  Models/             Modelos Eloquent
+  Services/           Lógica de negocio
+database/
+  migrations/         Esquema relacional
+  seeders/            Catálogos y cuentas de demostración
+resources/
+  views/              Vistas Blade y prototipos
+  js/                 Scripts de mapa, administración y UI
+routes/
+  web.php             Rutas por rol
+```
+
+## Estrategia de ramas
+
+Se utilizó un GitFlow simplificado para un único desarrollador:
+
+- `main`: versión estable entregable.
+- `develop`: integración de los incrementos.
+- `feature/h-*`: ramas de respaldo por hito, sin Pull Requests.
+- Tag `v1.0.0`: versión estable de la Prueba de Concepto.
+
+## Autor
+
+Matías Hernán Agüero

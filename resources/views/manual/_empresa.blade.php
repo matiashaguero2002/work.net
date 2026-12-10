@@ -566,7 +566,7 @@
         <p>
             En la esquina inferior del menú lateral (o en la barra inferior en el celular) está tu tarjeta de
             usuario con el nombre de la empresa y el rol. Al hacer clic se abre el menú con el nombre y el
-            correo de la cuenta, <strong>Mi empresa</strong>, <strong>Configuración</strong>,
+            correo de la cuenta, <strong>Mi empresa</strong>,
             <strong>Ayuda</strong> y <strong>Cerrar sesión</strong>. La opción
             <strong>Ayuda</strong> abre este manual en la pestaña <strong>Empresa</strong>.
         </p>

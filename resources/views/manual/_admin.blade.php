@@ -378,7 +378,7 @@
         <p>
             En la esquina inferior del menú lateral (o en la barra inferior en el celular) está tu tarjeta de
             usuario con tu nombre y el rol <strong>Admin</strong>. Al hacer clic se abre el menú con tu correo,
-            <strong>Configuración</strong>, <strong>Ayuda</strong> y <strong>Cerrar sesión</strong>. La opción <strong>Ayuda</strong> abre este
+            <strong>Ayuda</strong> y <strong>Cerrar sesión</strong>. La opción <strong>Ayuda</strong> abre este
             manual en la pestaña <strong>Administración</strong>.
         </p>
 

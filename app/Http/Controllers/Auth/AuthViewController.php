@@ -117,6 +117,7 @@ class AuthViewController extends Controller
             'email'     => 'required|email|max:100|unique:usuario,email',
             'password'  => 'required|string|min:8|confirmed',
             'telefono'  => 'nullable|string|max:20',
+            'acepto_terminos' => 'accepted',
         ], [
             'nombre.required'    => 'El nombre completo es obligatorio.',
             'email.required'     => 'El correo electrónico es obligatorio.',
@@ -125,6 +126,7 @@ class AuthViewController extends Controller
             'password.min'       => 'La contraseña debe tener al menos :min caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
             'telefono.max'       => 'El teléfono no puede superar :max caracteres.',
+            'acepto_terminos.accepted' => 'Debés aceptar los Términos y Condiciones para crear la cuenta.',
         ]);
 
         $usuario = DB::transaction(function () use ($request) {
@@ -160,6 +162,7 @@ class AuthViewController extends Controller
             'email'          => 'required|email|max:100|unique:usuario,email',
             'password'       => 'required|string|min:8|confirmed',
             'ubicacion'      => 'required|string|max:255',
+            'acepto_terminos' => 'accepted',
         ], [
             'nombre_empresa.required' => 'El nombre de la empresa es obligatorio.',
             'ruc.required'            => 'El RUC es obligatorio.',
@@ -171,6 +174,7 @@ class AuthViewController extends Controller
             'password.confirmed'      => 'Las contraseñas no coinciden.',
             'ubicacion.required'      => 'La ubicación de la empresa es obligatoria.',
             'ubicacion.max'           => 'La ubicación no puede superar :max caracteres.',
+            'acepto_terminos.accepted' => 'Debés aceptar los Términos y Condiciones para crear la cuenta.',
         ]);
 
         $usuario = DB::transaction(function () use ($request) {

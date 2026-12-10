@@ -201,7 +201,6 @@
                 <a href="{{ route('employer.company.profile') }}" class="wn-user-dropdown-item"><i class="bi bi-building"></i> Mi empresa</a>
             @endif
 
-            <a href="#" class="wn-user-dropdown-item"><i class="bi bi-gear"></i> Configuración</a>
             <a href="{{ route('manual') }}" class="wn-user-dropdown-item"><i class="bi bi-question-circle"></i> Ayuda</a>
             <div class="wn-user-dropdown-divider"></div>
             <form method="POST" action="{{ route('logout') }}">

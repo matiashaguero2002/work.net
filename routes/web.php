@@ -39,6 +39,8 @@ Route::post('/auth/registro/empresa', [AuthViewController::class, 'registerEmplo
 Route::redirect('/auth/login/candidato', '/auth/login/empleado', 301);
 Route::redirect('/auth/registro/candidato', '/auth/registro/empleado', 301);
 
+Route::view('/terminos-y-condiciones', 'legal.terms')->name('legal.terms');
+
 Route::get('/login', [AuthViewController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthViewController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthViewController::class, 'logout'])->name('logout');

@@ -15,6 +15,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <link href="{{ asset('assets/worknet-extra.css') }}" rel="stylesheet">
+
     <script>
         window.WN_ROUTES = {
             role: "{{ route('auth.role') }}",

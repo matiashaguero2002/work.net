@@ -54,6 +54,10 @@
                         <div class="alert alert-danger py-2 px-3" role="alert">{{ $message }}</div>
                     @enderror
 
+                    @error('acepto_terminos')
+                        <div class="alert alert-danger py-2 px-3" role="alert">{{ $message }}</div>
+                    @enderror
+
                     <div class="wn-form-group">
                         <label class="wn-label">Nombre completo <span class="required">*</span></label>
                         <div class="wn-input-icon">
@@ -96,14 +100,24 @@
                         </div>
                     </div>
 
+                    <label class="wn-check wn-check-terms">
+                        <input type="checkbox" name="acepto_terminos" value="1" {{ old('acepto_terminos') ? 'checked' : '' }} required>
+                        <span>
+                            He leído y acepto los
+                            <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener" class="wn-link">Términos y Condiciones</a>
+                            y la
+                            <a href="{{ route('legal.terms') }}#privacidad" target="_blank" rel="noopener" class="wn-link">Política de Privacidad</a>.
+                        </span>
+                    </label>
+
                     <button type="submit" class="btn-wn-primary" style="margin-top: 6px;">
                         <i class="bi bi-person-plus"></i>
                         Crear cuenta
                     </button>
 
-                    <p style="font-size: 0.7rem; color: var(--wn-text-muted); text-align: center; margin: 14px 0 0 0; line-height: 1.5;">
-                        Al registrarte aceptás los <a href="#" class="wn-link">Términos de uso</a>
-                        y la <a href="#" class="wn-link">Política de privacidad</a>.
+                    <p class="wn-auth-legal-note">
+                        Tus datos se utilizan para gestionar tu cuenta y las postulaciones. Podés consultar
+                        el detalle en los Términos y Condiciones.
                     </p>
                 </form>
             </div>

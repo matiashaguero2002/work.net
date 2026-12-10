@@ -25,8 +25,8 @@
                 <span class="wn-manual-eyebrow"><i class="bi bi-stars"></i> Centro de ayuda</span>
                 <h1>Manual de uso de Work.net</h1>
                 <p>
-                    Guía completa para aprovechar cada rincón de la plataforma. Elegí tu rol, recorré las
-                    secciones y ampliá las capturas para ver cada pantalla en detalle. También podés volver
+                    Guía completa para aprovechar cada rincón de la plataforma. Recorré las secciones de tu
+                    perfil y ampliá las capturas para ver cada pantalla en detalle. También podés volver
                     a este manual cuando quieras desde <strong>tu nombre › Ayuda</strong>, en la parte
                     inferior de la barra de navegación.
                 </p>
@@ -38,56 +38,13 @@
             </div>
         </header>
 
-        <div class="wn-manual-rolebar" role="tablist" aria-label="Elegí el rol del manual">
-            <button type="button"
-                    class="wn-manual-role-tab {{ $defaultRole === 'candidato' ? 'active' : '' }}"
-                    id="manual-tab-candidato"
-                    data-manual-tab="candidato"
-                    role="tab"
-                    aria-selected="{{ $defaultRole === 'candidato' ? 'true' : 'false' }}"
-                    aria-controls="manual-panel-candidato">
-                <span class="wn-manual-role-icon"><i class="bi bi-person-badge"></i></span>
-                <span class="wn-manual-role-text">
-                    <strong>Candidato</strong>
-                    <small>Perfil, búsqueda de ofertas, postulaciones y entrevistas.</small>
-                </span>
-            </button>
-
-            <button type="button"
-                    class="wn-manual-role-tab {{ $defaultRole === 'empleador' ? 'active' : '' }}"
-                    id="manual-tab-empleador"
-                    data-manual-tab="empleador"
-                    role="tab"
-                    aria-selected="{{ $defaultRole === 'empleador' ? 'true' : 'false' }}"
-                    aria-controls="manual-panel-empleador">
-                <span class="wn-manual-role-icon"><i class="bi bi-building"></i></span>
-                <span class="wn-manual-role-text">
-                    <strong>Empresa</strong>
-                    <small>Perfil de empresa, ofertas, postulantes y entrevistas.</small>
-                </span>
-            </button>
-
-            <button type="button"
-                    class="wn-manual-role-tab {{ $defaultRole === 'admin' ? 'active' : '' }}"
-                    id="manual-tab-admin"
-                    data-manual-tab="admin"
-                    role="tab"
-                    aria-selected="{{ $defaultRole === 'admin' ? 'true' : 'false' }}"
-                    aria-controls="manual-panel-admin">
-                <span class="wn-manual-role-icon"><i class="bi bi-shield-lock"></i></span>
-                <span class="wn-manual-role-text">
-                    <strong>Administración</strong>
-                    <small>Usuarios, supervisión de ofertas, reportes y sanciones.</small>
-                </span>
-            </button>
-        </div>
-
         <div class="wn-manual-layout">
 
             <aside class="wn-manual-toc">
                 <div class="wn-manual-toc-title"><i class="bi bi-list-ul"></i> En este manual</div>
 
-                <nav class="wn-manual-toc-nav" data-manual-toc="candidato" @if($defaultRole !== 'candidato') hidden @endif>
+                @if($defaultRole === 'candidato')
+                <nav class="wn-manual-toc-nav" data-manual-toc="candidato">
                     <a href="#cand-inicio"><i class="bi bi-house-door"></i> Inicio y panel</a>
                     <a href="#cand-mapa"><i class="bi bi-map"></i> Buscar ofertas</a>
                     <a href="#cand-oferta"><i class="bi bi-window-stack"></i> Detalle de oferta</a>
@@ -100,8 +57,8 @@
                     <a href="#cand-menu"><i class="bi bi-person-gear"></i> Menú y ayuda</a>
                     <a href="#cand-faq"><i class="bi bi-question-circle"></i> Preguntas frecuentes</a>
                 </nav>
-
-                <nav class="wn-manual-toc-nav" data-manual-toc="empleador" @if($defaultRole !== 'empleador') hidden @endif>
+                @elseif($defaultRole === 'empleador')
+                <nav class="wn-manual-toc-nav" data-manual-toc="empleador">
                     <a href="#emp-inicio"><i class="bi bi-house-door"></i> Inicio y panel</a>
                     <a href="#emp-empresa"><i class="bi bi-building-gear"></i> Mi empresa</a>
                     <a href="#emp-publicar"><i class="bi bi-plus-square"></i> Publicar oferta</a>
@@ -115,8 +72,8 @@
                     <a href="#emp-menu"><i class="bi bi-person-gear"></i> Menú y ayuda</a>
                     <a href="#emp-faq"><i class="bi bi-question-circle"></i> Preguntas frecuentes</a>
                 </nav>
-
-                <nav class="wn-manual-toc-nav" data-manual-toc="admin" @if($defaultRole !== 'admin') hidden @endif>
+                @else
+                <nav class="wn-manual-toc-nav" data-manual-toc="admin">
                     <a href="#admin-inicio"><i class="bi bi-speedometer2"></i> Panel general</a>
                     <a href="#admin-usuarios"><i class="bi bi-people"></i> Usuarios</a>
                     <a href="#admin-usuario"><i class="bi bi-person-vcard"></i> Detalle de usuario</a>
@@ -126,6 +83,7 @@
                     <a href="#admin-menu"><i class="bi bi-person-gear"></i> Menú y ayuda</a>
                     <a href="#admin-faq"><i class="bi bi-question-circle"></i> Preguntas frecuentes</a>
                 </nav>
+                @endif
 
                 <div class="wn-manual-toc-tip">
                     <i class="bi bi-lightbulb-fill"></i>
@@ -134,9 +92,13 @@
             </aside>
 
             <div class="wn-manual-content">
-                @include('manual._candidato')
-                @include('manual._empresa')
-                @include('manual._admin')
+                @if($defaultRole === 'candidato')
+                    @include('manual._candidato')
+                @elseif($defaultRole === 'empleador')
+                    @include('manual._empresa')
+                @else
+                    @include('manual._admin')
+                @endif
             </div>
         </div>
 

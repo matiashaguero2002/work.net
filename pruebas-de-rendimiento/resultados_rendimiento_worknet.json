@@ -1,0 +1,375 @@
+{
+    "meta": {
+        "fecha": "2026-12-11T16:41:09",
+        "base_url": "http:\/\/127.0.0.1:8000",
+        "repeticiones": 30,
+        "escenarios_carga": [
+            {
+                "usuarios": 10,
+                "requests": 60
+            },
+            {
+                "usuarios": 25,
+                "requests": 100
+            }
+        ],
+        "server_header": "",
+        "python": "3.12.10",
+        "nota": "Mediciones en caliente sobre php artisan serve (servidor monohilo en Windows)."
+    },
+    "latencia": [
+        {
+            "endpoint": "Login (público)",
+            "metodo": "GET",
+            "ruta": "\/login",
+            "rol": "público",
+            "errores": 0,
+            "bytes_promedio": 5544,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 48.9,
+            "p50_ms": 43.45,
+            "p95_ms": 65.85,
+            "max_ms": 150.11
+        },
+        {
+            "endpoint": "Mapa de ofertas (público)",
+            "metodo": "GET",
+            "ruta": "\/mapa",
+            "rol": "público",
+            "errores": 0,
+            "bytes_promedio": 34843,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 67.71,
+            "p50_ms": 66.31,
+            "p95_ms": 78.01,
+            "max_ms": 87.08
+        },
+        {
+            "endpoint": "Panel admin",
+            "metodo": "GET",
+            "ruta": "\/admin",
+            "rol": "admin",
+            "errores": 0,
+            "bytes_promedio": 16775,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 64.41,
+            "p50_ms": 52.88,
+            "p95_ms": 153.87,
+            "max_ms": 162.34
+        },
+        {
+            "endpoint": "Admin - Usuarios",
+            "metodo": "GET",
+            "ruta": "\/admin\/usuarios",
+            "rol": "admin",
+            "errores": 0,
+            "bytes_promedio": 36168,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 64.63,
+            "p50_ms": 50.53,
+            "p95_ms": 152.68,
+            "max_ms": 153.12
+        },
+        {
+            "endpoint": "Admin - Ofertas",
+            "metodo": "GET",
+            "ruta": "\/admin\/ofertas",
+            "rol": "admin",
+            "errores": 0,
+            "bytes_promedio": 44851,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 68.3,
+            "p50_ms": 62.69,
+            "p95_ms": 82.85,
+            "max_ms": 167.93
+        },
+        {
+            "endpoint": "Admin - Detalle oferta",
+            "metodo": "GET",
+            "ruta": "\/admin\/ofertas\/16",
+            "rol": "admin",
+            "errores": 0,
+            "bytes_promedio": 16163,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 63.54,
+            "p50_ms": 55.24,
+            "p95_ms": 87.38,
+            "max_ms": 170.04
+        },
+        {
+            "endpoint": "Admin - Reportes",
+            "metodo": "GET",
+            "ruta": "\/admin\/reportes",
+            "rol": "admin",
+            "errores": 0,
+            "bytes_promedio": 24265,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 58.28,
+            "p50_ms": 51.26,
+            "p95_ms": 74.8,
+            "max_ms": 155.88
+        },
+        {
+            "endpoint": "Candidato - Dashboard",
+            "metodo": "GET",
+            "ruta": "\/candidato\/dashboard",
+            "rol": "candidato",
+            "errores": 0,
+            "bytes_promedio": 24744,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 68.87,
+            "p50_ms": 66,
+            "p95_ms": 86.85,
+            "max_ms": 87.54
+        },
+        {
+            "endpoint": "Candidato - Postulaciones",
+            "metodo": "GET",
+            "ruta": "\/candidato\/postulaciones",
+            "rol": "candidato",
+            "errores": 0,
+            "bytes_promedio": 37910,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 67.46,
+            "p50_ms": 55.49,
+            "p95_ms": 171.05,
+            "max_ms": 180.28
+        },
+        {
+            "endpoint": "Candidato - Guardadas",
+            "metodo": "GET",
+            "ruta": "\/candidato\/guardadas",
+            "rol": "candidato",
+            "errores": 0,
+            "bytes_promedio": 10727,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 54.17,
+            "p50_ms": 48.53,
+            "p95_ms": 72.58,
+            "max_ms": 151.87
+        },
+        {
+            "endpoint": "Candidato - Notificaciones",
+            "metodo": "GET",
+            "ruta": "\/notificaciones",
+            "rol": "candidato",
+            "errores": 0,
+            "bytes_promedio": 32664,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 59.99,
+            "p50_ms": 48.83,
+            "p95_ms": 150.96,
+            "max_ms": 153.22
+        },
+        {
+            "endpoint": "Candidato - Entrevistas",
+            "metodo": "GET",
+            "ruta": "\/entrevistas",
+            "rol": "candidato",
+            "errores": 0,
+            "bytes_promedio": 23396,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 58.93,
+            "p50_ms": 50.81,
+            "p95_ms": 87.35,
+            "max_ms": 164.65
+        },
+        {
+            "endpoint": "Empleador - Dashboard",
+            "metodo": "GET",
+            "ruta": "\/empleador\/dashboard",
+            "rol": "empleador",
+            "errores": 0,
+            "bytes_promedio": 11176,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 63.03,
+            "p50_ms": 55.5,
+            "p95_ms": 77.07,
+            "max_ms": 152.62
+        },
+        {
+            "endpoint": "Empleador - Ofertas",
+            "metodo": "GET",
+            "ruta": "\/empleador\/ofertas",
+            "rol": "empleador",
+            "errores": 0,
+            "bytes_promedio": 10118,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 58.9,
+            "p50_ms": 53.93,
+            "p95_ms": 65.63,
+            "max_ms": 177.12
+        },
+        {
+            "endpoint": "Empleador - Postulantes",
+            "metodo": "GET",
+            "ruta": "\/empleador\/postulantes",
+            "rol": "empleador",
+            "errores": 0,
+            "bytes_promedio": 9343,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 62.84,
+            "p50_ms": 55.16,
+            "p95_ms": 77.63,
+            "max_ms": 152.84
+        },
+        {
+            "endpoint": "Empleador - Entrevistas",
+            "metodo": "GET",
+            "ruta": "\/empleador\/entrevistas",
+            "rol": "empleador",
+            "errores": 0,
+            "bytes_promedio": 17142,
+            "status_ultimo": 200,
+            "n": 30,
+            "avg_ms": 60.36,
+            "p50_ms": 55.21,
+            "p95_ms": 74.44,
+            "max_ms": 74.63
+        },
+        {
+            "endpoint": "POST \/login (sesión nueva)",
+            "metodo": "POST",
+            "ruta": "\/login",
+            "rol": "público",
+            "errores": 0,
+            "bytes_promedio": 410,
+            "status_ultimo": 302,
+            "n": 30,
+            "avg_ms": 224.65,
+            "p50_ms": 216.47,
+            "p95_ms": 313.14,
+            "max_ms": 338.74
+        }
+    ],
+    "carga": [
+        {
+            "usuarios_concurrentes": 10,
+            "requests": 60,
+            "duracion_s": 4.34,
+            "throughput_req_s": 13.83,
+            "avg_ms": 661.55,
+            "p95_ms": 796.81,
+            "max_ms": 799.15,
+            "errores": 0,
+            "tasa_error_pct": 0,
+            "endpoint": "\/mapa"
+        },
+        {
+            "usuarios_concurrentes": 25,
+            "requests": 100,
+            "duracion_s": 6.8,
+            "throughput_req_s": 14.7,
+            "avg_ms": 1470.21,
+            "p95_ms": 1794.24,
+            "max_ms": 1802.65,
+            "errores": 0,
+            "tasa_error_pct": 0,
+            "endpoint": "\/mapa"
+        }
+    ],
+    "omitidos": [],
+    "db_bench": {
+        "fecha": "2026-12-11T19:41:16+00:00",
+        "reps": 20,
+        "motor": "PostgreSQL 18.6",
+        "operaciones": [
+            {
+                "operacion": "Conexión PDO inicial",
+                "n": 1,
+                "avg_ms": 34.478,
+                "p95_ms": 34.478,
+                "min_ms": 34.478,
+                "max_ms": 34.478,
+                "errores": 0
+            },
+            {
+                "operacion": "Bootstrap de Laravel (CLI)",
+                "n": 1,
+                "avg_ms": 154.635,
+                "p95_ms": 154.635,
+                "min_ms": 154.635,
+                "max_ms": 154.635,
+                "errores": 0
+            },
+            {
+                "operacion": "SELECT count(*) FROM oferta",
+                "n": 20,
+                "avg_ms": 0.504,
+                "p95_ms": 0.317,
+                "min_ms": 0.18,
+                "max_ms": 5.782,
+                "errores": 0
+            },
+            {
+                "operacion": "Ofertas activas (filtro + orden + limit 15)",
+                "n": 20,
+                "avg_ms": 0.304,
+                "p95_ms": 0.32,
+                "min_ms": 0.268,
+                "max_ms": 0.76,
+                "errores": 0
+            },
+            {
+                "operacion": "SELECT count(*) FROM usuario",
+                "n": 20,
+                "avg_ms": 0.23,
+                "p95_ms": 0.283,
+                "min_ms": 0.183,
+                "max_ms": 0.487,
+                "errores": 0
+            },
+            {
+                "operacion": "Usuarios (limit 20)",
+                "n": 20,
+                "avg_ms": 0.25,
+                "p95_ms": 0.399,
+                "min_ms": 0.204,
+                "max_ms": 0.554,
+                "errores": 0
+            },
+            {
+                "operacion": "JOIN oferta + empleador (limit 15)",
+                "n": 20,
+                "avg_ms": 0.362,
+                "p95_ms": 0.375,
+                "min_ms": 0.268,
+                "max_ms": 1.579,
+                "errores": 0
+            },
+            {
+                "operacion": "Oferta::with(empleador)->limit(15) [Eloquent]",
+                "n": 20,
+                "avg_ms": 1.052,
+                "p95_ms": 1.01,
+                "min_ms": 0.655,
+                "max_ms": 7.101,
+                "errores": 0
+            },
+            {
+                "operacion": "Usuario::orderBy(fecha_registro)->take(5)",
+                "n": 20,
+                "avg_ms": 0.383,
+                "p95_ms": 0.444,
+                "min_ms": 0.242,
+                "max_ms": 2.145,
+                "errores": 0
+            }
+        ]
+    }
+}

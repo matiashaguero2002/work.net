@@ -14,7 +14,7 @@
 
 | Capa | Tecnología | Versión / Uso |
 |------|------------|---------------|
-| Lenguaje backend | PHP | 8.2.12 (entorno real) |
+| Lenguaje backend | PHP | 8.5.13 (entorno real) |
 | Framework backend | Laravel | 12.x |
 | ORM | Eloquent | Modelo activo, `$timestamps = false`, fechas con `now()` PHP |
 | Base de datos | PostgreSQL | `Work_net`, 39 tablas, sin migraciones nuevas, solo seeders idempotentes |

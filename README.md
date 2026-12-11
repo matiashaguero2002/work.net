@@ -6,9 +6,9 @@ Proyecto desarrollado como Trabajo Final de Grado de la Licenciatura en Análisi
 
 ## Stack
 
-- PHP 8.5.13
+- PHP 8.2.12 (restricción `^8.2` en `composer.json`)
 - Laravel 12
-- PostgreSQL 18 (base de datos `Work_net`)
+- PostgreSQL 18.6 (base de datos `Work_net`)
 - Bootstrap 5.3.8
 - Leaflet 1.9.4 + OpenStreetMap + Nominatim
 - Vite 7
@@ -18,9 +18,9 @@ Proyecto desarrollado como Trabajo Final de Grado de la Licenciatura en Análisi
 
 ## Requisitos
 
-- PHP 8.5 o superior con las extensiones habituales de Laravel (`pdo_pgsql`, `mbstring`, `openssl`, `fileinfo`, `ctype`, `json`, `tokenizer`, `xml`).
+- PHP 8.2.12 con las extensiones habituales de Laravel (`pdo_pgsql`, `mbstring`, `openssl`, `fileinfo`, `ctype`, `json`, `tokenizer`, `xml`).
 - Composer 2.
-- PostgreSQL 18 en ejecución.
+- PostgreSQL 18.6 en ejecución.
 - Node.js 20+ y npm (solo para compilar assets con Vite).
 
 ## Instalación local
